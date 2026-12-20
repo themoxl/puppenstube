@@ -1,0 +1,15 @@
+{
+  "info": "Prüfstand (plan/02-architektur.md §5): Zustands-Hash = SHA-1 von H.dump(S) nach U.seed(42), newState und 600 s Simulation (dt 0,1). Zeichen-Hashes = SHA-1 der fillRect-Protokolle (Rasterkoordinaten, Farbe, Alpha) der Szenen aus test/helpers/harness.js, ohne UI-Schicht. fillRect = Rechtecke je Bild (nur zur Information).",
+  "grund": "hd-7: Zusammenführung von hd-6 und der lebendigen Puppenstube (plan/10). Die Szenen tag und posen zeigen beides zugleich: die neue Auswahlmarkierung der lebendigen Puppenstube (golden.json, fillRect tag 55, posen 31) und die Wimpern für look.geschlecht w aus hd-6 (golden-gs1.json). nacht und der Zustands-Hash sind unverändert (golden-gs1.json).",
+  "state": "aed7df95510b95d1681d52aa0aa884a7f4c43bf9",
+  "draw": {
+    "tag": "aee5d147b8a760e06233dcdab960c4770bce9d99",
+    "nacht": "52d1b3892dae4c360998116701d8b137e0b3f600",
+    "posen": "6c5425459f0e493ef14c06e6479534c88fc16428"
+  },
+  "fillRect": {
+    "tag": 55,
+    "nacht": 73,
+    "posen": 31
+  }
+}

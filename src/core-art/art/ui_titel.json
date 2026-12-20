@@ -1,0 +1,37 @@
+{
+ "frames": {
+  "ui.titel.logo.0": {"frame":{"x":0,"y":0,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.1": {"frame":{"x":0,"y":85,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.2": {"frame":{"x":0,"y":170,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.3": {"frame":{"x":0,"y":255,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.4": {"frame":{"x":0,"y":340,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.5": {"frame":{"x":0,"y":425,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.6": {"frame":{"x":0,"y":510,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.7": {"frame":{"x":0,"y":595,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.8": {"frame":{"x":0,"y":680,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.9": {"frame":{"x":0,"y":765,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.logo.10": {"frame":{"x":0,"y":850,"w":362,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":362,"h":84},"sourceSize":{"w":362,"h":84},"duration":100},
+  "ui.titel.spielen": {"frame":{"x":456,"y":850,"w":64,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":64},"sourceSize":{"w":64,"h":64},"duration":100},
+  "ui.titel.spielen.klein": {"frame":{"x":643,"y":850,"w":40,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":40},"sourceSize":{"w":40,"h":40},"duration":100},
+  "ui.titel.waehlen": {"frame":{"x":582,"y":850,"w":60,"h":48},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":60,"h":48},"sourceSize":{"w":60,"h":48},"duration":100},
+  "ui.titel.neu": {"frame":{"x":521,"y":850,"w":60,"h":52},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":60,"h":52},"sourceSize":{"w":60,"h":52},"duration":100},
+  "ui.titel.neu.gross": {"frame":{"x":363,"y":850,"w":92,"h":80},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":92,"h":80},"sourceSize":{"w":92,"h":80},"duration":100},
+  "ui.titel.vogel.0": {"frame":{"x":45,"y":935,"w":18,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":18,"h":10},"sourceSize":{"w":18,"h":10},"duration":180},
+  "ui.titel.vogel.1": {"frame":{"x":64,"y":935,"w":18,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":18,"h":10},"sourceSize":{"w":18,"h":10},"duration":180},
+  "ui.titel.herz": {"frame":{"x":30,"y":935,"w":14,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":12},"sourceSize":{"w":14,"h":12},"duration":100},
+  "ui.titel.stern.0": {"frame":{"x":0,"y":935,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "ui.titel.stern.1": {"frame":{"x":15,"y":935,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ui_titel.png",
+  "format": "RGBA8888",
+  "size": {"w":683,"h":949},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ui.titel.vogel","from":16,"to":17,"direction":"forward"}
+  ],
+  "slices": []
+ }
+}

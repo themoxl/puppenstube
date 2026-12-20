@@ -1,0 +1,18 @@
+{
+ "frames": {
+  "ort.baumhaus": {"frame":{"x":0,"y":0,"w":800,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":800,"h":528},"sourceSize":{"w":800,"h":528},"duration":100},
+  "ort.baumhaus.fenster.nacht": {"frame":{"x":0,"y":529,"w":44,"h":36},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":44,"h":36},"sourceSize":{"w":44,"h":36},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-baumhaus.png",
+  "format": "RGBA8888",
+  "size": {"w":800,"h":565},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.baumhaus.fenster.nacht","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":44,"h":36},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

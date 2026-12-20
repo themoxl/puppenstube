@@ -1,0 +1,20 @@
+{
+ "frames": {
+  "ort.kita": {"frame":{"x":0,"y":0,"w":1320,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1320,"h":528},"sourceSize":{"w":1320,"h":528},"duration":100},
+  "ort.kita.fenster": {"frame":{"x":0,"y":529,"w":40,"h":36},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":36},"sourceSize":{"w":40,"h":36},"duration":100},
+  "ort.kita.fenster.nacht": {"frame":{"x":41,"y":529,"w":40,"h":36},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":36},"sourceSize":{"w":40,"h":36},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-kita.png",
+  "format": "RGBA8888",
+  "size": {"w":1320,"h":565},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.kita.fenster","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":40,"h":36},"pivot":{"x":2,"y":32}}]},
+   {"name":"ort.kita.fenster.nacht","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":40,"h":36},"pivot":{"x":2,"y":32}}]}
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "frames": {
+  "ort.baustelle": {"frame":{"x":0,"y":0,"w":1280,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1280,"h":528},"sourceSize":{"w":1280,"h":528},"duration":100},
+  "ort.baustelle.wimpel.rot.0": {"frame":{"x":276,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.rot.1": {"frame":{"x":293,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.rot.2": {"frame":{"x":310,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.rot.3": {"frame":{"x":327,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.gelb.0": {"frame":{"x":344,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.gelb.1": {"frame":{"x":361,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.gelb.2": {"frame":{"x":378,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.wimpel.gelb.3": {"frame":{"x":395,"y":529,"w":16,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":20},"sourceSize":{"w":16,"h":20},"duration":250},
+  "ort.baustelle.siedlung.v0": {"frame":{"x":0,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v0.nacht": {"frame":{"x":23,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v1": {"frame":{"x":46,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v1.nacht": {"frame":{"x":69,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v2": {"frame":{"x":92,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v2.nacht": {"frame":{"x":115,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v3": {"frame":{"x":138,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v3.nacht": {"frame":{"x":161,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v4": {"frame":{"x":184,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v4.nacht": {"frame":{"x":207,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v5": {"frame":{"x":230,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100},
+  "ort.baustelle.siedlung.v5.nacht": {"frame":{"x":253,"y":529,"w":22,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":26},"sourceSize":{"w":22,"h":26},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-baustelle.png",
+  "format": "RGBA8888",
+  "size": {"w":1280,"h":555},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.baustelle.wimpel.rot","from":1,"to":4,"direction":"forward"},
+   {"name":"ort.baustelle.wimpel.gelb","from":5,"to":8,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.baustelle.wimpel.rot.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.rot.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.rot.2","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.rot.3","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.gelb.0","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.gelb.1","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.gelb.2","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.wimpel.gelb.3","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":16,"h":20},"pivot":{"x":0,"y":20}}]},
+   {"name":"ort.baustelle.siedlung.v0","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v0.nacht","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v1","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v1.nacht","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v2","color":"#0000ffff","keys":[{"frame":13,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v2.nacht","color":"#0000ffff","keys":[{"frame":14,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v3","color":"#0000ffff","keys":[{"frame":15,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v3.nacht","color":"#0000ffff","keys":[{"frame":16,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v4","color":"#0000ffff","keys":[{"frame":17,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v4.nacht","color":"#0000ffff","keys":[{"frame":18,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v5","color":"#0000ffff","keys":[{"frame":19,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]},
+   {"name":"ort.baustelle.siedlung.v5.nacht","color":"#0000ffff","keys":[{"frame":20,"bounds":{"x":0,"y":0,"w":22,"h":26},"pivot":{"x":0,"y":26}}]}
+  ]
+ }
+}

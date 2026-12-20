@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puppenstube">
+<meta name="theme-color" content="#2a2440">
+<title>Puppenstube</title>
+<!--ICONS-->
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #2a2440;
+    position: fixed; inset: 0;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  #spiel { display: block; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #eltern {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(20, 16, 40, 0.72); font: 18px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  #eltern[hidden] { display: none; }
+  #eltern .karte {
+    background: #fffaf2; color: #3b2a2a; border: 3px solid #3b2a2a; border-radius: 14px;
+    padding: 12px 16px; width: min(580px, 100%); max-height: 100%; overflow: hidden; box-sizing: border-box;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  #eltern .eltern-kopf { display:flex; align-items:center; justify-content:space-between; flex:none; gap:12px; }
+  #eltern .eltern-kopf button { width:auto; flex:none; max-width:60%; margin:0; padding:10px 12px; font-size:15px; min-height:44px; }
+  #eltern .eltern-suche { border:2px solid #c9b8a5; border-radius:9px; margin:9px 0 7px; padding:9px 12px;
+    background:white; color:#3b2a2a; min-height:44px; box-sizing:border-box; font:16px/1.2 system-ui,sans-serif;
+    flex:none; width:100%; user-select:text; -webkit-user-select:text; }
+  #eltern .eltern-inhalt { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 3px 4px; }
+  #eltern .eltern-ueberschrift { border-top:0; padding-top:0; margin:8px 0 4px; }
+  #eltern .eltern-profile { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr)); gap:6px; }
+  #eltern .eltern-profile button { margin:2px 0; padding:9px; background:#fffaf2; font-size:15px; }
+  #eltern .eltern-profile button.an { background:#c4e8cd; }
+  #eltern .eltern-profile b, #eltern .eltern-profile small { display:block; }
+  #eltern .eltern-profile small { font-size:13px; margin-top:5px; }
+  #eltern .eltern-gruppe { border:1px solid #dacbb7; border-radius:10px; margin:8px 0; }
+  #eltern .eltern-gruppeknopf { background:#eee2cf; margin:0; border:0; border-radius:9px; padding:11px 12px; font-weight:600; }
+  #eltern .eltern-gruppeknopf:disabled { opacity:1; cursor:default; }
+  #eltern .eltern-gruppeninhalt { padding:8px 10px 11px; }
+  #eltern .eltern-gruppeninhalt[hidden] { display:none; }
+  #eltern button:focus-visible, #eltern input:focus-visible { outline:3px solid #397f5a; outline-offset:2px; }
+  #eltern h2 { margin: 0 0 4px; font-size: 22px; }
+  #eltern p { margin: 0 0 14px; font-size: 15px; color: #6b4a3a; }
+  #eltern button {
+    display: block; width: 100%; margin: 8px 0; padding: 12px 14px; font: inherit; text-align: left;
+    background: #fff3b0; color: #3b2a2a; border: 2px solid #3b2a2a; border-radius: 10px; cursor: pointer;
+  }
+  #eltern button.zu { background: #c4e8cd; text-align: center; font-weight: 600; }
+  #eltern button.gefahr { background: #ffd6e0; }
+  #eltern p.gefahr { background: #ffd6e0; padding: 6px 8px; border-radius: 6px; }
+  #eltern h3 { margin: 18px 0 6px; font-size: 18px; border-top: 2px solid #e3d3bf; padding-top: 12px; }
+  #eltern h4 { margin: 12px 0 2px; font-size: 15px; color: #6b4a3a; }
+  #eltern .zeile { margin: 6px 0; }
+  #eltern .zeile .name { display: block; font-size: 16px; }
+  #eltern .wahl { display: flex; gap: 6px; flex-wrap: wrap; }
+  #eltern .wahl button { width: auto; flex: 1 1 auto; margin: 4px 0; text-align: center; background: #fffaf2; }
+  #eltern .wahl button.an { background: #fff3b0; font-weight: 600; }
+  #eltern label.schalter { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 16px; cursor: pointer; }
+  #eltern label.schalter input { width: 22px; height: 22px; flex: none; accent-color: #6cc46a; }
+  #eltern p.klein { font-size: 12px; color: #8a7466; margin-top: 16px; word-break: break-word; }
+  /* Ladebild ohne Text (plan/04 §5.2) */
+  #laden { position: fixed; inset: 0; z-index: 5; background: #2a2440; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 28px; transition: opacity .5s; }
+  #laden.weg { opacity: 0; pointer-events: none; }
+  #laden .haus { position: relative; width: 128px; height: 128px; animation: wipp 1s ease-in-out infinite; }
+  #laden .haus i { position: absolute; display: block; }
+  #laden .dach { left: 0; top: 0; width: 128px; height: 64px; background: #d9544d; clip-path: polygon(56px 8px, 72px 8px,
+    72px 16px, 80px 16px, 80px 24px, 88px 24px, 88px 32px, 96px 32px, 96px 40px, 104px 40px, 104px 48px, 112px 48px,
+    112px 56px, 120px 56px, 120px 64px, 8px 64px, 8px 56px, 16px 56px, 16px 48px, 24px 48px, 24px 40px, 32px 40px,
+    32px 32px, 40px 32px, 40px 24px, 48px 24px, 48px 16px, 56px 16px); }
+  #laden .punkte { display: flex; gap: 12px; }
+  #laden .punkt { width: 12px; height: 12px; background: #4a4068; }
+  #laden .punkt.an { background: #fffaf2; }
+  @keyframes wipp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { #laden .haus { animation: none; } }
+  #eltern-info { min-height:1.4em; max-height:25%; flex:none; overflow:auto; border-top:1px solid #e3d3bf;
+    padding-top:5px; font-size:15px; color:#2f6b3a; margin-top:3px; }
+  @media (max-height: 440px) { #eltern { padding:8px 12px; } #eltern .karte { padding:8px 11px; }
+    #eltern .eltern-suche { margin:5px 0; min-height:38px; padding:6px 9px; } }
+</style>
+</head>
+<body>
+<canvas id="spiel"></canvas>
+<div id="laden">
+  <div class="haus"><i style="left:104px;top:24px;width:16px;height:24px;background:#b8664a"></i><i class="dach"></i><i style="left:16px;top:64px;width:96px;height:48px;background:#f1d9b5"></i><i style="left:24px;top:72px;width:16px;height:16px;background:#bfe8ff"></i><i style="left:88px;top:72px;width:16px;height:16px;background:#bfe8ff"></i><i style="left:56px;top:88px;width:16px;height:24px;background:#c0504d"></i><i style="left:24px;top:96px;width:8px;height:8px;background:#f49ac1"></i><i style="left:96px;top:96px;width:8px;height:8px;background:#7cc95a"></i><i style="left:0;top:112px;width:128px;height:16px;background:#7cc95a"></i></div>
+  <div class="punkte"><i class="punkt"></i><i class="punkt"></i><i class="punkt"></i><i class="punkt"></i><i class="punkt"></i></div>
+</div>
+<!-- Elternmenü: leerer Container, den Inhalt baut src/core/61-eltern.js aus den Registry-Einträgen -->
+<div id="eltern" hidden></div>
+<!--SCRIPTS-->
+</body>
+</html>

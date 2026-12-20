@@ -1,0 +1,378 @@
+{
+ "spiel": "puppenstube",
+ "v": 1,
+ "gespeichert": "2026-12-18T14:57:06.382Z",
+ "clock": 0.7450000000000138,
+ "chars": [
+  {
+   "id": "mama",
+   "level": 0,
+   "x": 152,
+   "look": {
+    "outfit": 0
+   },
+   "needs": {
+    "hunger": 53,
+    "energy": 80,
+    "fun": 95,
+    "hygiene": 88
+   }
+  },
+  {
+   "id": "papa",
+   "level": 0,
+   "x": 185,
+   "look": {
+    "outfit": 5
+   },
+   "needs": {
+    "hunger": 51,
+    "energy": 89,
+    "fun": 90,
+    "hygiene": 76
+   }
+  },
+  {
+   "id": "kind",
+   "level": 0,
+   "x": 304,
+   "look": {
+    "outfit": 4
+   },
+   "needs": {
+    "hunger": 95,
+    "energy": 83,
+    "fun": 90,
+    "hygiene": 67
+   }
+  }
+ ],
+ "cat": {
+  "level": 0,
+  "x": 219
+ },
+ "objects": [
+  {
+   "id": "kuechenfenster",
+   "level": 0,
+   "x": 92,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "kuehlschrank",
+   "level": 0,
+   "x": 46,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "herd",
+   "level": 0,
+   "x": 64,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "esstisch",
+   "level": 0,
+   "x": 88,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "katzenkorb",
+   "level": 0,
+   "x": 170,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "bild_treppe",
+   "level": 0,
+   "x": 150,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "wohnfenster",
+   "level": 0,
+   "x": 254,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "bild_wohnen",
+   "level": 0,
+   "x": 206,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "sofa",
+   "level": 0,
+   "x": 199,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "stehlampe",
+   "level": 0,
+   "x": 238,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "fernseher",
+   "level": 0,
+   "x": 252,
+   "on": true,
+   "v": 0
+  },
+  {
+   "id": "spielkiste",
+   "level": 0,
+   "x": 278,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "garderobe",
+   "level": 0,
+   "x": 303,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "regal",
+   "level": 0,
+   "x": 318,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "radio",
+   "level": 0,
+   "x": 345,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "flurbild",
+   "level": 0,
+   "x": 344,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "elternfenster",
+   "level": 1,
+   "x": 52,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "doppelbett",
+   "level": 1,
+   "x": 48,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "kleiderschrank",
+   "level": 1,
+   "x": 104,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "pflanze_oben",
+   "level": 1,
+   "x": 140,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "treppenfenster",
+   "level": 1,
+   "x": 158,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "kinderfenster",
+   "level": 1,
+   "x": 202,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "kinderbett",
+   "level": 1,
+   "x": 198,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "schaukelpferd",
+   "level": 1,
+   "x": 232,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "staffelei",
+   "level": 1,
+   "x": 262,
+   "on": false,
+   "v": 0.7317173311021179
+  },
+  {
+   "id": "puppenhaus",
+   "level": 1,
+   "x": 280,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "bild_kinder",
+   "level": 1,
+   "x": 252,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "badewanne",
+   "level": 1,
+   "x": 302,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "toilette",
+   "level": 1,
+   "x": 340,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "waschbecken",
+   "level": 1,
+   "x": 356,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "spiegel",
+   "level": 1,
+   "x": 358,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "blumen_links",
+   "level": 0,
+   "x": 4,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "briefkasten",
+   "level": 0,
+   "x": 26,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "blumen_rechts",
+   "level": 0,
+   "x": 380,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "schaukel",
+   "level": 0,
+   "x": 398,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "sandkasten",
+   "level": 0,
+   "x": 434,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "busch",
+   "level": 0,
+   "x": 484,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "baum",
+   "level": 0,
+   "x": 458,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_kueche",
+   "level": 0,
+   "x": 83,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_treppe0",
+   "level": 0,
+   "x": 159,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_wohnen",
+   "level": 0,
+   "x": 241,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_flur",
+   "level": 0,
+   "x": 331,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_eltern",
+   "level": 1,
+   "x": 83,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_treppe1",
+   "level": 1,
+   "x": 159,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_kinder",
+   "level": 1,
+   "x": 241,
+   "on": false,
+   "v": 0
+  },
+  {
+   "id": "deckenlampe_bad",
+   "level": 1,
+   "x": 331,
+   "on": false,
+   "v": 0
+  }
+ ]
+}

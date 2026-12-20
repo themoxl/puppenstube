@@ -1,0 +1,15 @@
+{
+ "frames": {
+  "ort.ausbau:keller": {"frame":{"x":0,"y":0,"w":704,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":704,"h":528},"sourceSize":{"w":704,"h":528},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-keller.png",
+  "format": "RGBA8888",
+  "size": {"w":704,"h":528},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

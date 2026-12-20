@@ -1,0 +1,22 @@
+{
+ "frames": {
+  "ort.jahrmarkt": {"frame":{"x":0,"y":0,"w":1080,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1080,"h":528},"sourceSize":{"w":1080,"h":528},"duration":100},
+  "ort.jahrmarkt.ballon.rot": {"frame":{"x":0,"y":529,"w":8,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":20},"sourceSize":{"w":8,"h":20},"duration":100},
+  "ort.jahrmarkt.ballon.gelb": {"frame":{"x":9,"y":529,"w":8,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":20},"sourceSize":{"w":8,"h":20},"duration":100},
+  "ort.jahrmarkt.ballon.lila": {"frame":{"x":18,"y":529,"w":8,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":20},"sourceSize":{"w":8,"h":20},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-jahrmarkt.png",
+  "format": "RGBA8888",
+  "size": {"w":1080,"h":549},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.jahrmarkt.ballon.rot","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":8,"h":20},"pivot":{"x":3,"y":3}}]},
+   {"name":"ort.jahrmarkt.ballon.gelb","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":8,"h":20},"pivot":{"x":3,"y":3}}]},
+   {"name":"ort.jahrmarkt.ballon.lila","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":8,"h":20},"pivot":{"x":3,"y":3}}]}
+  ]
+ }
+}

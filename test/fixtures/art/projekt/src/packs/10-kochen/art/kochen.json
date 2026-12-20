@@ -1,0 +1,27 @@
+{
+ "frames": {
+  "kochen:topf": {"frame":{"x":25,"y":0,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":100},
+  "kochen:topf.aus": {"frame":{"x":0,"y":38,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":100},
+  "kochen:topf.an.0": {"frame":{"x":0,"y":21,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":120},
+  "kochen:topf.an.1": {"frame":{"x":21,"y":21,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":120},
+  "kochen:topf.an.2": {"frame":{"x":42,"y":21,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":120},
+  "kochen:dunst": {"frame":{"x":0,"y":0,"w":24,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":20},"sourceSize":{"w":24,"h":20},"duration":100},
+  "item.kochen:loeffel": {"frame":{"x":21,"y":38,"w":8,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":12},"sourceSize":{"w":8,"h":12},"duration":100},
+  "kochen:leer": {"frame":{"x":30,"y":38,"w":10,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":10,"h":10},"sourceSize":{"w":10,"h":10},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube test/fixtures/art/erzeugen.py",
+  "version": "1",
+  "image": "kochen.png",
+  "format": "RGBA8888",
+  "size": {"w":62,"h":54},
+  "scale": "1",
+  "frameTags": [
+   {"name":"kochen:topf.an","from":2,"to":4,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"kochen:dunst","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":24,"h":20},"pivot":{"x":2,"y":18}}]},
+   {"name":"item.kochen:loeffel","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":8,"h":12},"pivot":{"x":4,"y":10}}]}
+  ]
+ }
+}

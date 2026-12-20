@@ -1,0 +1,12 @@
+{
+  "name": "puppenstube",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Puppenhaus-Spiel im Pixel-Art-Stil für Kinder, eine HTML-Datei ohne Server",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "build": "python tools/build.py",
+    "dauertest": "node --expose-gc tools/smoke/dauertest.mjs"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

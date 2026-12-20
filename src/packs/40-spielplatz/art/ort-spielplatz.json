@@ -1,0 +1,28 @@
+{
+ "frames": {
+  "ort.spielplatz": {"frame":{"x":0,"y":0,"w":1000,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1000,"h":528},"sourceSize":{"w":1000,"h":528},"duration":100},
+  "ort.spielplatz.falter.gelb.0": {"frame":{"x":15,"y":529,"w":10,"h":9},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":10,"h":9},"sourceSize":{"w":10,"h":9},"duration":200},
+  "ort.spielplatz.falter.gelb.1": {"frame":{"x":26,"y":529,"w":10,"h":9},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":10,"h":9},"sourceSize":{"w":10,"h":9},"duration":200},
+  "ort.spielplatz.falter.rosa.0": {"frame":{"x":37,"y":529,"w":10,"h":9},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":10,"h":9},"sourceSize":{"w":10,"h":9},"duration":200},
+  "ort.spielplatz.falter.rosa.1": {"frame":{"x":48,"y":529,"w":10,"h":9},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":10,"h":9},"sourceSize":{"w":10,"h":9},"duration":200},
+  "ui.ort.spielplatz": {"frame":{"x":0,"y":529,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-spielplatz.png",
+  "format": "RGBA8888",
+  "size": {"w":1000,"h":543},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.spielplatz.falter.gelb","from":1,"to":2,"direction":"forward"},
+   {"name":"ort.spielplatz.falter.rosa","from":3,"to":4,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.spielplatz.falter.gelb.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":10,"h":9},"pivot":{"x":4,"y":4}}]},
+   {"name":"ort.spielplatz.falter.gelb.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":10,"h":9},"pivot":{"x":4,"y":4}}]},
+   {"name":"ort.spielplatz.falter.rosa.0","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":10,"h":9},"pivot":{"x":4,"y":4}}]},
+   {"name":"ort.spielplatz.falter.rosa.1","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":10,"h":9},"pivot":{"x":4,"y":4}}]}
+  ]
+ }
+}

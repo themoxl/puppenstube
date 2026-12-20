@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puppenstube – Klangtest</title>
+<style>
+  :root { --bg: #fbf4ea; --ink: #3b2f2a; --btn: #ffd9a8; --btn2: #c8e6c9; --btn3: #d7ccf2; --line: #e3d3bf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 20px 0 8px; }
+  p { margin: 4px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  button { min-height: 64px; padding: 8px; border: 2px solid var(--line); border-radius: 14px; background: var(--btn);
+           color: var(--ink); font: 600 1rem system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(0.96); }
+  .b2 button { background: var(--btn2); }
+  .b3 button { background: var(--btn3); }
+  #status { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); padding: 6px 0; font-weight: 600; }
+  .tbl { overflow-x: auto; }
+  table { border-collapse: collapse; margin-top: 8px; font: 14px ui-monospace, monospace; }
+  td, th { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  .bad { color: #b3261e; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Puppenstube – Klangtest</h1>
+<p>Erster Tipp schaltet den Ton frei (<code>PS.audio.unlock()</code>).</p>
+<div id="status">bereit</div>
+
+<h2>Effekte (sfx)</h2>
+<div class="grid" id="sfx"></div>
+
+<h2>Plappern (babble)</h2>
+<div class="grid b2" id="babble"></div>
+
+<h2>Radio, Umgebung, Ton</h2>
+<div class="grid b3">
+  <button data-act="radio-on">Radio an</button>
+  <button data-act="radio-off">Radio aus</button>
+  <button data-act="amb-day">Umgebung Tag</button>
+  <button data-act="amb-night">Umgebung Nacht</button>
+  <button data-act="amb-off">Umgebung aus</button>
+  <button data-act="mute" id="mute">Stumm: aus</button>
+</div>
+
+<h2>Prüfung</h2>
+<div class="grid b3">
+  <button data-act="offline">Offline-Prüfung</button>
+</div>
+<div class="tbl" id="result"></div>
+
+<script src="../src/core/30-audio.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = PS.audio, status = document.getElementById('status');
+  var MOODS = ['happy', 'neutral', 'sad', 'sleepy', 'excited'], PITCHES = [150, 220, 320];
+  function say(s) { status.textContent = s; }
+
+  document.addEventListener('pointerdown', function () { A.unlock(); }, true);
+  document.addEventListener('touchend', function () { A.unlock(); }, true);
+
+  var sfxBox = document.getElementById('sfx');
+  Object.keys(A._voices).forEach(function (name) {
+    var b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = function () { A.sfx(name); say('sfx ' + name); };
+    sfxBox.appendChild(b);
+  });
+
+  var babBox = document.getElementById('babble');
+  MOODS.forEach(function (m) {
+    PITCHES.forEach(function (p) {
+      var b = document.createElement('button');
+      b.textContent = m + ' ' + p;
+      b.onclick = function () { say('babble ' + m + ' @' + p + ' Hz: ' + A.babble({ pitch: p }, m).toFixed(2) + ' s'); };
+      babBox.appendChild(b);
+    });
+  });
+
+  document.addEventListener('click', function (ev) {
+    var act = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-act');
+    if (!act) return;
+    if (act === 'radio-on') { A.radio(true); say('Radio an'); }
+    if (act === 'radio-off') { A.radio(false); say('Radio aus'); }
+    if (act === 'amb-day') { A.ambient('day'); say('Umgebung: Tag'); }
+    if (act === 'amb-night') { A.ambient('night'); say('Umgebung: Nacht'); }
+    if (act === 'amb-off') { A.ambient('off'); say('Umgebung: aus'); }
+    if (act === 'mute') {
+      A.setMuted(!A.isMuted());
+      document.getElementById('mute').textContent = 'Stumm: ' + (A.isMuted() ? 'an' : 'aus');
+      say(A.isMuted() ? 'stumm' : 'Ton an');
+    }
+    if (act === 'offline') {
+      say('Offline-Prüfung läuft …');
+      window.offlineCheck().then(showTable, function (e) { say('Fehler: ' + e); });
+    }
+  });
+
+  function render(c) {
+    return new Promise(function (resolve, reject) {
+      var p = c.startRendering();
+      if (p && p.then) p.then(resolve, reject);
+      else c.oncomplete = function (e) { resolve(e.renderedBuffer); };
+    });
+  }
+
+  // Renders every voice, a babble per mood (pitch 150/220/320) and the radio into an
+  // OfflineAudioContext (44100 Hz, mono, 2.5 s, through a fresh gain 0.5): [{name, peak, rms, dur, bad}]
+  window.offlineCheck = function () {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var jobs = Object.keys(A._voices).map(function (n) {
+      return { name: n, run: function (c, g) { return A._voices[n](c, g, 0, {}); } };
+    });
+    MOODS.forEach(function (m) {
+      PITCHES.forEach(function (p) {
+        jobs.push({ name: 'babble:' + m + '@' + p, run: function (c, g) { return A._babbleInto(c, g, 0, { pitch: p }, m); } });
+      });
+    });
+    jobs.push({ name: 'radio(7 steps)', run: function (c, g) { return A._radioInto(c, g, 0, 7); } });
+    var out = [];
+    return jobs.reduce(function (chain, job) {
+      return chain.then(function () {
+        var c = new OAC(1, Math.round(44100 * 2.5), 44100), g = c.createGain();
+        g.gain.value = 0.5; g.connect(c.destination);
+        var dur = job.run(c, g);
+        return render(c).then(function (buf) {
+          var d = buf.getChannelData(0), peak = 0, sum = 0, bad = 0;
+          for (var i = 0; i < d.length; i++) {
+            var x = d[i];
+            if (!isFinite(x)) { bad++; continue; }
+            var ax = Math.abs(x);
+            if (ax > peak) peak = ax;
+            sum += x * x;
+          }
+          out.push({ name: job.name, peak: +peak.toFixed(4), rms: +Math.sqrt(sum / d.length).toFixed(4), dur: +dur.toFixed(2), bad: bad });
+        });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  };
+
+  function showTable(rows) {
+    var fails = 0, h = '<table><tr><th>Name</th><th>peak</th><th>rms</th><th>dur s</th><th></th></tr>';
+    rows.forEach(function (r) {
+      var ok = r.peak > 0.01 && r.peak < 0.9 && !r.bad && r.dur <= 2.5;
+      if (!ok) fails++;
+      h += '<tr' + (ok ? '' : ' class="bad"') + '><td>' + r.name + '</td><td>' + r.peak.toFixed(3) + '</td><td>' +
+        r.rms.toFixed(4) + '</td><td>' + r.dur.toFixed(2) + '</td><td>' + (ok ? 'ok' : 'FEHLER') + '</td></tr>';
+    });
+    document.getElementById('result').innerHTML = h + '</table>';
+    say('Offline-Prüfung: ' + rows.length + ' Klänge, ' + fails + ' Fehler');
+  }
+
+  // Live smoke test (headless): exercises the public API and reports anything audio.js warned about.
+  window.liveSmoke = function () {
+    var warns = [], orig = console.warn;
+    console.warn = function () { warns.push([].slice.call(arguments).join(' ')); orig.apply(console, arguments); };
+    try {
+      A.unlock(); A.unlock();
+      Object.keys(A._voices).forEach(function (n) { A.sfx(n, { pitch: 1.1, volume: 0.5 }); });
+      A.sfx('nope'); A.sfx('step'); A.sfx('step');
+      var durs = MOODS.map(function (m) { return A.babble({ pitch: 320, speed: 1.2 }, m, 4); });
+      A.radio(true); A.radio(true); A.ambient('day'); A.ambient('night');
+      A.setMuted(true); var mutedBabble = A.babble({ pitch: 220 }, 'happy'); A.setMuted(false);
+      A.radio(false); A.ambient('off');
+      return { warns: warns, babbleDurations: durs, mutedBabble: mutedBabble, muted: A.isMuted() };
+    } finally { console.warn = orig; }
+  };
+})();
+</script>
+</body>
+</html>

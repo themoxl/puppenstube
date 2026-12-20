@@ -1,0 +1,18 @@
+{
+ "frames": {
+  "ort.ausbau:anbau": {"frame":{"x":0,"y":0,"w":704,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":704,"h":528},"sourceSize":{"w":704,"h":528},"duration":100},
+  "ort.ausbau:anbau.geruest": {"frame":{"x":0,"y":529,"w":536,"h":180},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":536,"h":180},"sourceSize":{"w":536,"h":180},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-anbau.png",
+  "format": "RGBA8888",
+  "size": {"w":704,"h":709},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.ausbau:anbau.geruest","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":536,"h":180},"pivot":{"x":0,"y":180}}]}
+  ]
+ }
+}

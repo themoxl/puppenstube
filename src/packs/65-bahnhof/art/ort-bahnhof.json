@@ -1,0 +1,28 @@
+{
+ "frames": {
+  "ort.bahnhof": {"frame":{"x":0,"y":0,"w":1040,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1040,"h":528},"sourceSize":{"w":1040,"h":528},"duration":100},
+  "ort.bahnhof.fahne.0": {"frame":{"x":229,"y":529,"w":16,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":12},"sourceSize":{"w":16,"h":12},"duration":667},
+  "ort.bahnhof.fahne.1": {"frame":{"x":246,"y":529,"w":16,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":12},"sourceSize":{"w":16,"h":12},"duration":667},
+  "ort.bahnhof.taube": {"frame":{"x":263,"y":529,"w":14,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":10},"sourceSize":{"w":14,"h":10},"duration":100},
+  "ort.bahnhof.taube.pick": {"frame":{"x":278,"y":529,"w":14,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":10},"sourceSize":{"w":14,"h":10},"duration":100},
+  "ort.bahnhof.licht": {"frame":{"x":0,"y":529,"w":228,"h":156},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":228,"h":156},"sourceSize":{"w":228,"h":156},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-bahnhof.png",
+  "format": "RGBA8888",
+  "size": {"w":1040,"h":685},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.bahnhof.fahne","from":1,"to":2,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.bahnhof.fahne.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":16,"h":12},"pivot":{"x":0,"y":2}}]},
+   {"name":"ort.bahnhof.fahne.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":16,"h":12},"pivot":{"x":0,"y":2}}]},
+   {"name":"ort.bahnhof.taube","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":14,"h":10},"pivot":{"x":2,"y":10}}]},
+   {"name":"ort.bahnhof.taube.pick","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":14,"h":10},"pivot":{"x":2,"y":10}}]},
+   {"name":"ort.bahnhof.licht","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":228,"h":156},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

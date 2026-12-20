@@ -1,0 +1,18 @@
+{
+ "frames": {
+  "ort.wald": {"frame":{"x":0,"y":0,"w":80,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":80,"h":528},"sourceSize":{"w":80,"h":528},"duration":100},
+  "ort.wald.baum": {"frame":{"x":0,"y":529,"w":20,"h":30},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":30},"sourceSize":{"w":20,"h":30},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube test/fixtures/art/erzeugen.py",
+  "version": "1",
+  "image": "ort-wald.png",
+  "format": "RGBA8888",
+  "size": {"w":80,"h":559},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.wald.baum","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":20,"h":30},"pivot":{"x":10,"y":31}}]}
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "info": "Prüfstand (plan/02-architektur.md §5): Zustands-Hash = SHA-1 von H.dump(S) nach U.seed(42), newState und 600 s Simulation (dt 0,1). Zeichen-Hashes = SHA-1 der fillRect-Protokolle (Rasterkoordinaten, Farbe, Alpha) der Szenen aus test/helpers/harness.js, ohne UI-Schicht. fillRect = Rechtecke je Bild (nur zur Information).",
+  "grund": "plan/08 Spur G1: look.geschlecht in der Startfamilie (Mama w, Papa m, Kind w) und Wimpern für w (Zeichnen, alte Zeichnung: 4 Halbpixel je Kopf)",
+  "state": "aed7df95510b95d1681d52aa0aa884a7f4c43bf9",
+  "draw": {
+    "tag": "4045d7a62424619062a35c018b87bc90c1b33f06",
+    "nacht": "52d1b3892dae4c360998116701d8b137e0b3f600",
+    "posen": "e373173dbb794488c273043a91f4b01c79ca8207"
+  },
+  "fillRect": {
+    "tag": 39,
+    "nacht": 73,
+    "posen": 29
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "frames": {
+  "pose.spielplatz:salto.0": {"frame":{"x":0,"y":0,"w":40,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":40},"sourceSize":{"w":40,"h":40},"duration":300},
+  "pose.spielplatz:salto.1": {"frame":{"x":41,"y":0,"w":40,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":40},"sourceSize":{"w":40,"h":40},"duration":300},
+  "pose.spielplatz:salto.2": {"frame":{"x":0,"y":41,"w":40,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":40},"sourceSize":{"w":40,"h":40},"duration":300},
+  "pose.spielplatz:salto.3": {"frame":{"x":41,"y":41,"w":40,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":40},"sourceSize":{"w":40,"h":40},"duration":300}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "spielplatz-figur.png",
+  "format": "RGBA8888",
+  "size": {"w":81,"h":81},
+  "scale": "1",
+  "frameTags": [
+   {"name":"pose.spielplatz:salto","from":0,"to":3,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"pose.spielplatz:salto.0","color":"#0000ffff","keys":[{"frame":0,"bounds":{"x":0,"y":0,"w":40,"h":40},"pivot":{"x":19,"y":37}}]},
+   {"name":"pose.spielplatz:salto.1","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":40,"h":40},"pivot":{"x":19,"y":37}}]},
+   {"name":"pose.spielplatz:salto.2","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":40,"h":40},"pivot":{"x":19,"y":37}}]},
+   {"name":"pose.spielplatz:salto.3","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":40,"h":40},"pivot":{"x":19,"y":37}}]}
+  ]
+ }
+}

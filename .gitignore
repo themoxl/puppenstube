@@ -1,0 +1,17 @@
+node_modules/
+*.log
+
+# erzeugt von tools/build.py (Quelle: src/shell.html)
+dist/
+/index.html
+
+# Ausgaben des Browser-Smoke (tools/smoke/smoke.py); Vergleichsbilder liegen in tools/smoke/baseline/
+tools/smoke/out/
+__pycache__/
+
+# Kontaktbögen von tools/pixel/kontakt.mjs (plan/04 §3.1) und Grafik-Zwischenspeicher (dist/.art-cache)
+**/art-src/_kontakt*.png
+
+# Berichte von tools/dauertest.mjs und tools/smoke/dauer.py (Standard-Ausgabeordner)
+/dauer/
+/dauer-*/

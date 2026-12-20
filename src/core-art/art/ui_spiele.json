@@ -1,0 +1,67 @@
+{
+ "frames": {
+ "ui.spiele.haeuser": {"frame":{"x":25,"y":106,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+ "ui.spiele.karte": {"frame":{"x":98,"y":57,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+ "ui.spiele.karte.aktiv": {"frame":{"x":0,"y":106,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+ "ui.spiele.haus": {"frame":{"x":65,"y":0,"w":56,"h":48},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":56,"h":48},"sourceSize":{"w":56,"h":48},"duration":100},
+ "ui.spiele.plus": {"frame":{"x":0,"y":0,"w":64,"h":56},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":56},"sourceSize":{"w":64,"h":56},"duration":100},
+ "ui.spiele.haken": {"frame":{"x":0,"y":57,"w":48,"h":48},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":48},"sourceSize":{"w":48,"h":48},"duration":100},
+ "ui.spiele.zurueck": {"frame":{"x":49,"y":57,"w":48,"h":48},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":48},"sourceSize":{"w":48,"h":48},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ui_spiele.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 122,
+   "h": 130
+  },
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {
+    "name": "ui.spiele.karte",
+    "color": "#00ff00ff",
+    "keys": [
+     {
+      "frame": 1,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 24
+      },
+      "center": {
+       "x": 8,
+       "y": 8,
+       "w": 8,
+       "h": 8
+      }
+     }
+    ]
+   },
+   {
+    "name": "ui.spiele.karte.aktiv",
+    "color": "#00ff00ff",
+    "keys": [
+     {
+      "frame": 2,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 24
+      },
+      "center": {
+       "x": 8,
+       "y": 8,
+       "w": 8,
+       "h": 8
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

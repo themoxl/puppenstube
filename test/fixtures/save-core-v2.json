@@ -1,0 +1,711 @@
+{
+ "spiel": "puppenstube",
+ "v": 2,
+ "gespeichert": "2026-12-18T20:00:00.000Z",
+ "api": 2,
+ "packs": {
+  "kern": 1,
+  "grundhaus": 1,
+  "katze": 1
+ },
+ "zeit": {
+  "clock": 0.1250000000000012,
+  "day": 1,
+  "time": 390,
+  "gameTime": 390,
+  "seasonOffset": 0,
+  "weekOffset": 0
+ },
+ "env": {
+  "weather": "klar",
+  "intensity": 0,
+  "temp": 18
+ },
+ "view": {
+  "loc": "zuhause"
+ },
+ "chars": [
+  {
+   "id": "mama",
+   "name": null,
+   "stage": "erwachsen",
+   "look": {
+    "skin": "#f6d0b1",
+    "hair": "#8a4b2a",
+    "hairStyle": "long",
+    "outfit": 0
+   },
+   "voice": {
+    "pitch": 235
+   },
+   "fam": {
+    "partner": null,
+    "parents": []
+   },
+   "home": "zuhause",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 54,
+   "needs": {
+    "hunger": 100,
+    "energy": 88,
+    "fun": 91,
+    "hygiene": 82
+   },
+   "item": null,
+   "itemData": null,
+   "cond": {},
+   "ext": {}
+  },
+  {
+   "id": "papa",
+   "name": null,
+   "stage": "erwachsen",
+   "look": {
+    "skin": "#e2a982",
+    "hair": "#3b2a2a",
+    "hairStyle": "short",
+    "outfit": 5,
+    "beard": true
+   },
+   "voice": {
+    "pitch": 150
+   },
+   "fam": {
+    "partner": null,
+    "parents": []
+   },
+   "home": "zuhause",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 250,
+   "needs": {
+    "hunger": 92,
+    "energy": 84,
+    "fun": 85,
+    "hygiene": 99
+   },
+   "item": null,
+   "itemData": null,
+   "cond": {},
+   "ext": {}
+  },
+  {
+   "id": "kind",
+   "name": null,
+   "stage": "kind",
+   "look": {
+    "skin": "#f6d0b1",
+    "hair": "#f2c14e",
+    "hairStyle": "pigtails",
+    "outfit": 4
+   },
+   "voice": {
+    "pitch": 330
+   },
+   "fam": {
+    "partner": null,
+    "parents": []
+   },
+   "home": "zuhause",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 242,
+   "needs": {
+    "hunger": 91,
+    "energy": 98,
+    "fun": 100,
+    "hygiene": 61
+   },
+   "item": null,
+   "itemData": null,
+   "cond": {},
+   "ext": {}
+  }
+ ],
+ "away": [],
+ "pets": [
+  {
+   "id": "katze",
+   "species": "katze",
+   "home": "zuhause",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 8,
+   "look": {
+    "color": "#f29b4a"
+   },
+   "ext": {}
+  }
+ ],
+ "objects": [
+  {
+   "id": "kuechenfenster",
+   "type": "window",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 92,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "kuehlschrank",
+   "type": "fridge",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 46,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "herd",
+   "type": "stove",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 64,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "esstisch",
+   "type": "table",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 88,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "bild_treppe",
+   "type": "picture",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 150,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "wohnfenster",
+   "type": "window",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 254,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "bild_wohnen",
+   "type": "picture",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 206,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "sofa",
+   "type": "sofa",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 199,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "stehlampe",
+   "type": "lamp",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 238,
+   "state": {
+    "on": true,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "fernseher",
+   "type": "tv",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 45,
+   "state": {
+    "on": true,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "spielkiste",
+   "type": "toybox",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 278,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "garderobe",
+   "type": "coatrack",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 303,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "regal",
+   "type": "bookshelf",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 318,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "radio",
+   "type": "radio",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 345,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "flurbild",
+   "type": "picture",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 344,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "elternfenster",
+   "type": "window",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 52,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "doppelbett",
+   "type": "bed_double",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 48,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "kleiderschrank",
+   "type": "wardrobe",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 104,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "pflanze_oben",
+   "type": "plant",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 140,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "treppenfenster",
+   "type": "window",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 158,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "kinderfenster",
+   "type": "window",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 202,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "kinderbett",
+   "type": "bed_kid",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 198,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "schaukelpferd",
+   "type": "rockinghorse",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 232,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "staffelei",
+   "type": "easel",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 262,
+   "state": {
+    "on": false,
+    "v": 0.8455822521355003
+   },
+   "ext": {}
+  },
+  {
+   "id": "puppenhaus",
+   "type": "minihouse",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 280,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "bild_kinder",
+   "type": "picture",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 252,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "badewanne",
+   "type": "tub",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 302,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "toilette",
+   "type": "toilet",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 340,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "waschbecken",
+   "type": "sink",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 356,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "spiegel",
+   "type": "mirror",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 358,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "blumen_links",
+   "type": "flowers",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 4,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "briefkasten",
+   "type": "mailbox",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 26,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "blumen_rechts",
+   "type": "flowers",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 380,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "schaukel",
+   "type": "swing",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 398,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "sandkasten",
+   "type": "sandbox",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 150,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "busch",
+   "type": "bush",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 396,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "baum",
+   "type": "tree",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 458,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  },
+  {
+   "id": "deckenlampe_kueche",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 83,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "kueche"
+  },
+  {
+   "id": "deckenlampe_treppe0",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 159,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "treppe0"
+  },
+  {
+   "id": "deckenlampe_wohnen",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 241,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "wohnen"
+  },
+  {
+   "id": "deckenlampe_flur",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 331,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "flur"
+  },
+  {
+   "id": "deckenlampe_eltern",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 83,
+   "state": {
+    "on": true,
+    "v": 0
+   },
+   "ext": {},
+   "room": "eltern"
+  },
+  {
+   "id": "deckenlampe_treppe1",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 159,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "treppe1"
+  },
+  {
+   "id": "deckenlampe_kinder",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 241,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {},
+   "room": "kinder"
+  },
+  {
+   "id": "deckenlampe_bad",
+   "type": "ceilinglamp",
+   "loc": "zuhause",
+   "level": 1,
+   "x": 331,
+   "state": {
+    "on": true,
+    "v": 0
+   },
+   "ext": {},
+   "room": "bad"
+  },
+  {
+   "id": "katzenkorb",
+   "type": "catbed",
+   "loc": "zuhause",
+   "level": 0,
+   "x": 0,
+   "state": {
+    "on": false,
+    "v": 0
+   },
+   "ext": {}
+  }
+ ],
+ "rel": {},
+ "ext": {},
+ "orphans": {
+  "objects": [],
+  "pets": [],
+  "chars": [],
+  "needs": {}
+ }
+}

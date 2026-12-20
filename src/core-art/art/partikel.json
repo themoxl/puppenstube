@@ -1,0 +1,45 @@
+{
+ "frames": {
+  "p.sparkle.0": {"frame":{"x":24,"y":0,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.sparkle.1": {"frame":{"x":0,"y":11,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.sparkle.2": {"frame":{"x":9,"y":11,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.apple": {"frame":{"x":15,"y":0,"w":8,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":10},"sourceSize":{"w":8,"h":10},"duration":100},
+  "p.toy.0": {"frame":{"x":18,"y":11,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.toy.1": {"frame":{"x":27,"y":11,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.toy.2": {"frame":{"x":0,"y":20,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.toy.3": {"frame":{"x":9,"y":20,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "p.paint.0": {"frame":{"x":32,"y":20,"w":4,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":4,"h":4},"sourceSize":{"w":4,"h":4},"duration":100},
+  "p.paint.1": {"frame":{"x":0,"y":29,"w":4,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":4,"h":4},"sourceSize":{"w":4,"h":4},"duration":100},
+  "p.paint.2": {"frame":{"x":5,"y":29,"w":4,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":4,"h":4},"sourceSize":{"w":4,"h":4},"duration":100},
+  "p.paint.3": {"frame":{"x":10,"y":29,"w":4,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":4,"h":4},"sourceSize":{"w":4,"h":4},"duration":100},
+  "p.leaf.0": {"frame":{"x":18,"y":20,"w":6,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":6,"h":4},"sourceSize":{"w":6,"h":4},"duration":100},
+  "p.leaf.1": {"frame":{"x":25,"y":20,"w":6,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":6,"h":4},"sourceSize":{"w":6,"h":4},"duration":100},
+  "p.letter": {"frame":{"x":0,"y":0,"w":14,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":10},"sourceSize":{"w":14,"h":10},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "partikel.png",
+  "format": "RGBA8888",
+  "size": {"w":36,"h":33},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"p.sparkle.0","color":"#0000ffff","keys":[{"frame":0,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.sparkle.1","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.sparkle.2","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.apple","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":8,"h":10},"pivot":{"x":4,"y":6}}]},
+   {"name":"p.toy.0","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.toy.1","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.toy.2","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.toy.3","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":8,"h":8},"pivot":{"x":4,"y":4}}]},
+   {"name":"p.paint.0","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":4,"h":4},"pivot":{"x":2,"y":2}}]},
+   {"name":"p.paint.1","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":4,"h":4},"pivot":{"x":2,"y":2}}]},
+   {"name":"p.paint.2","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":4,"h":4},"pivot":{"x":2,"y":2}}]},
+   {"name":"p.paint.3","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":4,"h":4},"pivot":{"x":2,"y":2}}]},
+   {"name":"p.leaf.0","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":6,"h":4},"pivot":{"x":1,"y":1}}]},
+   {"name":"p.leaf.1","color":"#0000ffff","keys":[{"frame":13,"bounds":{"x":0,"y":0,"w":6,"h":4},"pivot":{"x":1,"y":1}}]},
+   {"name":"p.letter","color":"#0000ffff","keys":[{"frame":14,"bounds":{"x":0,"y":0,"w":14,"h":10},"pivot":{"x":7,"y":5}}]}
+  ]
+ }
+}

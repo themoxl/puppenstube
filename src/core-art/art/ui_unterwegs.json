@@ -1,0 +1,21 @@
+{
+ "frames": {
+  "ui.knopf.gross": {"frame":{"x":0,"y":0,"w":48,"h":46},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":46},"sourceSize":{"w":48,"h":46},"duration":100},
+  "ui.knopf.gross.aktiv": {"frame":{"x":49,"y":0,"w":48,"h":46},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":46},"sourceSize":{"w":48,"h":46},"duration":100},
+  "ui.landkarte": {"frame":{"x":0,"y":47,"w":40,"h":34},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":34},"sourceSize":{"w":40,"h":34},"duration":100},
+  "ui.landkarte.abzeichen": {"frame":{"x":41,"y":47,"w":22,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":22,"h":22},"sourceSize":{"w":22,"h":22},"duration":100},
+  "ui.landkarte.pfote": {"frame":{"x":64,"y":47,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "ui.schloss": {"frame":{"x":79,"y":47,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "ui.schloss.auf": {"frame":{"x":0,"y":82,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ui_unterwegs.png",
+  "format": "RGBA8888",
+  "size": {"w":97,"h":96},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

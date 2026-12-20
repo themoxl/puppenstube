@@ -1,0 +1,30 @@
+{
+ "frames": {
+  "ort.zuhause": {"frame":{"x":0,"y":0,"w":1108,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1108,"h":528},"sourceSize":{"w":1108,"h":528},"duration":100},
+  "ort.zuhause.tuer.zu": {"frame":{"x":58,"y":529,"w":8,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":64},"sourceSize":{"w":8,"h":64},"duration":100},
+  "ort.zuhause.tuer.offen": {"frame":{"x":0,"y":529,"w":28,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":28,"h":68},"sourceSize":{"w":28,"h":68},"duration":100},
+  "ort.zuhause.gartentuer.zu": {"frame":{"x":67,"y":529,"w":8,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":64},"sourceSize":{"w":8,"h":64},"duration":100},
+  "ort.zuhause.gartentuer.offen": {"frame":{"x":29,"y":529,"w":28,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":28,"h":68},"sourceSize":{"w":28,"h":68},"duration":100},
+  "ort.zuhause.rauch.klein": {"frame":{"x":114,"y":529,"w":12,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":10},"sourceSize":{"w":12,"h":10},"duration":100},
+  "ort.zuhause.rauch.mittel": {"frame":{"x":97,"y":529,"w":16,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":12},"sourceSize":{"w":16,"h":12},"duration":100},
+  "ort.zuhause.rauch.gross": {"frame":{"x":76,"y":529,"w":20,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":16},"sourceSize":{"w":20,"h":16},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-zuhause.png",
+  "format": "RGBA8888",
+  "size": {"w":1108,"h":597},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.zuhause.tuer.zu","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":8,"h":64},"pivot":{"x":0,"y":64}}]},
+   {"name":"ort.zuhause.tuer.offen","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":28,"h":68},"pivot":{"x":0,"y":66}}]},
+   {"name":"ort.zuhause.gartentuer.zu","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":8,"h":64},"pivot":{"x":0,"y":64}}]},
+   {"name":"ort.zuhause.gartentuer.offen","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":28,"h":68},"pivot":{"x":20,"y":66}}]},
+   {"name":"ort.zuhause.rauch.klein","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":12,"h":10},"pivot":{"x":6,"y":5}}]},
+   {"name":"ort.zuhause.rauch.mittel","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":16,"h":12},"pivot":{"x":8,"y":6}}]},
+   {"name":"ort.zuhause.rauch.gross","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":20,"h":16},"pivot":{"x":10,"y":8}}]}
+  ]
+ }
+}

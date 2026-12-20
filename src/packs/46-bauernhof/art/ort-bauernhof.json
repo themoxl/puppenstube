@@ -1,0 +1,23 @@
+{
+ "frames": {
+  "ort.bauernhof": {"frame":{"x":0,"y":0,"w":1200,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1200,"h":528},"sourceSize":{"w":1200,"h":528},"duration":100},
+  "ort.bauernhof.muehle.0": {"frame":{"x":0,"y":529,"w":64,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":88},"sourceSize":{"w":64,"h":88},"duration":1250},
+  "ort.bauernhof.muehle.1": {"frame":{"x":65,"y":529,"w":64,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":88},"sourceSize":{"w":64,"h":88},"duration":1250},
+  "ort.bauernhof.fenster.licht": {"frame":{"x":130,"y":529,"w":12,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":12},"sourceSize":{"w":12,"h":12},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-bauernhof.png",
+  "format": "RGBA8888",
+  "size": {"w":1200,"h":617},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.bauernhof.muehle","from":1,"to":2,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.bauernhof.muehle.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":64,"h":88},"pivot":{"x":32,"y":32}}]},
+   {"name":"ort.bauernhof.muehle.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":64,"h":88},"pivot":{"x":32,"y":32}}]}
+  ]
+ }
+}

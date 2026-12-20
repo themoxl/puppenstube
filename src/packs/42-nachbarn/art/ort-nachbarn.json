@@ -1,0 +1,28 @@
+{
+ "frames": {
+  "ort.nachbarn": {"frame":{"x":0,"y":0,"w":896,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":896,"h":528},"sourceSize":{"w":896,"h":528},"duration":100},
+  "ort.nachbarn.tapete.kueche": {"frame":{"x":0,"y":529,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100},
+  "ort.nachbarn.tapete.wohnen": {"frame":{"x":193,"y":529,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100},
+  "ort.nachbarn.tapete.spielen": {"frame":{"x":386,"y":529,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100},
+  "ort.nachbarn.tapete.eltern": {"frame":{"x":579,"y":529,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100},
+  "ort.nachbarn.tapete.kinder": {"frame":{"x":0,"y":658,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100},
+  "ort.nachbarn.tapete.bad": {"frame":{"x":193,"y":658,"w":192,"h":128},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":192,"h":128},"sourceSize":{"w":192,"h":128},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-nachbarn.png",
+  "format": "RGBA8888",
+  "size": {"w":896,"h":786},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.nachbarn.tapete.kueche","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]},
+   {"name":"ort.nachbarn.tapete.wohnen","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]},
+   {"name":"ort.nachbarn.tapete.spielen","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]},
+   {"name":"ort.nachbarn.tapete.eltern","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]},
+   {"name":"ort.nachbarn.tapete.kinder","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]},
+   {"name":"ort.nachbarn.tapete.bad","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":192,"h":128},"pivot":{"x":0,"y":128}}]}
+  ]
+ }
+}

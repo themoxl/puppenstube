@@ -1,0 +1,36 @@
+{
+  "info": "Vergleichswerte für smoke.py (Headless-Chrome des Entwicklungs-PCs; Zeiten in ms je Bild für Simulation + Zeichnen). Neu schreiben mit python tools/smoke/smoke.py --write-baseline. Bilder der Startaufstellung und des Kontaktbogens in tools/smoke/baseline/.",
+  "zeit": "2026-12-18T20:48:05",
+  "commit": "d74512c",
+  "viewports": {
+    "1024x768": {
+      "mean": 0.275,
+      "p95": 0.5,
+      "max": 0.8,
+      "fillRect": 700,
+      "fillRectWorld": 700,
+      "viewW": 352
+    },
+    "1280x800": {
+      "mean": 0.256,
+      "p95": 0.4,
+      "max": 1.2,
+      "fillRect": 700,
+      "fillRectWorld": 700,
+      "viewW": 352
+    },
+    "1366x1024": {
+      "mean": 0.249,
+      "p95": 0.4,
+      "max": 0.8,
+      "fillRect": 700,
+      "fillRectWorld": 700,
+      "viewW": 352
+    }
+  },
+  "hash": {
+    "1024x768": "c5d323a22dc994fc",
+    "1280x800": "c5d323a22dc994fc",
+    "1366x1024": "c5d323a22dc994fc"
+  }
+}

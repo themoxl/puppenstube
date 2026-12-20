@@ -1,0 +1,20 @@
+{
+  "info": "Prüfstand (plan/02-architektur.md §5): Zustands-Hash = SHA-1 von H.dump(S) nach U.seed(42), newState und 600 s Simulation (dt 0,1). Zeichen-Hashes = SHA-1 der fillRect-Protokolle (Rasterkoordinaten, Farbe, Alpha) der Szenen aus test/helpers/harness.js, ohne UI-Schicht. fillRect = Rechtecke je Bild (nur zur Information).",
+  "grund": "HD-6: bewusst neue Auswahlmarkierung, korrigiertes Nachtlicht, Hautfarben und verbesserte Simulation sowie Bedienfunktionen",
+  "state": "901433da50165a0aca20d049cf9593383ceaacf5",
+  "draw": {
+    "tag": "7ae6451d0a61e60f2eaab9df1ad01924855e9716",
+    "nacht": "93196b705228fabfb7b91d7b280aa2edf382a5b0",
+    "posen": "24f08fefda8a323edb8b37e7cd850a06b4add5d3"
+  },
+  "fillRect": {
+    "tag": 55,
+    "nacht": 73,
+    "posen": 31
+  },
+  "ui": {
+    "basis": "4b15f7583d731d84a30d22c5b08dd477ed68cffa",
+    "tafel": "0b2fcf4dee7a5de9a6fa04a5387d47e206ebcd7c"
+  },
+  "uiInfo": "UI-Schicht (PS.UI.draw allein, 352×216, Startwert 7): SHA-1 der fillRect-Protokolle der Szenen aus test/core/ui.test.js (UI_SCENES). Stand final-1 (19.12.2026): Wimpern im Auswahlkasten (gs/kern) zusammen mit Schloss und Landkarte (orte/int); beides gewollt."
+}

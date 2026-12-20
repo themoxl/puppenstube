@@ -1,0 +1,18 @@
+{
+ "frames": {
+  "ui.panel": {"frame":{"x":15,"y":0,"w":12,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":12},"sourceSize":{"w":12,"h":12},"duration":100},
+  "icon.herz": {"frame":{"x":0,"y":0,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube test/fixtures/art/erzeugen.py",
+  "version": "1",
+  "image": "ui.png",
+  "format": "RGBA8888",
+  "size": {"w":27,"h":14},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ui.panel","color":"#0000ffff","keys":[{"frame":0,"bounds":{"x":0,"y":0,"w":12,"h":12},"center":{"x":4,"y":4,"w":4,"h":4}}]}
+  ]
+ }
+}

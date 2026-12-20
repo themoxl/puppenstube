@@ -1,0 +1,32 @@
+{
+ "frames": {
+  "ort.strand": {"frame":{"x":0,"y":0,"w":1120,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1120,"h":528},"sourceSize":{"w":1120,"h":528},"duration":100},
+  "ort.strand.wasser": {"frame":{"x":0,"y":710,"w":280,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":280,"h":60},"sourceSize":{"w":280,"h":60},"duration":100},
+  "ort.strand.maske.meer": {"frame":{"x":0,"y":529,"w":1120,"h":180},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1120,"h":180},"sourceSize":{"w":1120,"h":180},"duration":100},
+  "ort.strand.maske.wasser": {"frame":{"x":281,"y":710,"w":280,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":280,"h":60},"sourceSize":{"w":280,"h":60},"duration":100},
+  "ort.strand.delfin.auf": {"frame":{"x":562,"y":710,"w":20,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":10},"sourceSize":{"w":20,"h":10},"duration":100},
+  "ort.strand.delfin.ab": {"frame":{"x":583,"y":710,"w":20,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":10},"sourceSize":{"w":20,"h":10},"duration":100},
+  "ort.strand.moewe.0": {"frame":{"x":604,"y":710,"w":14,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":8},"sourceSize":{"w":14,"h":8},"duration":333},
+  "ort.strand.moewe.1": {"frame":{"x":619,"y":710,"w":14,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":8},"sourceSize":{"w":14,"h":8},"duration":333}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-strand.png",
+  "format": "RGBA8888",
+  "size": {"w":1120,"h":770},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.strand.moewe","from":6,"to":7,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.strand.wasser","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":280,"h":60},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.strand.maske.meer","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":1120,"h":180},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.strand.maske.wasser","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":280,"h":60},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.strand.delfin.auf","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":20,"h":10},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.strand.delfin.ab","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":20,"h":10},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.strand.moewe.0","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":14,"h":8},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.strand.moewe.1","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":14,"h":8},"pivot":{"x":2,"y":4}}]}
+  ]
+ }
+}

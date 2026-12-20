@@ -1,0 +1,30 @@
+{
+ "frames": {
+  "ort.schwimmbad": {"frame":{"x":0,"y":0,"w":1280,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1280,"h":528},"sourceSize":{"w":1280,"h":528},"duration":100},
+  "ort.schwimmbad.fenster.nacht.0": {"frame":{"x":0,"y":529,"w":104,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":104,"h":88},"sourceSize":{"w":104,"h":88},"duration":100},
+  "ort.schwimmbad.fenster.nacht.1": {"frame":{"x":105,"y":529,"w":104,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":104,"h":88},"sourceSize":{"w":104,"h":88},"duration":100},
+  "ort.schwimmbad.fenster.nacht.2": {"frame":{"x":210,"y":529,"w":104,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":104,"h":88},"sourceSize":{"w":104,"h":88},"duration":100},
+  "ort.schwimmbad.fenster.nacht.3": {"frame":{"x":315,"y":529,"w":104,"h":88},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":104,"h":88},"sourceSize":{"w":104,"h":88},"duration":100},
+  "ort.schwimmbad.oberlicht.nacht": {"frame":{"x":517,"y":529,"w":116,"h":56},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":116,"h":56},"sourceSize":{"w":116,"h":56},"duration":100},
+  "ort.schwimmbad.fenster.sprossen": {"frame":{"x":420,"y":529,"w":96,"h":80},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":96,"h":80},"sourceSize":{"w":96,"h":80},"duration":100},
+  "ort.schwimmbad.wolke": {"frame":{"x":634,"y":529,"w":18,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":18,"h":8},"sourceSize":{"w":18,"h":8},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-schwimmbad.png",
+  "format": "RGBA8888",
+  "size": {"w":1280,"h":617},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.schwimmbad.fenster.nacht.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":104,"h":88},"pivot":{"x":0,"y":88}}]},
+   {"name":"ort.schwimmbad.fenster.nacht.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":104,"h":88},"pivot":{"x":0,"y":88}}]},
+   {"name":"ort.schwimmbad.fenster.nacht.2","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":104,"h":88},"pivot":{"x":0,"y":88}}]},
+   {"name":"ort.schwimmbad.fenster.nacht.3","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":104,"h":88},"pivot":{"x":0,"y":88}}]},
+   {"name":"ort.schwimmbad.oberlicht.nacht","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":116,"h":56},"pivot":{"x":0,"y":56}}]},
+   {"name":"ort.schwimmbad.fenster.sprossen","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":96,"h":80},"pivot":{"x":0,"y":80}}]},
+   {"name":"ort.schwimmbad.wolke","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":18,"h":8},"pivot":{"x":0,"y":8}}]}
+  ]
+ }
+}

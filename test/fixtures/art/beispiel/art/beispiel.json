@@ -1,0 +1,24 @@
+{
+ "frames": {
+  "sofa": {"frame":{"x":0,"y":0,"w":72,"h":34},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":72,"h":34},"sourceSize":{"w":72,"h":34},"duration":100},
+  "p.funkeln.0": {"frame":{"x":0,"y":35,"w":12,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":12},"sourceSize":{"w":12,"h":12},"duration":120},
+  "p.funkeln.1": {"frame":{"x":13,"y":35,"w":12,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":12},"sourceSize":{"w":12,"h":12},"duration":120},
+  "p.funkeln.2": {"frame":{"x":26,"y":35,"w":12,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":12},"sourceSize":{"w":12,"h":12},"duration":120}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "beispiel.png",
+  "format": "RGBA8888",
+  "size": {"w":72,"h":47},
+  "scale": "1",
+  "frameTags": [
+   {"name":"p.funkeln","from":1,"to":3,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"p.funkeln.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":12,"h":12},"pivot":{"x":6,"y":6}}]},
+   {"name":"p.funkeln.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":12,"h":12},"pivot":{"x":6,"y":6}}]},
+   {"name":"p.funkeln.2","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":12,"h":12},"pivot":{"x":6,"y":6}}]}
+  ]
+ }
+}

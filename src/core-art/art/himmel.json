@@ -1,0 +1,39 @@
+{
+ "frames": {
+  "sky.sonne": {"frame":{"x":0,"y":0,"w":32,"h":32},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":32,"h":32},"sourceSize":{"w":32,"h":32},"duration":100},
+  "sky.mond": {"frame":{"x":33,"y":0,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "sky.wolke.0": {"frame":{"x":65,"y":125,"w":52,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":52,"h":22},"sourceSize":{"w":52,"h":22},"duration":100},
+  "sky.wolke.1": {"frame":{"x":77,"y":102,"w":64,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":22},"sourceSize":{"w":64,"h":22},"duration":100},
+  "sky.wolke.2": {"frame":{"x":0,"y":79,"w":76,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":76,"h":22},"sourceSize":{"w":76,"h":22},"duration":100},
+  "sky.wolke.3": {"frame":{"x":0,"y":33,"w":88,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":88,"h":22},"sourceSize":{"w":88,"h":22},"duration":100},
+  "sky.wolke.0.nacht": {"frame":{"x":0,"y":148,"w":52,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":52,"h":22},"sourceSize":{"w":52,"h":22},"duration":100},
+  "sky.wolke.1.nacht": {"frame":{"x":0,"y":125,"w":64,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":22},"sourceSize":{"w":64,"h":22},"duration":100},
+  "sky.wolke.2.nacht": {"frame":{"x":0,"y":102,"w":76,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":76,"h":22},"sourceSize":{"w":76,"h":22},"duration":100},
+  "sky.wolke.3.nacht": {"frame":{"x":0,"y":56,"w":88,"h":22},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":88,"h":22},"sourceSize":{"w":88,"h":22},"duration":100},
+  "sky.stern.0": {"frame":{"x":60,"y":148,"w":2,"h":2},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":2,"h":2},"sourceSize":{"w":2,"h":2},"duration":100},
+  "sky.stern.1": {"frame":{"x":53,"y":148,"w":6,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":6,"h":6},"sourceSize":{"w":6,"h":6},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "himmel.png",
+  "format": "RGBA8888",
+  "size": {"w":141,"h":170},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"sky.sonne","color":"#0000ffff","keys":[{"frame":0,"bounds":{"x":0,"y":0,"w":32,"h":32},"pivot":{"x":16,"y":16}}]},
+   {"name":"sky.mond","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":24,"h":24},"pivot":{"x":12,"y":12}}]},
+   {"name":"sky.wolke.0","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":52,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.1","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":64,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.2","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":76,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.3","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":88,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.0.nacht","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":52,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.1.nacht","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":64,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.2.nacht","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":76,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.wolke.3.nacht","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":88,"h":22},"pivot":{"x":0,"y":4}}]},
+   {"name":"sky.stern.0","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":2,"h":2},"pivot":{"x":1,"y":1}}]},
+   {"name":"sky.stern.1","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":6,"h":6},"pivot":{"x":3,"y":3}}]}
+  ]
+ }
+}

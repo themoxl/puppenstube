@@ -1,0 +1,23 @@
+{
+ "frames": {
+  "gut": {"frame":{"x":45,"y":0,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "halb": {"frame":{"x":18,"y":0,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "Böse Name": {"frame":{"x":43,"y":0,"w":4,"h":4},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":4,"h":4},"sourceSize":{"w":4,"h":4},"duration":100},
+  "anim.0": {"frame":{"x":0,"y":0,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100},
+  "anim.1": {"frame":{"x":36,"y":0,"w":6,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":6,"h":8},"sourceSize":{"w":6,"h":8},"duration":100},
+  "schrank": {"frame":{"x":27,"y":0,"w":8,"h":8},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":8},"sourceSize":{"w":8,"h":8},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube test/fixtures/art/erzeugen.py",
+  "version": "1",
+  "image": "kaputt.png",
+  "format": "RGBA8888",
+  "size": {"w":47,"h":8},
+  "scale": "1",
+  "frameTags": [
+   {"name":"anim","from":3,"to":4,"direction":"forward"},
+   {"name":"zwei","from":4,"to":5,"direction":"forward"}
+  ],
+  "slices": []
+ }
+}

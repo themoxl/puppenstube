@@ -1,0 +1,15 @@
+{
+  "info": "Prüfstand (plan/02-architektur.md §5): Zustands-Hash = SHA-1 von H.dump(S) nach U.seed(42), newState und 600 s Simulation (dt 0,1). Zeichen-Hashes = SHA-1 der fillRect-Protokolle (Rasterkoordinaten, Farbe, Alpha) der Szenen aus test/helpers/harness.js, ohne UI-Schicht. fillRect = Rechtecke je Bild (nur zur Information).",
+  "grund": "plan/07 Spur K: neues Kernfeld S.kiste (Spielzeugkiste) im Zustand; morgens räumt der Kern Kram in die Kiste. Zeichnen unverändert.",
+  "state": "901433da50165a0aca20d049cf9593383ceaacf5",
+  "draw": {
+    "tag": "1b9104d533231ab72ed5c650e37adc43ed81c664",
+    "nacht": "93196b705228fabfb7b91d7b280aa2edf382a5b0",
+    "posen": "a4294bcda7a71cc9236f451d6d503cec505084fc"
+  },
+  "fillRect": {
+    "tag": 39,
+    "nacht": 73,
+    "posen": 29
+  }
+}

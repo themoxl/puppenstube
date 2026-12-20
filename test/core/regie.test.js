@@ -1,0 +1,77 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const H = require('../helpers/harness');
+
+test('Regiemodus haelt die Uhr und Beduerfnisse, nicht aber kindliche Spielhandlungen an', () => {
+  const g = H.game({ packs: [], seed: 3 });
+  const { PS, S } = g;
+  const kind = PS.Sim.findChar(S, 'kind');
+  const sofa = S.objects.find((o) => PS.World.hasTag(o, 'sofa') && PS.R.types[o.type].use);
+  assert.ok(sofa);
+  PS.Time.ensure(S);
+  const clock = S.clock, start = S.gameTime;
+  const needs = JSON.stringify(kind.needs);
+  assert.equal(PS.Regie.active(S), false);
+  PS.Time.set(S, 0);
+  assert.ok(PS.Regie.set(S, true));
+  assert.equal(PS.Time.speed(S), 1);
+  assert.ok(PS.Regie.controls(S, kind));
+  let auto = 0, benutzung = 0;
+  PS.on('actionChosen', (e) => { if (PS.Regie.isFamily(e.c)) auto++; });
+  PS.on('objectUseEnd', (e) => { if (e.c === kind && e.o === sofa && !e.interrupted) benutzung++; });
+  g.run(15);
+  assert.equal(S.clock, clock);
+  assert.ok(S.gameTime > start + 14);
+  assert.equal(JSON.stringify(kind.needs), needs);
+  assert.equal(auto, 0);
+  assert.ok(PS.Sim.Cmd.use(S, kind, sofa));
+  g.run(30);
+  assert.ok(benutzung, 'Gebrauch ist keine Pause');
+  assert.equal(S.clock, clock);
+  let wechsel = 0;
+  PS.on('nightStart', () => wechsel++);
+  PS.on('dayStart', () => wechsel++);
+  PS.Sim.Cmd.toggleDay(S);
+  assert.equal(wechsel, 1, 'bewusster Tag/Nacht-Wechsel bleibt moeglich');
+  const neueUhr = S.clock;
+  g.run(1);
+  assert.equal(wechsel, 1);
+  assert.equal(S.clock, neueUhr);
+  assert.ok(PS.Regie.set(S, false));
+  g.run(10);
+  assert.notEqual(S.clock, neueUhr);
+  g.check();
+});
+
+test('Regie blockiert automatische Abreise und Beruf, erlaubt befohlene Gruppenreise', () => {
+  const g = H.game({ packs: ['spielplatz', 'berufe', 'kita', 'charakter'], seed: 1 });
+  const { PS, S } = g;
+  const mama = PS.Sim.findChar(S, 'mama'), kind = PS.Sim.findChar(S, 'kind');
+  assert.ok(PS.Regie.set(S, true));
+  assert.equal(PS.Loc.travel(S, mama, 'spielplatz'), false);
+  assert.equal(PS.Life.sendAway(S, mama, { reason: 'arbeit', until: 30 }), false);
+  assert.equal(PS.Sim.Autonomy.decide(S, mama), null);
+  assert.ok(PS.Loc.travelGroup(S, [mama.id, kind.id], 'spielplatz', { fromUser: true }));
+  g.run(30);
+  assert.equal(PS.Sim.locOf(mama), 'spielplatz');
+  assert.equal(PS.Sim.locOf(kind), 'spielplatz');
+  assert.ok(PS.Sim.Autonomy.runAction(S, mama, 'charakter:wunsch', 'ort:zuhause', { fromUser: true }), 'Kind-Befehl per Aktionstoken');
+  g.run(30);
+  assert.equal(PS.Sim.locOf(mama), 'zuhause');
+  g.check();
+});
+
+test('Unsichtbar arbeitende Figur wird bei stehender Uhr wieder verfuegbar', () => {
+  const g = H.game({ packs: ['berufe'], seed: 1 });
+  const { PS, S } = g;
+  const mama = PS.Sim.findChar(S, 'mama');
+  assert.ok(PS.Life.sendAway(S, mama, { reason: 'arbeit', until: { day: 0, h: 15 } }));
+  g.run(20);
+  assert.ok(!PS.Sim.findChar(S, 'mama'));
+  let zurueck = 0;
+  PS.on('charReturned', (e) => { if (e.c.id === 'mama' && e.reason === 'arbeit') zurueck++; });
+  assert.ok(PS.Regie.set(S, true));
+  assert.ok(PS.Sim.findChar(S, 'mama'));
+  assert.equal(zurueck, 1);
+});

@@ -1,0 +1,42 @@
+{
+ "frames": {
+  "ort.wald": {"frame":{"x":0,"y":0,"w":1120,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1120,"h":528},"sourceSize":{"w":1120,"h":528},"duration":100},
+  "ort.wald.falter.gelb.0": {"frame":{"x":0,"y":529,"w":12,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":10},"sourceSize":{"w":12,"h":10},"duration":200},
+  "ort.wald.falter.gelb.1": {"frame":{"x":13,"y":529,"w":12,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":10},"sourceSize":{"w":12,"h":10},"duration":200},
+  "ort.wald.falter.rosa.0": {"frame":{"x":26,"y":529,"w":12,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":10},"sourceSize":{"w":12,"h":10},"duration":200},
+  "ort.wald.falter.rosa.1": {"frame":{"x":39,"y":529,"w":12,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":12,"h":10},"sourceSize":{"w":12,"h":10},"duration":200},
+  "ort.wald.blatt.orange.0": {"frame":{"x":52,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500},
+  "ort.wald.blatt.orange.1": {"frame":{"x":61,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500},
+  "ort.wald.blatt.rot.0": {"frame":{"x":70,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500},
+  "ort.wald.blatt.rot.1": {"frame":{"x":79,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500},
+  "ort.wald.blatt.gelb.0": {"frame":{"x":88,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500},
+  "ort.wald.blatt.gelb.1": {"frame":{"x":97,"y":529,"w":8,"h":6},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":8,"h":6},"sourceSize":{"w":8,"h":6},"duration":500}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-wald.png",
+  "format": "RGBA8888",
+  "size": {"w":1120,"h":539},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.wald.falter.gelb","from":1,"to":2,"direction":"forward"},
+   {"name":"ort.wald.falter.rosa","from":3,"to":4,"direction":"forward"},
+   {"name":"ort.wald.blatt.orange","from":5,"to":6,"direction":"forward"},
+   {"name":"ort.wald.blatt.rot","from":7,"to":8,"direction":"forward"},
+   {"name":"ort.wald.blatt.gelb","from":9,"to":10,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.wald.falter.gelb.0","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":12,"h":10},"pivot":{"x":6,"y":6}}]},
+   {"name":"ort.wald.falter.gelb.1","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":12,"h":10},"pivot":{"x":6,"y":6}}]},
+   {"name":"ort.wald.falter.rosa.0","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":12,"h":10},"pivot":{"x":6,"y":6}}]},
+   {"name":"ort.wald.falter.rosa.1","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":12,"h":10},"pivot":{"x":6,"y":6}}]},
+   {"name":"ort.wald.blatt.orange.0","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.wald.blatt.orange.1","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.wald.blatt.rot.0","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.wald.blatt.rot.1","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.wald.blatt.gelb.0","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]},
+   {"name":"ort.wald.blatt.gelb.1","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":8,"h":6},"pivot":{"x":2,"y":4}}]}
+  ]
+ }
+}

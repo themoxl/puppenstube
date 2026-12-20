@@ -1,0 +1,18 @@
+{
+ "frames": {
+  "ort.grosseltern:omahaus": {"frame":{"x":0,"y":0,"w":800,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":800,"h":528},"sourceSize":{"w":800,"h":528},"duration":100},
+  "ort.grosseltern:omahaus.fenster.nacht": {"frame":{"x":0,"y":529,"w":180,"h":164},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":180,"h":164},"sourceSize":{"w":180,"h":164},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-omahaus.png",
+  "format": "RGBA8888",
+  "size": {"w":800,"h":693},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.grosseltern:omahaus.fenster.nacht","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":180,"h":164},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

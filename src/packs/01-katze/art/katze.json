@@ -1,0 +1,58 @@
+{
+ "frames": {
+  "catbed": {"frame":{"x":117,"y":108,"w":32,"h":12},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":32,"h":12},"sourceSize":{"w":32,"h":12},"duration":100},
+  "tier.katze.steh": {"frame":{"x":0,"y":0,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.wedeln.0": {"frame":{"x":39,"y":0,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.wedeln.1": {"frame":{"x":78,"y":0,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.wedeln.2": {"frame":{"x":117,"y":0,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.wedeln.3": {"frame":{"x":0,"y":27,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.wedeln.4": {"frame":{"x":39,"y":27,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.wedeln.5": {"frame":{"x":78,"y":27,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitz": {"frame":{"x":117,"y":27,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.sitzwedeln.0": {"frame":{"x":0,"y":54,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitzwedeln.1": {"frame":{"x":39,"y":54,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitzwedeln.2": {"frame":{"x":78,"y":54,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitzwedeln.3": {"frame":{"x":117,"y":54,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitzwedeln.4": {"frame":{"x":0,"y":81,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.sitzwedeln.5": {"frame":{"x":39,"y":81,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":350},
+  "tier.katze.lauf.0": {"frame":{"x":78,"y":81,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.lauf.1": {"frame":{"x":117,"y":81,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.lauf.2": {"frame":{"x":0,"y":108,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.lauf.3": {"frame":{"x":39,"y":108,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100},
+  "tier.katze.schlaf": {"frame":{"x":78,"y":108,"w":38,"h":26},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":26},"sourceSize":{"w":38,"h":26},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "katze.png",
+  "format": "RGBA8888",
+  "size": {"w":155,"h":134},
+  "scale": "1",
+  "frameTags": [
+   {"name":"tier.katze.wedeln","from":2,"to":7,"direction":"forward"},
+   {"name":"tier.katze.sitzwedeln","from":9,"to":14,"direction":"forward"},
+   {"name":"tier.katze.lauf","from":15,"to":18,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"tier.katze.steh","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.0","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.1","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.2","color":"#0000ffff","keys":[{"frame":4,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.3","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.4","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.wedeln.5","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitz","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.0","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.1","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.2","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.3","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.4","color":"#0000ffff","keys":[{"frame":13,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.sitzwedeln.5","color":"#0000ffff","keys":[{"frame":14,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.lauf.0","color":"#0000ffff","keys":[{"frame":15,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.lauf.1","color":"#0000ffff","keys":[{"frame":16,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.lauf.2","color":"#0000ffff","keys":[{"frame":17,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.lauf.3","color":"#0000ffff","keys":[{"frame":18,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]},
+   {"name":"tier.katze.schlaf","color":"#0000ffff","keys":[{"frame":19,"bounds":{"x":0,"y":0,"w":38,"h":26},"pivot":{"x":18,"y":26}}]}
+  ]
+ }
+}

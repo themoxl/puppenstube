@@ -1,4 +1,4 @@
-// Pack „Zoo“, Teil 4: Ort 'zoo' (760 px, eine Ebene, draußen), Aufstellung, Nachtschein (z 75, 03 §1.8).
+// Pack „Zoo“, Teil 4: Tal und Hochterrasse (760 px, zwei Ebenen), Aufstellung, Nachtschein.
 // Kulisse: Hügel und Bäume in der Ferne (hell, ohne Umriss), Kiesweg, Gehegezäune, Akazie, Felsen.
 // HD (plan/04 §7, art/ort-zoo.json): backdropSprite 'ort.zoo' (Wiese und Büsche in Themen-Rampen, der Kern färbt sie
 // je Jahreszeit um); backdrop bleibt bis H3 als Rückfall. backdropDyn: Schmetterlinge als Bilder (frameTags
@@ -8,7 +8,15 @@
   const U = PS.U, C = PS.C;
   const ID = 'zoo', ORT = 'zoo';
   const N = (k) => ID + ':' + k;
-  const BREITE = 760, BODEN = 190;
+  const BREITE = 760, BODEN = 190, TERRASSE = 98, LINKS = 100, RECHTS = 692;
+  const TREPPEN = [
+    { id: N('almsteig'), a: { level: 0, x: 104 }, b: { level: 1, x: 150 }, len: 103 },
+    { id: N('eissteig'), a: { level: 0, x: 730 }, b: { level: 1, x: 684 }, len: 103 },
+  ];
+  const landing = (x, y) => x >= LINKS && x <= RECHTS && y < TERRASSE + 6
+    ? { level: 1, x: U.clamp(x, LINKS + 5, RECHTS - 5) }
+    : { level: 0, x: U.clamp(x, 6, BREITE - 6) };
+  const dropRange = (level, w) => level === 1 ? [LINKS, RECHTS - w] : [0, BREITE - w];
 
   // Farben (fest gemischt); Themenfarben holt die Kulisse über A.theme
   const sh = (c, t) => U.mix(c, C.ink, t || 0.3);
@@ -54,6 +62,15 @@
     const gras = A.theme('gras', C.grass), grasD = A.theme('grasDunkel', C.grassDark), grasH = A.theme('grasHell', C.grassLight);
     const laub = A.theme('laub', C.green);
     const fern = heller(grasH), fern2 = heller(fern), fernLaub = heller(laub);
+    A.R(LINKS, TERRASSE, RECHTS - LINKS, 58, FELS);
+    A.R(LINKS, TERRASSE - 15, 194, 15, grasH);
+    A.R(294, TERRASSE - 15, 126, 15, KIES);
+    A.R(420, TERRASSE - 15, 272, 15, TEICH);
+    A.R(LINKS, TERRASSE, RECHTS - LINKS, 6, ZAUN);
+    for (const tr of TREPPEN) for (let i = 0; i < 18; i++) {
+      A.R(Math.round(U.lerp(tr.b.x, tr.a.x, i / 17)) - 3, TERRASSE + i * 5, 6, 5, ZAUN_D);
+    }
+    for (const x of [342, 425, 540]) A.box(x, 67, 24, 21, C.yellow);
     // Hügel und Bäume in der Ferne
     huegel(A, 80, 90, 120, fern2); huegel(A, 330, 120, 112, fern2); huegel(A, 620, 110, 118, fern2);
     huegel(A, 200, 90, 134, fern); huegel(A, 520, 100, 130, fern); huegel(A, 740, 60, 138, fern);
@@ -104,6 +121,8 @@
       A.R(x - 1, y - f, 1, 1 + f, FALTER[i]); A.R(x + 1, y - f, 1, 1 + f, FALTER[i]); A.P(x, y, C.inkSoft);
     }
     A.R2(400 + (Math.floor(t * 1.5) % 4) * 8, 184, 4, 1, TEICH_L);
+    // Versetzte Lichtreflexe lassen den Bach zum Badeplatz hinunterlaufen.
+    for (let i = 0; i < 6; i++) A.R2(455 + 4*i, 35 + (Math.floor(44*t) + i*17)%43, 1, 5 + i%3, TEICH_L);
   }
 
   // Nachtschein: Laternen und Kioskfenster
@@ -157,12 +176,51 @@
     // kein Wegweiser im Garten (Belegungsplan Teil 2, 01 §4): den gibt es nur aus der Kiste
   ];
 
+  // Zusätzliche Tiere sind echte Weltobjekte mit eigenen Plätzen, Hunger und Kunststücken.
+  // Für das Nachrüsten alter Stände müssen keine Tiere auf dem Talweg umziehen.
+  const oben = (id, type, x) => ({ ...P(id, type, x), level: 1 });
+  const berge = [
+    oben('panorama', 'karte', 108), oben('almfutter', 'futterautomat', 164),
+    oben('almziege', 'ziege', 198), oben('almziege2', 'ziege', 238), oben('almhase', 'kaninchen', 276),
+    oben('akazie1', 'giraffe', 308), oben('akazie2', 'giraffe', 378),
+    oben('wasserfall', 'elefant', 472), oben('eisinsel', 'pinguine', 580),
+    oben('felsinsel', 'schildkroeten', 640),
+  ];
+
+  // Die Schalen liegen oberhalb des Wegs zwischen den Tieren, frei von deren Trefferflächen.
+  // Antippen genügt auch ohne ausgewählte Figur. Die Sättigung folgt derselben Regel wie beim Pflegen.
+  const schalen = [
+    { x: 354, tiere: [N('akazie1'), N('akazie2')] },
+    { x: 437, tiere: [N('wasserfall')], dusche: true },
+    { x: 552, tiere: [N('eisinsel')] },
+  ];
+  function tierpflege(e) {
+    if (e.handled || e.loc !== ORT || e.y < 60 || e.y > 93) return;
+    const schale = schalen.find(v => Math.abs(e.x - v.x) <= 16);
+    if (!schale) return;
+    const S = e.S, api = PS.Packs.api(ID);
+    for (const id of schale.tiere) {
+      const o = PS.Sim.findObj(S, id);
+      if (!o || o.held || o.loc !== ORT || o.level !== 1) continue;
+      e.handled = true;
+      if (schale.dusche) {
+        o.state.trick = Math.max(o.state.trick || 0, 3);
+        PS.Sim.sfx(N('water_spray'), { at: o });
+        PS.Sim.puff(S, ORT, 'bubble', schale.x, 70, 8, { spread: 10, vy: -22, g: 38, life: 1.2 });
+      } else {
+        api.fuettern(S, null, o);
+        PS.Sim.puff(S, ORT, api.TIERE[o.type], schale.x, 70, 4,
+          { spread: 4, vx: (o.x - schale.x) * 0.8, vy: -34, g: 70, life: 1.2 });
+      }
+    }
+  }
+
   // Heimplätze setzen, Farben und Blickrichtungen mischen (newGame / added)
   function zooStart(S) {
     for (const o of S.objects) {
       if (!o.id || o.id.indexOf(ID + ':') !== 0 || !o.state) continue;
       if (typeof o.state.hx === 'number' && o.state.hx < 0) o.state.hx = o.x;
-      if (o.id === N('ziege2') || o.id === N('kaninchen2')) { o.state.variant = 1; o.state.dir = -1; }
+      if (o.id === N('ziege2') || o.id === N('kaninchen2') || o.id === N('almziege2')) { o.state.variant = 1; o.state.dir = -1; }
     }
   }
 
@@ -172,22 +230,29 @@
       id: ORT, order: 47, group: null,
       icon: PS.Packs.def(ID).icons[N('giraffe')],
       width: BREITE, fitW: 352, focusX: 100,   // Tor, Tierkarte und Streichelhof zuerst
-      levels: [{ floorY: BODEN, ceilY: null, walk: [6, BREITE - 6] }],
-      stairs: [], rooms: [], hotspots: [],
+      levels: [{ floorY: BODEN, ceilY: null, walk: [6, BREITE - 6] },
+        { floorY: TERRASSE, ceilY: null, walk: [LINKS + 5, RECHTS - 5] }],
+      stairs: TREPPEN, rooms: [], hotspots: [],
       entry: { level: 0, x: 22 },
       outdoor: true, sky: true,
       isOutdoor() { return true; },
-      landing(x) { return { level: 0, x: U.clamp(x, 6, BREITE - 6) }; },
-      tapTarget(x, y) { return y >= 110 ? { level: 0, x: U.clamp(x, 6, BREITE - 6) } : null; },
-      dropRange(level, w) { return [0, BREITE - w]; },
-      placeX(level, x, w) { return U.clamp(Math.round(x), 0, BREITE - w); },
+      landing,
+      tapTarget(x, y) { return y >= 110 || (x >= LINKS && x <= RECHTS && y >= 34) ? landing(x, y) : null; },
+      dropRange,
+      placeX(level, x, w) { const r = dropRange(level, w); return U.clamp(Math.round(x), r[0], r[1]); },
       ground() { return BODEN; },
       roofLine: null,
       backdropSprite: 'ort.zoo', backdrop, backdropDyn,
       ambient: N('zoo'),
     }],
-    placements,
+    placements: placements.concat(berge),
+    on: { worldTapped: tierpflege },
     render: [{ id: N('glanz'), z: 75, loc: ORT, draw: glanz }],
     newGame: zooStart, added: zooStart,
+    loaded(S) {
+      if (PS.Sim.findObj(S, N('panorama'))) return;
+      for (const p of berge) if (!PS.Sim.findObj(S, p.id)) PS.World.addObject(S, p);
+      zooStart(S);
+    },
   });
 })(globalThis.PS = globalThis.PS || {});

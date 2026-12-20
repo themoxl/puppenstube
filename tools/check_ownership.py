@@ -77,7 +77,7 @@ SPUREN = {
         # Mehrere Spiele (plan/05, Spur S1): Speicher und Spielverwaltung
         "files": ["src/core/50-save.js", "test/fixtures/save-v2-*.json", "src/core/49-speicher.js",
                   "src/core/51-spiele.js"],
-        "tests": ["spielstand", "einstellungen", "save", "spiele", "gruenden"],   # gruenden: plan/06 (Spur T2)
+        "tests": ["spielstand", "einstellungen", "save", "spiele", "gruenden", "testspiel"],   # gruenden: plan/06 (Spur T2)
     },
     "c": {
         "name": "Darstellung und Bedienung",

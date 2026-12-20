@@ -184,8 +184,42 @@
     }
     return o;
   }
+  // Zwei Einkaufswege vom Bürgersteig zum Regal und zur Theke. Die Kundschaft
+  // belegt erst nach dem Begrüßen einen echten Figurenplatz. Der gleiche Weg
+  // bestimmt das Bild und das antippbare Einkaufssymbol über dem Kopf.
+  function einkauf(S, laden) {
+    const h = PS.Cal.time(S).h;
+    if (h < 7 || h >= 20) return null;
+    const o = PS.Sim.findObj(S, ID + (laden ? ':vitrine' : ':kasse'));
+    if (!o || o.held || o.loc !== LOC || o.state.kz || o.state.open > 0) return null;
+    const zeit = S.time + (laden ? 8 : 0), t = zeit % 18;
+    const wer = 2 * laden + (Math.floor(zeit / 18) % 2);
+    if (t >= 16 || api.kundeAktiv(S, wer)) return null;
+    const start = laden ? 201 : 42, regal = laden ? 240 : 90, ziel = o.x - 10;
+    const x = Math.round(t < 3 ? start + (regal - start) * t / 3 :
+      t < 5 ? regal : t < 8 ? regal + (ziel - regal) * (t - 5) / 3 :
+      t < 12 ? ziel : ziel - (ziel - start) * (t - 12) / 4);
+    if (S.chars.some(c => c.loc === LOC && c.mode !== 'travel' && Math.abs(c.x - x) < 10)) return null;
+    return { x, o, wer, zurueck: t >= 12, einkauf: t >= 5, ware: laden ? 'brezel' : 'apfel' };
+  }
+  function kundschaft(a, S, laden) {
+    const g = einkauf(S, laden);
+    if (!g) return;
+    const x = g.x, y = FLOOR - 31;
+    a.spr(ID + ':kunde.v' + g.wer + '.' + (Math.floor(S.time * 3) % 2), x, FLOOR, g.zurueck);
+    if (g.zurueck) {
+      a.box(x - 9, FLOOR - 9, 7, 8, '#ebbb73');
+      a.R(x - 7, FLOOR - 11, 3, 2, C.wood);
+    } else {
+      a.box(x - 8, y - 7, 16, 13, g.einkauf ? '#fff1aa' : C.white);
+      a.R(x - 2, y + 6, 4, 2, C.ink); a.R(x - 1, y + 5, 2, 2, '#fff1aa');
+      a.spr('item.' + ID + ':' + g.ware, x, y);
+    }
+  }
   api.strasseTippen = function (e) {
     const { S, x, y } = e;
+    const gewaehlt = S.selectedId && PS.Sim.findChar(S, S.selectedId);
+    const figur = gewaehlt && gewaehlt.loc === LOC && gewaehlt.mode !== 'travel' && PS.Sim.metricsOf(gewaehlt).walk ? gewaehlt : null;
     for (let i = 0; i < SHOPS.length; i++) {
       const ort = SHOPS[i], mitte = (ort.x0 + ort.x1) / 2;
       if (Math.abs(x - mitte) <= 21 && Math.abs(y - ort.top - 10) <= 12) {
@@ -193,9 +227,25 @@
         if (!ui || !ui.setZoom || !ui.centerWorld) return false;
         ui.setZoom(1.5);
         ui.centerWorld(mitte, 144);
+        // Schild mit ausgewählter Figur: in den Laden gehen. Ohne Auswahl
+        // bleibt der Blick durchs Schaufenster eine reine Kamerabewegung.
+        if (figur) PS.Sim.Cmd.goto(S, figur, 0, [139, 257, 453, 559][i]);
         PS.Sim.puff(S, LOC, 'sparkle', mitte, ort.top + 10, 4, { spread: 7 });
         PS.Sim.sfx(ID + ':shop_bell', { at: LOC, volume: 0.45 });
         return true;
+      }
+      if (i < 2 && y >= FLOOR - 41 && y <= FLOOR - 21) {
+        const g = einkauf(S, i);
+        if (g && !g.zurueck && Math.abs(x - g.x) <= 11) {
+          if (figur && !api.istWare(figur) && (!g.o.occ || g.o.occ.some(platz => !platz)) &&
+              PS.Sim.Cmd.use(S, figur, g.o)) {
+            g.o.state.kv = g.wer;
+          } else if (!figur) {
+            api.kundeTreffen(S, g.o, g.wer, g.x);
+          }
+          PS.Sim.puff(S, LOC, 'heart', g.x, FLOOR - 32, 3, { vy: -11 });
+          return true;
+        }
       }
       const c = helfer[i];
       if (Math.abs(x - c.x) > 8 || y < FLOOR - 28 || y > FLOOR) continue;
@@ -220,6 +270,16 @@
         a.box(x, y, 11, 11, '#fff3bd');
         a.box(x + 2, y + 2, 5, 5, C.glass);
         a.R(x + 6, y + 6, 2, 2, C.ink); a.R(x + 7, y + 7, 2, 2, C.ink);
+        if (i === 1) {
+          for (let j = 0; j < 2; j++) {
+            const tisch = PS.Sim.findObj(S, ID + ':cafegalerie' + (j + 1));
+            if (!tisch) continue;
+            a.box(tisch.x, FLOOR - 30, 30, 4, '#a35c44');
+            a.R(tisch.x + 1, FLOOR - 29, 28, 1, '#f1bf7b');
+            for (const dx of [1, 26]) a.R(tisch.x + dx, FLOOR - 26, 3, 26, C.woodDark);
+          }
+        }
+        if (i < 2) kundschaft(a, S, i);
         if (i === 2) {
           // Kinderpraxis mit Messlatte und einem Regal über der Wartebank.
           a.box(379, 142, 5, 48, '#ffdc89');

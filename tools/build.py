@@ -364,6 +364,7 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="Baut das Spiel (dist/, index.html).")
     ap.add_argument("--out", help="nur die Einzeldatei an diesen Ort schreiben (ohne dist/web/ und index.html)")
+    ap.add_argument("--testspiel", action="store_true", help="Einzeldatei mit eigener Testfamilie und getrennten Spielständen")
     ap.add_argument("--only", help="nur diese Packs, Komma-Liste (Kernpacks und requires kommen dazu)")
     ap.add_argument("--exclude", help="diese Packs weglassen, Komma-Liste (Kernpacks bleiben)")
     ap.add_argument("--print-manifest", action="store_true", help="Skriptliste ausgeben (eine Zeile je Datei), nichts bauen")
@@ -371,6 +372,8 @@ def main():
     ap.add_argument("--roh", action="store_true", help="dist/ nicht entschlacken (Kommentare und Einrückung bleiben)")
     ap.add_argument("--root", help=argparse.SUPPRESS)   # anderer Projektordner, nur für Tests der Erkennungsregel
     args = ap.parse_args()
+    if args.testspiel and not args.out:
+        ap.error("--testspiel benötigt einen eigenen Dateinamen mit --out")
     root = Path(args.root).resolve() if args.root else ROOT
 
     try:
@@ -430,6 +433,9 @@ def main():
         f'<link rel="apple-touch-icon" href="{png(176)}">'
     )
     scripts_before = [inline(f) for f in before]
+    if args.testspiel:
+        shell = shell.replace("<title>Puppenstube</title>", "<title>Puppenstube · Lebendige Spielwelten</title>")
+        scripts_before.insert(0, "<script>globalThis.PS = { testspiel: true };</script>")
     scripts_boot = [inline(f) for f in boot]
 
     def page(mode):

@@ -15,7 +15,8 @@
 // nächste Start mit IndexedDB herüber (fromLs); health() meldet, wenn Speichern scheitert.
 (function (PS) {
   'use strict';
-  const LEGACY = 'puppenstube.spielstand.v1', MIGRIERT = 'puppenstube.migriert.v1', NOTFALL = 'puppenstube.notfall.v1';
+  const DB = PS.Speicher.DB;
+  const LEGACY = DB + '.spielstand.v1', MIGRIERT = DB + '.migriert.v1', NOTFALL = DB + '.notfall.v1';
   const MIN = 60000, TAG_MS = 24 * 60 * MIN;
   const RING = ['ring.0', 'ring.1', 'ring.2'], RING_MS = 10 * MIN, TAGE = 5, KAPUTT = 3, PAPIERKORB_MS = 30 * TAG_MS;
   const RUHE_MS = 30000, NAME_MAX = 40, BILD_MAX = 300000, FIGUREN = 6, FARBEN = 6;
@@ -311,7 +312,7 @@
     if (!L || typeof L.request !== 'function' || kind === 'mem') return;
     const ask = (wait) => {
       try {
-        L.request('puppenstube-spiel-' + id, wait ? {} : { ifAvailable: true }, (lk) => {
+        L.request(DB + '-spiel-' + id, wait ? {} : { ifAvailable: true }, (lk) => {
           if (!lk) { blocked.add(id); ask(true); return null; }
           if (lockId !== id) return null;
           if (blocked.delete(id)) serial(() => unblock(id)).catch(() => {});

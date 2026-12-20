@@ -36,6 +36,7 @@
   // Filter des Kerns. Weitere nur auf Kern-Wunsch (plan/core-requests/).
   const FILTERS = ['needDecay', 'useRate', 'actionScore', 'objectAvailable', 'moodScore', 'travelAllowed',
     'skyColors', 'walkSpeed', 'itemValue', 'ambient',
+    'ausflugErlaubt',  // { S, c, to } nur bei eigenständigen Freizeit-Ausflügen
     'aufraeumen',    // plan/07 §1.2: 'kiste' | 'weg' | false, e = { S, o, why }
     'bleibtUeberNacht'];   // Welle B5: true = c bleibt über Nacht, wo es ist (kein Heimweg, kein Abholen), e = { S, c }
   const MAX_DEPTH = 4;

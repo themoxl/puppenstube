@@ -60,9 +60,16 @@ const UI_ICONS = {
   undo: ['..k....', '.kk....', 'kkkkkk.', '.kk...k', '..k...k', '.....k.', '..kkk..'],
   guideHand: ['..kk...', '..kk...', '..kk...', 'k.kkkk.', 'kkkkkkk', '.kkkkk.', '..kkk..'],
   down: ['.......', 'kkkkkkk', '.kkkkk.', '..kkk..', '...k...', '.......', '.......'],
+  arbeit: ['..kkk..', '.k...k.', 'kkkkkkk', 'k.....k', 'kkkkkkk', 'k.....k', 'kkkkkkk'],
 };
 // Sonne, Mond, Lautsprecher, Familie, Reise, Regie und Auge fein nachgezeichnet (die verdoppelte 7×7-Karte ist zu grob)
 const FEIN = {
+  arbeit: [
+    '....kkkkkk....', '...kk....kk...', '...kk....kk...', '.kkkkkkkkkkkk.',
+    'kkkkkkkkkkkkkk', 'kk..........kk', 'kk....kk....kk', 'kkkkkkkkkkkkkk',
+    'kk....kk....kk', 'kk..........kk', 'kk..........kk', 'kk..........kk',
+    'kkkkkkkkkkkkkk', '.kkkkkkkkkkkk.',
+  ],
   sound: [
     '..............', '......k.......', '.....kk...k...', '....kkk....k..', 'kkkkkkk.k...k.', 'kkkkkkk..k..k.',
     'kkkkkkk..k..k.', 'kkkkkkk..k..k.', 'kkkkkkk..k..k.', 'kkkkkkk.k...k.', '....kkk....k..', '.....kk...k...',

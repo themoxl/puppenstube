@@ -21,7 +21,7 @@ Die Zieltafel zeigt die Hauptorte aus `PS.Loc.list` außer dem Bahnhof. Zu Hause
 
 ## Unterwegs
 
-Die Reiseuhr beginnt mit der Abfahrt. In der Außenansicht reagieren Zug, Kuh, Fluss und Tunnel auf Berührung. Ein Tipp auf einen Wagen oder die Lupe zeigt die Fahrgäste in zwei Abteilen mit je vier Plätzen. Erst den Fahrgast wählen, dann einen freien Sitz. Die Figur geht durch den Gang dorthin. Fenster oder Lupe führen wieder nach draußen.
+Die Reiseuhr beginnt mit der Abfahrt. In der Außenansicht reagieren Zug, Kuh, Fluss und Tunnel auf Berührung. Tippe auf einen der beiden Wagen oder die Lupe. Jeder Wagen hat acht Sitzplätze. Tippe erst auf einen Fahrgast und dann auf einen freien Sitz. Die Figur geht durch den Gang dorthin. Der große Pfeil am Fenster führt den ausgewählten Gast in den anderen Wagen. Über die Lupe kannst du wieder nach draußen schauen, den ersten Wagen antippen und weitere Fahrgäste nachholen.
 
 Die Sitzordnung gilt für die aktuelle Fahrt. Die Ansicht arbeitet mit Kopien der Figuren. Die eigentliche Reise läuft über `Cmd.travel` oder `travelGroup`. Der Modus `bahnhof:reise` verwendet echte Sekunden und läuft auch bei pausierter Spielzeit. Mit dem Zurück-Pfeil lässt er sich beenden. Am Ziel folgt die Kamera der ersten angekommenen Figur.
 

@@ -32,6 +32,32 @@ function fahrt() {
   return { g, PS, S, V, gaeste, bild, tap, api };
 }
 
+test('Zwei Wagen: durch die Tür gehen, im anderen Wagen umsetzen und Mama nachholen', () => {
+  const { g, PS, S, gaeste, bild, tap } = fahrt();
+  const [mama, , kind] = S.chars;
+  tap(214, 138); bild();
+  tap(gaeste.get(kind.id).x, 140);
+  tap(24, 82); g.run(0.4); bild();
+  assert.equal(gaeste.size, 1);
+  assert.equal(gaeste.get(kind.id).mode, 'walk');
+  g.run(0.5); bild();
+  assert.equal(gaeste.get(kind.id).x, 323);
+  tap(281, 140); g.run(0.7); bild();
+  assert.equal(gaeste.get(kind.id).x, 281);
+  tap(329, 45); bild(); // zurück zur Außenansicht
+  tap(214, 138); bild(); // den hinteren Wagen ansehen
+  assert.equal(gaeste.has(kind.id), false);
+  tap(gaeste.get(mama.id).x, 140);
+  tap(24, 82); g.run(0.9); bild();
+  assert.equal(gaeste.get(mama.id).x, 323);
+  assert.equal(gaeste.get(kind.id).x, 281);
+  tap(328, 82); g.run(0.9); bild();
+  assert.ok(gaeste.has(mama.id));
+  assert.ok(!gaeste.has(kind.id));
+  assert.ok(PS.UI.popMode());
+  g.check();
+});
+
 test('Zug: Wagen antippen, Kind auswählen, Gang durchqueren, auf freiem Platz sitzen', () => {
   const { g, PS, S, gaeste, bild, tap } = fahrt();
   assert.equal(gaeste.size, 0);

@@ -30,9 +30,9 @@
 //
 // | Ding                    | Aussehen                         | Tippen                        | Mit Figur            | Bed. |
 // |-------------------------|----------------------------------|-------------------------------|----------------------|------|
-// | `karussell` 52×54       | gestreiftes Dach, Pferde, Auto   | dreht, Spieluhr, Noten        | mitfahren (2)        | S    |
-// | `riesenrad` 60×68       | Lichterrad, 6 bunte Körbe        | dreht ein Stück, Glöckchen    | mitfahren, oben winken | S  |
-// | `autoscooter` 72×36     | Bahn, Wimpel, 3 runde Wagen      | Wagen stupsen, Kichern        | drin sitzen (2)      | S    |
+// | `karussell` 56×72       | gestreiftes Dach, Pferde, Auto   | dreht, Spieluhr, Noten        | mitfahren (2)        | S    |
+// | `riesenrad` 68×86       | Lichterrad, 6 bunte Körbe        | dreht ein Stück, Glöckchen    | mitfahren, oben winken | S  |
+// | `autoscooter` 76×52     | Bahn, Wimpel, 3 runde Wagen      | Wagen stupsen, Kichern        | drin sitzen (2)      | S    |
 // | `zuckerwatte` 30×34     | rosa Markise, Maschine, Watte    | surrt, Watte wächst, Flusen   | Watte (Hand-Ding)    | H    |
 // | `ballonwagen` 26×46     | Wagen mit 6 Ballons              | Ballons hüpfen, quietschen    | Ballon (Hand-Ding)   | S    |
 // | `entenangeln` 56×22     | Becken, 5 Gummienten, Angeln     | Enten quietschen, Wellen      | angeln, Preis        | S    |

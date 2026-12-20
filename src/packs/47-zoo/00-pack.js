@@ -4,7 +4,7 @@
 // *Ausflug in den Zoo: Ziegen und Kaninchen streicheln und füttern, die Giraffe frisst aus der Hand, der Elefant
 //  duscht mit dem Rüssel, Robben zeigen Kunststücke, Pinguine rutschen, Affen machen alles nach, Flamingos stehen
 //  auf einem Bein. Dazu Eis am Kiosk und eine Mütze als Tierpflegerin.*
-// Ort 'zoo': 760 px, eine Ebene (Boden 190), draußen. Hin über Ortsleiste/Landkarte, Zoo-Wegweiser (nur Kiste,
+// Ort 'zoo': 760 px, Talweg und Hochterrasse (190/98), draußen. Hin über Ortsleiste/Landkarte, Zoo-Wegweiser (nur Kiste,
 // Portal) oder von selbst; zurück durchs Zootor, nach dem Besuch (zoo:heimgehen) oder abends (kern:heimweg).
 // Keine Raubtiere (Löwe, Tiger, Bär, Wolf, Krokodil, Schlange, Hai), nichts Unheimliches. Tiere beißen nicht, laufen nie weg (herausgetragene hoppeln zurück) und
 // hungern nie (sie schauen höchstens zum Futter; über Nacht füttert das Zoo-Team).
@@ -158,10 +158,10 @@
   // Das nächste kleine Tier (Ziege/Kaninchen) im selben Ort
   function naechstesKleintier(S, c, x) {
     let best = null, bd = 1e9;
-    const wo = ortVon(c);
+    const wo = ortVon(c), L = PS.Loc.of(c);
     for (const o of S.objects) {
       if (!KLEINTIER[o.type] || o.held || ortVon(o) !== wo) continue;
-      const dd = Math.abs(o.x - x);
+      const dd = L.distance(c.level || 0, x, o.level || 0, o.x);
       if (dd < bd) { bd = dd; best = o; }
     }
     return best;
@@ -534,7 +534,7 @@
   };
 
   PS.Packs.register({
-    id: ID, version: 1, coreApi: 2, title: 'Zoo', canDisable: true,
+    id: ID, version: 2, coreApi: 2, title: 'Zoo', canDisable: true,
     // HD (plan/04 §9.2 Punkt 14): Frames, die nur Code erreicht (overlay, Render-Haken, Album); '*' = Präfix
     extraFrames: ['zoo:affen', 'zoo:elefant', 'zoo:flamingos', 'zoo:giraffe', 'zoo:kaninchen', 'zoo:pinguine', 'zoo:robben', 'zoo:schildkroeten', 'zoo:ziege'],
     requires: ['grundhaus'],

@@ -9,7 +9,7 @@ const T = (n) => ID + ':' + n;
 const spiel = (seed) => H.game({ packs: [ID], seed: seed || 1 });
 const probe = spiel();
 
-test('Tierkarte: acht Bildziele, nur die Kamera springt zum Tier', () => {
+test('Tierkarte: acht Bildziele im Tal und fünf auf dem Berg, nur die Kamera springt zum Tier', () => {
   const g = spiel(), { PS, S } = g;
   PS.view.loc = ID;
   const o = PS.Sim.findObj(S, T('karte')), c = PS.Sim.findChar(S, 'papa');
@@ -19,6 +19,12 @@ test('Tierkarte: acht Bildziele, nur die Kamera springt zum Tier', () => {
   panel.open = (spec) => { tafel = spec; return open.call(panel, spec); };
   PS.Sim.Cmd.tapObj(S, o, 47, 171);
   assert.ok(panel.isOpen(T('tierkarte')));
+  const berge = tafel.tabs[1].items;
+  assert.strictEqual(berge.length, 5);
+  assert.strictEqual(berge[3].tap(S), true);
+  assert.ok(PS.Sim.findObj(S, T('eisinsel')).state.trick > 0);
+  assert.deepStrictEqual([c.loc, c.x], vorher);
+  PS.Sim.Cmd.tapObj(S, o, 47, 171);
   const items = tafel.tabs[0].items;
   assert.strictEqual(items.length, 8);
   for (const it of items) {
@@ -64,7 +70,7 @@ test('registriert sich: Ort, Typen mit draw und tap, Klänge, Posen, Hand-Dinge,
   assert.deepStrictEqual(Array.from(PS.Packs.errors(), (e) => e.msg), []);
   const L = PS.R.locations[ID];
   assert.strictEqual(L.width, 760);
-  assert.strictEqual(L.levels.length, 1);
+  assert.strictEqual(L.levels.length, 2);
   assert.ok(L.icon && L.icon.rows.length === 7);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(L.landing(900, 50))), { level: 0, x: 754 });
   const own = eigene(g);
@@ -94,6 +100,61 @@ test('registriert sich: Ort, Typen mit draw und tap, Klänge, Posen, Hand-Dinge,
   assert.ok(!def(g).actions[T('ausflug')].ring);
   // keine Raubtiere (Inhaltsregel)
   for (const n of own) assert.ok(!/loewe|tiger|baer|wolf|krokodil|schlange|hai/.test(n), n);
+});
+
+test('Panoramaweg: beide Steige, Wegrichtung und Füttern bei den Tieren auf der richtigen Ebene', () => {
+  const g = spiel(), { PS, S } = g, L = PS.Loc.get(ID), api = PS.Packs.api(ID);
+  assert.strictEqual(L.landing(300, 68).level, 1);
+  assert.strictEqual(L.landing(80, 68).level, 0);
+  assert.strictEqual(L.tapTarget(354, 150).level, 0);
+  for (const [x, ziel, weg] of [[120, 198, 'almsteig'], [704, 615, 'eissteig']]) {
+    assert.strictEqual(L.route(0, x, 1, ziel).find(p => p.kind === 'stairs').stair, T(weg));
+  }
+  const kind = figur(g, 'kind');
+  Object.assign(kind, { loc: ID, level: 0, x: 104, y: 190, cmdT: 100 });
+  kind.needs.fun = 20;
+  assert.strictEqual(api.naechstesKleintier(S, kind, 198).level, 0);
+  const giraffe = PS.Sim.findObj(S, T('akazie1'));
+  assert.ok(PS.Sim.Cmd.use(S, kind, giraffe));
+  for (let i=0; i<200 && kind.mode !== 'use'; i++) g.run(0.1);
+  assert.strictEqual(kind.level, 1);
+  assert.strictEqual(kind.use.objId, giraffe.id);
+  assert.strictEqual(api.naechstesKleintier(S, kind, 198).level, 1);
+  g.run(8);
+  assert.ok(kind.needs.fun > 20);
+  g.check();
+});
+
+test('Blätterkorb, Dusche und Fischeimer lösen passende Reaktionen auf der Terrasse aus', () => {
+  const g = spiel(), { PS, S } = g;
+  PS.UI.showLocation(ID, { instant: true });
+  for (const [x, ids] of [[354, ['akazie1', 'akazie2']], [437, ['wasserfall']], [552, ['eisinsel']]]) {
+    const e = { S, loc: ID, x, y: 76, handled: false };
+    for (const id of ids) PS.Sim.findObj(S, T(id)).state.satt = 0.1;
+    PS.emit('worldTapped', e);
+    assert.ok(e.handled);
+    for (const id of ids) {
+      const state = PS.Sim.findObj(S, T(id)).state;
+      assert.ok(state.trick > 0);
+      if (id !== 'wasserfall') assert.strictEqual(state.satt, 1);
+    }
+  }
+  assert.strictEqual(PS.Packs.api(ID).daten(S).gefuettert, 3);
+  g.check();
+});
+
+test('V1-Spielstand erhält den Panoramaweg einmal und behält die Tiere im Tal', () => {
+  const g = spiel(), save = JSON.parse(JSON.stringify(g.PS.Save.serialize(g.S)));
+  save.packs.zoo = 1;
+  save.objects = save.objects.filter(o => o.loc !== ID || o.level === 0);
+  save.objects.find(o => o.id === T('giraffe')).state.satt = 0.5;
+  const alt = H.game({ packs: [ID], save });
+  const hase = alt.PS.Sim.findObj(alt.S, T('almhase'));
+  assert.strictEqual(hase.state.hx, hase.x);
+  const neu = alt.reload();
+  assert.strictEqual(neu.S.objects.filter(o => o.id === T('panorama')).length, 1);
+  assert.strictEqual(neu.PS.Sim.findObj(neu.S, T('giraffe')).state.satt, 0.5);
+  neu.check();
 });
 
 test('Zeichnen: jedes Ding auch mit Kunststück, Show und Nacht im Budget, ohne Zufall; Ort und Nachtschein', () => {
@@ -210,7 +271,7 @@ test('HD: Ort, bewegte Kulisse, Partikel, Hand-Dinge, Kuschel-Kaninchen, Pfleger
   PS.Art.begin(cc, view);
   L.backdropDyn(PS.Art, g.S, view);
   assert.strictEqual(cc.counts.drawImage, 2, 'zwei Schmetterlinge');
-  assert.strictEqual(cc.counts.fillRect, 1, 'Glitzern');
+  assert.strictEqual(cc.counts.fillRect, 7, 'Teich und Wasserfall glitzern');
   assert.ok(cc.sprites.some((n) => n.indexOf('ort.zoo.falter.') === 0), cc.sprites.join());
   // ganzes Bild im Zoo: Ortsbild direkt, keine fehlenden Frames
   cc = PS.Debug.countingContext({ sprites: true });

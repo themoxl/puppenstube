@@ -821,14 +821,14 @@ function bett(k) {
   }, WOOD[0]);
   // Matratze mit Laken (Seitenansicht)
   s.part((q) => { q.rrect(22, 36, 121, 15, CREAM[3], 2); q.rect(23, 36, 118, 1, CREAM[4]); q.rect(22, 47, 121, 3, CREAM[1]); }, CREAM[0]);
-  // Kissen: weich, oben eine Delle, liegt am Kopfteil
-  s.part((q) => {
-    q.ellipse(42, 30, 16, 8, POR[3]);
-    q.rect(28, 30, 29, 7, POR[3]);
-    q.rect(30, 36, 25, 2, POR[1]);
-    q.ellipse(42, 33, 13, 4, POR[2]);
-    q.rect(33, 23, 6, 1, 'white').rect(31, 24, 3, 1, 'white');
-    q.set(42, 22, POR[1]).set(43, 23, POR[1]);
+  // Zwei Kissen direkt an den beiden Schlafplätzen (x = 21 und 49).
+  for (const x of [42, 98]) s.part((q) => {
+    q.ellipse(x, 27, 16, 9, POR[3]);
+    q.rect(x - 14, 27, 29, 10, POR[3]);
+    q.rect(x - 12, 36, 25, 2, POR[1]);
+    q.ellipse(x, 33, 13, 4, POR[2]);
+    q.rect(x - 9, 20, 6, 1, 'white').rect(x - 11, 21, 3, 1, 'white');
+    q.set(x, 18, POR[1]).set(x + 1, 19, POR[1]);
   }, POR[0]);
   // Decke (gesteppt) bis über das Fußende, Laken oben umgeschlagen
   s.part((q) => {

@@ -318,7 +318,17 @@
 
   // Babys haben keine Autonomie: das Pack hält sie in Baby-Posen (sitzen, Nickerchen)
   function babyPose(S, c) {
-    const muede = (c.needs.energy < 35) || PS.Cal.daylight(S) < 0.5;
+    const nacht = nachts(S);
+    // Nach dem Mittagsschlaf sitzt das Baby oft noch genau an der Wiege.
+    // Dort kann es auch dann einschlafen, wenn die Großen schon schlafen.
+    if (nacht && c.cmdT >= 8 && !PS.Regie.controls(S, c)) {
+      const w = zielObjekt(S, c, 'schlafen');
+      if (w && w.level === c.level && c.x >= w.x && c.x < w.x + PS.R.types[WIEGE].w) {
+        inMoebel(S, c, w);
+        return;
+      }
+    }
+    const muede = (c.needs.energy < 35) || nacht;
     const pose = muede ? ID + ':nickerchen' : ID + ':sitzen';
     if (PS.Sim.busy(S, c, { dur: muede ? 25 : U.rand(9, 15), pose, action: A_BABY, data: { pose } })) c._wPose = pose;
   }

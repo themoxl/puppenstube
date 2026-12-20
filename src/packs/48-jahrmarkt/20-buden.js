@@ -119,26 +119,26 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Karussell 52×54: gestreiftes Dach in drei Stufen, Volant mit Lämpchen, Mittelsäule, Plattform. So hoch, dass auch
+  // Karussell 56×72: gestreiftes Dach in drei Stufen, Volant mit Lämpchen, Mittelsäule, Plattform. So hoch, dass auch
   // eine sitzende große Figur unter das Dach passt. Drei Figuren (Pferd, Auto, Pferd) gleiten über sin(Winkel) vorbei;
   // hintere sind dunkler und zuerst gezeichnet.
-  const KARU_R = 17, KARU_W = 1.4;
+  const KARU_R = 19, KARU_W = 1.4;
   function karuWinkel(ph, i) { return ph * KARU_W + i * 2.0944; }
   function karuFigur(x, y, i, a, lauf) {
     const f = KARU[i];
-    const sx = x + 26 + Math.round(Math.sin(a) * KARU_R);
+    const sx = x + 28 + Math.round(Math.sin(a) * KARU_R);
     const hinten = Math.cos(a) < 0, dir = Math.cos(a) >= 0 ? 1 : -1;
     const bob = lauf ? Math.round(Math.sin(a * 2) * 1.5) : 0;
     const col = hinten ? f.d : f.col;
-    R(sx, y + 15, 1, 33, GOLD_D);                                      // Stange
+    R(sx, y + 24, 1, 42, GOLD_D);                                      // Stange
     if (f.auto) {
-      const by = y + 39 + bob;
+      const by = y + 57 + bob;
       box(sx - 6, by, 12, 6, col);
       R(dir > 0 ? sx + 1 : sx - 4, by + 1, 3, 2, GLAS);
       R(sx - 5, by + 6, 3, 2, INK); R(sx + 2, by + 6, 3, 2, INK);
       P(dir > 0 ? sx + 5 : sx - 6, by + 3, GLANZ);
     } else {
-      const by = y + 38 + bob;
+      const by = y + 56 + bob;
       box(sx - 5, by, 10, 5, col);
       box(dir > 0 ? sx + 3 : sx - 7, by - 4, 4, 5, col);
       R(dir > 0 ? sx + 3 : sx - 4, by - 4, 1, 4, f.mae);
@@ -150,20 +150,20 @@
   }
   function drawKarussell(x, y, w, h, s, S, o) {
     x = Math.round(x); y = Math.round(y);
-    const cx = x + 26, lauf = laeuft(S, s, o), ph = phase(S, s, o);
+    const cx = x + 28, lauf = laeuft(S, s, o), ph = phase(S, s, o);
     // Dach
-    R(cx, y, 1, 4, GOLD_D); R(cx + 1, y, 3, 2, RED);
-    box(cx - 9, y + 3, 18, 4, RED); R(cx - 4, y + 4, 3, 2, WHITE); R(cx + 2, y + 4, 3, 2, WHITE);
-    box(cx - 17, y + 6, 34, 4, RED);
-    for (let i = 0; i < 4; i++) R(cx - 14 + i * 8, y + 7, 4, 2, WHITE);
-    box(x, y + 9, 52, 5, RED);
-    for (let i = 0; i < 6; i++) R(x + 3 + i * 8, y + 10, 4, 3, WHITE);
-    for (let i = 0; i < 6; i++) R(x + 2 + i * 8, y + 14, 6, 1, i % 2 ? WHITE : RED_D);
-    for (let i = 0; i < 6; i++) P(x + 5 + i * 8, y + 15, LAMPE);
+    R(cx, y, 1, 12, GOLD_D); R(cx + 1, y, 7, 4, RED);
+    box(cx - 9, y + 12, 18, 4, RED); R(cx - 4, y + 13, 3, 2, WHITE); R(cx + 2, y + 13, 3, 2, WHITE);
+    box(cx - 17, y + 15, 34, 4, RED);
+    for (let i = 0; i < 4; i++) R(cx - 14 + i * 8, y + 16, 4, 2, WHITE);
+    box(x, y + 18, 56, 5, RED);
+    for (let i = 0; i < 6; i++) R(x + 5 + i * 8, y + 19, 4, 3, WHITE);
+    for (let i = 0; i < 6; i++) R(x + 4 + i * 8, y + 23, 6, 1, i % 2 ? WHITE : RED_D);
+    for (let i = 0; i < 6; i++) P(x + 7 + i * 8, y + 24, LAMPE);
     // Säule und Plattform
-    R(cx - 1, y + 15, 3, 34, GOLD); R(cx - 1, y + 15, 1, 34, GLANZ);
-    box(x + 1, y + 48, 50, 6, WOOD); R(x + 2, y + 49, 48, 1, WOOD_L);
-    for (let i = 0; i < 3; i++) R(x + 8 + i * 16, y + 51, 6, 2, i === 1 ? BLUE : GOLD);
+    R(cx - 1, y + 24, 3, 43, GOLD); R(cx - 1, y + 24, 1, 43, GLANZ);
+    box(x + 1, y + 66, 54, 6, WOOD); R(x + 2, y + 67, 52, 1, WOOD_L);
+    for (let i = 0; i < 3; i++) R(x + 10 + i * 16, y + 69, 6, 2, i === 1 ? BLUE : GOLD);
     // Figuren: erst die hinteren, dann die vorderen
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < 3; i++) {
@@ -173,7 +173,7 @@
     }
   }
   // HD: Standbild in Phase 0, sonst Dach/Säule/Plattform (.leer) und je Figur Stange + Figur (.hinten dunkler, nach
-  // links). Pivot der Figur = (sx, y+38+bob) wie karuFigur, Stange oben an (sx, y+15). ≤ 7 Bilder.
+  // links). Pivot der Figur = (sx, y+56+bob) wie karuFigur, Stange oben an (sx, y+24). ≤ 7 Bilder.
   const KARU_F = { leer: TYP.karussell + '.leer', stange: TYP.karussell + '.stange',
     vorn: reihe(TYP.karussell + '.figur.', 3), hinten: reihe(TYP.karussell + '.figur.', 3).map((n) => n + '.hinten') };
   function karuSprite(o, S) { return phase(S, o.state, o) === 0 ? TYP.karussell : KARU_F.leer; }
@@ -185,10 +185,10 @@
       for (let i = 0; i < 3; i++) {
         const a = karuWinkel(ph, i), hinten = Math.cos(a) < 0;
         if (hinten !== (pass === 0)) continue;
-        const sx = x + 26 + Math.round(Math.sin(a) * KARU_R);
+        const sx = x + 28 + Math.round(Math.sin(a) * KARU_R);
         const bob = lauf ? Math.round(Math.sin(a * 2) * 1.5) : 0;
-        bild(KARU_F.stange, sx, y + 15);
-        bild(hinten ? KARU_F.hinten[i] : KARU_F.vorn[i], sx, y + 38 + bob);
+        bild(KARU_F.stange, sx, y + 24);
+        bild(hinten ? KARU_F.hinten[i] : KARU_F.vorn[i], sx, y + 56 + bob);
       }
     }
   }
@@ -196,9 +196,9 @@
   function karuAnchor(S, c, o) {
     const i = slotOf(c) === 1 ? 1 : 0;
     const a = karuWinkel(phase(S, o.state, o), i);
-    const top = boden(o) - 54;
-    AN.x = o.x + 26 + Math.round(Math.sin(a) * KARU_R);
-    AN.y = top + (i === 1 ? 41 : 39) + Math.round(Math.sin(a * 2) * 1.5);
+    const top = boden(o) - 72;
+    AN.x = o.x + 28 + Math.round(Math.sin(a) * KARU_R);
+    AN.y = top + (i === 1 ? 59 : 57) + Math.round(Math.sin(a * 2) * 1.5);
     return AN;
   }
   function karuTap(S, o, r) {
@@ -304,21 +304,21 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Autoscooter 72×36: Bahn mit Gummikante, Dach mit Wimpeln, drei runde Wagen ohne Lenkrad (Entscheidung 17, 03 §6.1:
+  // Autoscooter 76×52: Bahn mit Gummikante, Dach mit Wimpeln, drei runde Wagen ohne Lenkrad (Entscheidung 17, 03 §6.1:
   // kein Kind am Steuer). Sie fahren von selbst wie ein Kinderkarussell: hinten eine hohe Lehne, vorn zwei freundliche
   // Lichtaugen. Wagen 0 und 1 fahren aufeinander zu und stupsen sich sanft an (genau berühren, nie durchdringen);
   // Wagen 2 kurvt in der hinteren Reihe.
   function wagenX(i, ph) {
-    if (i === 0) return 4 + Math.round(9 * (1 - Math.cos(ph * 1.6)));
-    if (i === 1) return 54 - Math.round(9 * (1 - Math.cos(ph * 1.6)));
-    return 20 + Math.round(14 * Math.sin(ph * 0.9));
+    if (i === 0) return 4 + Math.round(10 * (1 - Math.cos(ph * 1.6)));
+    if (i === 1) return 58 - Math.round(10 * (1 - Math.cos(ph * 1.6)));
+    return 22 + Math.round(16 * Math.sin(ph * 0.9));
   }
   const stups = (ph) => (1 - Math.cos(ph * 1.6)) > 1.85;
   function drawWagen(x, y, i, ph) {
     const hop = i < 2 && stups(ph) ? 1 : 0, hinten = i === 2 ? 3 : 0;
-    const wx = x + wagenX(i, ph), wy = y + 23 - hop - hinten;
+    const wx = x + wagenX(i, ph), wy = y + 39 - hop - hinten;
     const col = i === 2 ? WAGEN_D[i] : WAGEN[i], vorn = i === 1 ? 0 : 1;    // Wagen 1 fährt nach links
-    R(wx + 7, y + 3, 1, wy - y - 3, METAL);
+    R(wx + 7, y + 10, 1, wy - y - 10, METAL);
     R(vorn ? wx + 1 : wx + 10, wy - 3, 3, 3, WAGEN_D[i]);                  // Lehne hinten
     box(wx, wy, 14, 7, col);
     R(wx + 1, wy + 1, 12, 1, WAGEN_L[i]);
@@ -328,21 +328,22 @@
   function drawScooter(x, y, w, h, s, S, o) {
     x = Math.round(x); y = Math.round(y);
     const ph = phase(S, s, o);
-    box(x, y + 30, 72, 6, BAHN); R(x + 1, y + 31, 70, 1, BAHN_L);
-    for (let i = 0; i < 6; i++) R(x + 2 + i * 12, y + 33, 6, 2, GOLD);
-    R(x + 1, y + 3, 2, 27, METAL); R(x + 69, y + 3, 2, 27, METAL);
-    box(x, y, 72, 4, BLUE);
+    box(x, y + 46, 76, 6, BAHN); R(x + 1, y + 47, 74, 1, BAHN_L);
+    for (let i = 0; i < 6; i++) R(x + 4 + i * 12, y + 49, 6, 2, GOLD);
+    R(x + 1, y + 10, 2, 36, METAL); R(x + 73, y + 10, 2, 36, METAL);
+    box(x + 27, y, 22, 8, BLUE); R(x + 32, y + 3, 12, 2, GOLD);
+    box(x, y + 7, 76, 4, BLUE);
     for (let i = 0; i < 6; i++) {
-      const px = x + 5 + i * 11, flat = s.open > 0 && Math.floor(S.time * 4 + i) % 2 ? 1 : 0;
-      R(px, y + 4, 5, 2, WIMPEL[i]); R(px + 1 + flat, y + 6, 3 - flat, 1, WIMPEL[i]); P(px + 2, y + 7, WIMPEL[i]);
+      const px = x + 7 + i * 11, flat = s.open > 0 && Math.floor(S.time * 4 + i) % 2 ? 1 : 0;
+      R(px, y + 11, 5, 2, WIMPEL[i]); R(px + 1 + flat, y + 13, 3 - flat, 1, WIMPEL[i]); P(px + 2, y + 14, WIMPEL[i]);
     }
-    for (let i = 0; i < 4; i++) P(x + 9 + i * 18, y + 1, LAMPE);
+    for (let i = 0; i < 4; i++) P(x + 11 + i * 18, y + 8, LAMPE);
     drawWagen(x, y, 2, ph);
     drawWagen(x, y, 0, ph);
     drawWagen(x, y, 1, ph);
   }
   // HD: Standbild in Phase 0 ohne Antippen, sonst Bahn (Wimpel flattern bei s.open: Tag .bahn.offen) und die Wagen
-  // 2, 0, 1 (Bild 14×27 ab y+3 mit Stromstange; Wagen 2 ist im Bild schon 3 höher), unten links (x+wagenX, y+30-hop).
+  // 2, 0, 1 (Bild 14×36 ab y+10 mit Stromstange; Wagen 2 ist im Bild schon 3 höher), unten links (x+wagenX, y+46-hop).
   const SCOOT_F = { bahn: TYP.scooter + '.bahn', offen: TYP.scooter + '.bahn.offen', wagen: reihe(TYP.scooter + '.wagen.', 3) };
   const WAGEN_REIHE = [2, 0, 1];
   const scooterStill = (S, s, o) => phase(S, s, o) === 0 && !(s.open > 0);
@@ -356,14 +357,14 @@
     const ph = phase(S, s, o), hop = stups(ph) ? 1 : 0;
     for (let k = 0; k < 3; k++) {
       const i = WAGEN_REIHE[k];
-      bild(SCOOT_F.wagen[i], x + wagenX(i, ph), y + 30 - (i < 2 ? hop : 0));
+      bild(SCOOT_F.wagen[i], x + wagenX(i, ph), y + 46 - (i < 2 ? hop : 0));
     }
   }
   function scooterAnchor(S, c, o) {
     const i = slotOf(c) === 1 ? 1 : 0, ph = phase(S, o.state, o);
-    const top = boden(o) - 36;
+    const top = boden(o) - 52;
     AN.x = o.x + wagenX(i, ph) + 7;
-    AN.y = top + 26 - (stups(ph) ? 1 : 0);
+    AN.y = top + 42 - (stups(ph) ? 1 : 0);
     return AN;
   }
   // Beim Anstupsen Sternchen und Boing (nur sichtbar und nur, wenn die Bahn läuft)
@@ -372,7 +373,7 @@
     drehTick(S, o, dt);
     if (!stups(vor) && stups(s._ph) && s._sp > 0.3 && sichtbar(S, o)) {
       const r = rechteck(o);
-      PS.Sim.puff(S, ortVon(o), 'star', r.x + 36, r.y + 22, 2, { spread: 4, vy: -18 });
+      PS.Sim.puff(S, ortVon(o), 'star', r.x + 38, r.y + 38, 2, { spread: 4, vy: -18 });
       PS.Sim.sfx(SND.stups, { volume: 0.6, pitch: U.rand(0.92, 1.08) });
       if (besetzt(o) && U.chance(0.5)) PS.Sim.sfx('giggle', { volume: 0.6 });
     }
@@ -382,7 +383,7 @@
     o.state.open = 1.6;
     ton(S, o, SND.stups);
     PS.Sim.later(S, 0.2, 'giggle', { volume: 0.7, at: ortVon(o) });
-    puff(S, o, 'star', r.cx, r.y + 20, 3, { spread: 10, vy: -18 });
+    puff(S, o, 'star', r.cx, r.y + 36, 3, { spread: 10, vy: -18 });
   }
 
   // ---------------------------------------------------------------------------
@@ -589,10 +590,10 @@
   function glowKarussell(x, y, w, h, s, S) {
     const g = A.g();
     g.globalAlpha = 0.16 * dunkelheit(S);
-    R(x + 3, y + 15, 46, 10, SCHEIN);
+    R(x + 5, y + 24, 46, 10, SCHEIN);
     g.globalAlpha = 1;
     if (lichtBild(TYP.karussell, x, y, h)) return;
-    for (let i = 0; i < 6; i++) P(x + 5 + i * 8, y + 15, GLANZ);
+    for (let i = 0; i < 6; i++) P(x + 7 + i * 8, y + 24, GLANZ);
   }
   function glowRiesenrad(x, y, w, h) {
     if (lichtBild(TYP.riesenrad, x, y, h)) return;
@@ -606,7 +607,7 @@
   }
   function glowScooter(x, y, w, h) {
     if (lichtBild(TYP.scooter, x, y, h)) return;
-    for (let i = 0; i < 4; i++) P(x + 9 + i * 18, y + 1, GLANZ);
+    for (let i = 0; i < 4; i++) P(x + 11 + i * 18, y + 8, GLANZ);
   }
 
   // ---------------------------------------------------------------------------
@@ -697,10 +698,10 @@
   // ---------------------------------------------------------------------------
   const types = {
     [TYP.karussell]: {
-      w: 52, h: 54, movable: false, layer: PS.LAYER.FURN, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft', 'musik'],
+      w: 56, h: 72, movable: false, layer: PS.LAYER.FURN, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft', 'musik'],
       sprite: karuSprite, overlay: karuOverlay, draw: drawKarussell, glow: glowKarussell, tap: karuTap, tick: drehTick,
       use: {
-        need: 'fun', rate: 14, ads: { fun: 14 }, dur: 10, pose: POSE.reiten, slots: [14, 38], sitY: 9, stages: ALLE,
+        need: 'fun', rate: 14, ads: { fun: 14 }, dur: 10, pose: POSE.reiten, slots: [15, 41], sitY: 9, stages: ALLE,
         prefer: KINDER, appeal: lust, sfx: SND.musik, start: fahrtStart, end: fahrtEnde,
       },
     },
@@ -723,10 +724,10 @@
       },
     },
     [TYP.scooter]: {
-      w: 72, h: 36, movable: false, layer: PS.LAYER.FURN, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft'],
+      w: 76, h: 52, movable: false, layer: PS.LAYER.FURN, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft'],
       sprite: scooterSprite, overlay: scooterOverlay, draw: drawScooter, glow: glowScooter, tap: scooterTap, tick: scooterTick,
       use: {
-        need: 'fun', rate: 14, ads: { fun: 14 }, dur: 8, pose: POSE.scooter, slots: [11, 61], sitY: 4, stages: ALLE,
+        need: 'fun', rate: 14, ads: { fun: 14 }, dur: 8, pose: POSE.scooter, slots: [11, 65], sitY: 4, stages: ALLE,
         prefer: KINDER, appeal: lust, sfx: SND.stups, start: fahrtStart, end: fahrtEnde,
       },
     },

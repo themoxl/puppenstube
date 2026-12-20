@@ -227,6 +227,28 @@ test('alltag-4: Neugeborenes im vollen Grundhaus bekommt eine Wiege und schläft
   assert.strictEqual(draussen, 0);
 });
 
+test('alltag-4: nachts schläft das Baby an der freien Wiege auch ohne Hilfe ein, aus anderen Zimmern muss es getragen werden', () => {
+  for (const [level, x, anWiege] of [[1, 261, true], [0, 261, false], [1, 180, false]]) {
+    const g = spiel();
+    const { PS, S } = g;
+    S.clock = 0.9;
+    for (const c of S.chars) c.autoWait = 15; // keine Große kommt in diesen drei Sekunden zu Hilfe
+    const w = PS.World.addObject(S, { type: ID + ':wiege', loc: 'zuhause', level: 1, x: 250 });
+    const b = klein(g, 'baby', { level, x });
+    g.run(3);
+    if (anWiege) {
+      assert.strictEqual(b.mode, 'use');
+      assert.strictEqual(b.use.objId, w.id);
+      assert.strictEqual(w.occ[0], b.id);
+    } else {
+      assert.strictEqual(b.level, level);
+      assert.strictEqual(b.x, x);
+      assert.ok(!b.use && !b.dropUse);
+    }
+    g.check();
+  }
+});
+
 test('alltag-4: abends tragen Große das Baby in die Wiege, auch auf eine andere Ebene; ohne Wiege stellt wachsen eine auf', () => {
   const g = spiel();
   const { PS, S } = g;

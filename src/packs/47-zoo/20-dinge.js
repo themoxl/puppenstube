@@ -104,10 +104,13 @@
   // Die acht kleinen Bilder auf der Tafel bekommen beim Antippen je eine große Kachel.
   // Die Karte bewegt nur die Kamera. Besucher bleiben am Ort und können selbst weiterlaufen.
   const kartenbesucher = new WeakSet();
+  const BERG = { rows: ['....w..','...www.','..wwwww','..sgggg','.sggggg','sgggggg','sssssss'],
+    pal: { w: C.white, g: C.green, s: C.woodDark } };
+  const BERGTIERE = [7, 0, 1, 3, 6];
   function tierkarte(S, o, c) {
     if (!PS.UI || !PS.UI.panel || PS.UI.loc() !== ID || o.loc !== ID) return false;
-    const items = KARTE.map((name, idx) => ({
-      id: name,
+    const kachel = (name, idx, level) => ({
+      id: level ? N('berg-' + idx) : name,
       draw(A, x, y, w, h) {
         const bild = name === N('ziege') ? N('ziege.v0') : name;
         const sp = PS.Sprites, f = sp && sp.frame(bild);
@@ -121,22 +124,26 @@
       },
       tap(st) {
         if (PS.UI.loc() !== ID || !st.objects.includes(o)) return false;
-        const ziel = st.objects.find((a) => a.type === name && a.loc === ID && !a.held);
+        const ziel = st.objects.find((a) => a.type === name && a.loc === ID && a.level === level && !a.held);
         if (!ziel) return false;
         const r = PS.Loc.of(ziel).objRect(ziel);
         PS.UI.panel.close();
         if (PS.view.zoom < 1.5) PS.UI.setZoom(1.5);
         PS.UI.centerWorld(r.x + r.w / 2, r.y + r.h / 2, true);
-        tapKarte(st, o, PS.Loc.of(o).objRect(o), idx);
+        tapKarte(st, o, PS.Loc.of(o).objRect(o), idx, ziel);
         return true;
       },
-    }));
-    const offen = PS.UI.panel.open({ id: N('tierkarte'), pack: ID, rows: 2, tabs: [{ icon: N('giraffe'), items }] });
+    });
+    const tabs = [
+      { icon: N('giraffe'), items: KARTE.map((name, idx) => kachel(name, idx, 0)) },
+      { icon: BERG, items: BERGTIERE.map(idx => kachel(KARTE[idx], idx, 1)) },
+    ];
+    const offen = PS.UI.panel.open({ id: N('tierkarte'), pack: ID, rows: 2, tabs, tab: o.level === 1 ? 1 : 0 });
     if (offen && c) kartenbesucher.add(c);
     return offen;
   }
   API.tierkarte = tierkarte;
-  function tapKarte(S, o, r, idx) {
+  function tapKarte(S, o, r, idx, ziel) {
     if (Number.isFinite(r.tx) && Number.isFinite(r.ty) && tierkarte(S, o)) return;
     const s = o.state;
     s.bild = idx == null ? ((Math.floor(s.bild || 0) + 1) % 8 + 8) % 8 : idx;
@@ -146,7 +153,7 @@
     const typ = KARTE[s.bild], t = PS.R.types[typ];
     if (t && t.stimme) spaeter(S, o, 0.25, t.stimme, { volume: 0.7 });
     for (const x of S.objects) {
-      if (x.type !== typ || x.loc !== o.loc || x.held) continue;
+      if (x.type !== typ || x.loc !== o.loc || x.held || (ziel ? x !== ziel : x.level !== o.level)) continue;
       x.state.trick = 1.6;
       const rx = PS.Loc.of(x).objRect(x);
       puff(S, x, 'sparkle', rx.x + rx.w / 2, rx.y, 5, { spread: 6 });

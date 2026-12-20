@@ -163,6 +163,14 @@
       }
     } else if (canSave()) S = PS.Save.load();
     if (!S) { S = PS.Sim.newState(); vorschau = titel; }
+    if (PS.testspiel && vorschau) {
+      // Nur das erste Starthaus der separaten Probeversion bekommt ein Geschwisterkind.
+      PS.Life.spawn(S, { stage: 'kind', home: PS.Loc.home, fam: { parents: ['mama', 'papa'] },
+        look: { skin: '#e2a982', hair: '#8a4b2a', hairStyle: 'short', outfit: 2, geschlecht: 'm' } },
+        { loc: PS.Loc.home, level: 1, x: 208 });
+      const ausbau = PS.Packs.api('ausbau');
+      if (ausbau) { ausbau.fertigBauen(S, 1); ausbau.fertigBauen(S, 2); }
+    }
     // das Starthaus ist nur das Bild des Startbildschirms: nie speichern, bis „Gleich losspielen“ es zum Spiel macht
     if (vorschau && SP && SP.entwurf) SP.entwurf(S);
     // ganz kaputte Spiele (Meta.unbrauchbar) zeigt die Auswahl nicht, sie zählen hier auch nicht

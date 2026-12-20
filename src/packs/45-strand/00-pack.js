@@ -257,9 +257,9 @@
       const ph = (t + i * 5.5) % 11;
       if (ph >= 1.6) continue;
       const k = ph / 1.6;
-      const dx = Math.round(230 + i * 150 + k * 26), dy = Math.round(150 - Math.sin(k * Math.PI) * 12);
+      const dx = Math.round(230 + i * 150 + k * 26), dy = Math.round(120 - Math.sin(k * Math.PI) * 12);
       if (!bild(A, k < 0.5 ? B_DELFIN_AUF : B_DELFIN_AB, dx, dy)) A.map(dx, dy, k < 0.5 ? DELFIN_AUF : DELFIN_AB, DELFIN_PAL);
-      if (k < 0.2 || k > 0.8) { P(dx + (k < 0.5 ? 1 : 8), 154, C.white); P(dx + (k < 0.5 ? 0 : 9), 153, MEER_GLANZ); }
+      if (k < 0.2 || k > 0.8) { P(dx + (k < 0.5 ? 1 : 8), 124, C.white); P(dx + (k < 0.5 ? 0 : 9), 123, MEER_GLANZ); }
     }
     for (let i = 0; i < 2; i++) {
       const mx = Math.round(((t * (11 + i * 3) + i * 300) % (BREITE + 60)) - 30);

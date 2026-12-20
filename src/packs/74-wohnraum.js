@@ -54,7 +54,7 @@
   function darfLagern(S, o, drop) {
     const t = typ(o);
     return !!(frei(S) && o && S.objects.includes(o) && home(S, o) && erreichbar(S, o.loc) && t && !PS.Packs.blocked(PS.Packs.owner('types', o.type)) && t.movable === true && !t.portal &&
-      !PS.World.hasTag(o, 'spielkiste') && !PS.World.hasTag(o, 'baustelle') && !PS.Kiste._inUse(S, o) &&
+      !PS.World.hasTag(o, 'spielkiste') && !PS.World.hasTag(o, 'reisegepaeck') && !PS.World.hasTag(o, 'baustelle') && !PS.Kiste._inUse(S, o) &&
       !(S.orphans && S.orphans.masked && S.orphans.masked['o:' + o.id]) && (!o.held || drop === true) && !eingelagert(S, o.id));
   }
   function lagern(S, o, opts) {

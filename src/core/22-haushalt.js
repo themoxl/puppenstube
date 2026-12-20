@@ -114,6 +114,21 @@
     return !!(S && api && api.istEigen && PS.Packs.call('grundstueck', api.istEigen, S, h));
   }
   const eigeneBewohner = (S) => alle(S).filter((c) => istEigen(S, daheim(c)));
+  // Familienplätze an Ausflugsorten: getrennte Haushalte nicht addieren.
+  // Vorübergehend Abwesende (z. B. in der Kita) behalten ihren Platz,
+  // Personen aus der Auszugsliste dagegen nicht.
+  function groessteFamilie(S) {
+    const haushalte = new Map(), ausgezogen = new Set();
+    for (const a of S.away || []) if (a.reason === 'auszug') ausgezogen.add(a.rec);
+    let groesste = 0;
+    for (const c of eigeneBewohner(S)) {
+      if (ausgezogen.has(c)) continue;
+      const heim = gruppe(daheim(c)), n = (haushalte.get(heim) || 0) + 1;
+      haushalte.set(heim, n);
+      groesste = Math.max(groesste, n);
+    }
+    return Math.min(groesste, PS.LIMITS.charsPerLoc);
+  }
   const beweglich = (c) => !['held', 'fall', 'carried', 'travel'].includes(c.mode);
   // Ein ganzer Haushalt reist gemeinsam. Erst wenn die Reise sicher begonnen hat,
   // werden die Wohnadressen geändert. Abwesende müssen zunächst nach Hause kommen.
@@ -149,5 +164,5 @@
   }
 
   PS.Haushalt = { modus, setModus, erweitert, person, alle, erwachsen, bewohner, eltern,
-    vorfahren, verwandt, elternSetzen, wohnorte, istEigen, eigeneBewohner, verschieben, umziehen };
+    vorfahren, verwandt, elternSetzen, wohnorte, istEigen, eigeneBewohner, groessteFamilie, verschieben, umziehen };
 })(globalThis.PS = globalThis.PS || {});

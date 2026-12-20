@@ -1,15 +1,15 @@
 // Ortsbild „Schwimmbad“ (Pack 63-schwimmbad, plan/04 §7): HD-Nachbau von backdrop/backdropDyn aus 20-ort.js.
 // Start: node src/packs/63-schwimmbad/art-src/ort-schwimmbad.mjs [--vorschau]
 //
-// Bestand (Frame-Name → Herkunft in 20-ort.js). Logisch: L.width 640, PS.MAX_H 264, TOP 48 (Bild-y 0 = Welt-y −48),
+// Bestand (Frame-Name → Herkunft in 20-ort.js). Logisch: L.width 780, PS.MAX_H 264, TOP 48 (Bild-y 0 = Welt-y −48),
 // Boden 190, Decke 64. Sprite-Pixel = 2 × logisch; Weltpunkt (x, y) liegt im Ortsbild bei (2x, 2(y + 48)).
-//   ort.schwimmbad                      1280×528  backdrop: Decke mit Paneelen, Querbalken (40–44) mit Wimpelkette
+//   ort.schwimmbad                      1560×528  backdrop: Decke mit Paneelen, Querbalken (40–44) mit Wimpelkette
 //                                                  (Draht 47, Wimpel 48–52 alle 10 px), Balken 61–64, helle Wandfliesen
 //                                                  (64–150, Raster x 4+8k / y 72+8k), Mosaikwelle (144–148), blaue Fliesen
 //                                                  (150–190), warme Fliesen im Umkleidebereich (x 66–140, Raster 70+8k),
 //                                                  Mosaikfische (HD-Fix: aus Mosaiksteinen, im blauen Wasserband
 //                                                  170/158, 296/164, 346/156, 432/166, 484/158, 550/162), Topfpalmen
-//                                                  (x 604, 628), Fliesenboden (190–216, Fugen x 6+12k, y 200/211).
+//                                                  (x 738, 764), Fliesenboden (158–216, Fugen x 6+12k).
 //                                                  Dazu aus backdropDyn das Tagbild ohne Bewegung: 8 Oberlichter
 //                                                  (x 12+80k, y 9–37) und 4 Fenster (FENSTER 150/286/430/566, y 70–114),
 //                                                  plus Fensterbank. Wolken und Wasserlicht bewegen sich → Code/Teile.
@@ -28,12 +28,12 @@
 import { Sprite, RAMPS } from '../../../../tools/pixel/lib.mjs';
 import { SheetBuilder, artDir } from '../../../../tools/pixel/sheet.mjs';
 
-const BREITE = 640, BODEN = 158, DECKE = 64, TOP = 48, MAX_H = 264;
+const BREITE = 780, BODEN = 158, DECKE = 64, TOP = 48, MAX_H = 264;
 const W = 2 * BREITE, H = 2 * MAX_H;
 const X = (lx) => Math.round(lx * 2);
 const Y = (ly) => Math.round((ly + TOP) * 2);
-const FENSTER = [150, 286, 430, 566];
-const OBERLICHT = [12, 92, 172, 252, 332, 412, 492, 572];
+const FENSTER = [150, 286, 430, 566, 702];
+const OBERLICHT = [12, 92, 172, 252, 332, 412, 492, 572, 652, 720];
 const WIMPEL = [RAMPS.red, RAMPS.yellow, RAMPS.blue, RAMPS.green, RAMPS.pink, RAMPS.orange];
 const WOOD = RAMPS.wood, WAVE = RAMPS.water;
 
@@ -344,7 +344,7 @@ function ortsbild() {
   s.rect(0, Y(BODEN), W, 1, 'water3').rect(0, Y(BODEN) + 1, W, 1, 'tileDark');
   s.rect(0, Y(BODEN) + 2, W, 1, 'glass3');                    // Kontaktschatten an der Wand
 
-  for (const x of [604, 628]) {
+  for (const x of [738, 764]) {
     s.ellipse(X(x) + 2, Y(BODEN) + 3, 10, 2, 'tileDark');   // Bodenschatten
     palme(s, x);
   }
@@ -395,7 +395,7 @@ if (process.argv.includes('--vorschau')) {
   for (const x of OBERLICHT) { const s = new Sprite(116, 56); oberlicht(s, 0, 0, true); mitNacht.blit(s, X(x - 1), Y(9)); }
   const mitWolke = bild.clone();
   FENSTER.forEach((fx, i) => { mitWolke.blit(wolke(), X(fx + 10 + i * 6), Y(77 + (i % 2) * 14)); const sp = new Sprite(96, 80); sprossen(sp, 0, 0); mitWolke.blit(sp, X(fx), Y(72)); });
-  const cuts = [[0, 0, 440, 528], [420, 0, 440, 528], [840, 0, 440, 528]];
+  const cuts = [[0, 0, 440, 528], [420, 0, 440, 528], [840, 0, 440, 528], [1120, 0, 440, 528]];
   cuts.forEach(([cx, cy, cw, ch], k) => {
     mitWolke.crop(cx, cy, cw, ch).toPNG(join(dir, `ort-schwimmbad-tag-${k}.png`), 2);
     mitNacht.night().crop(cx, cy, cw, ch).toPNG(join(dir, `ort-schwimmbad-nacht-${k}.png`), 2);

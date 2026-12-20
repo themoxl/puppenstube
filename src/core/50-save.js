@@ -31,8 +31,8 @@
   'use strict';
   const U = PS.U;
   const LIM = PS.LIMITS;
-  const KEY = 'puppenstube.spielstand.v1';
-  const SETTINGS = 'puppenstube.einstellungen.v1';
+  const KEY = PS.Speicher.DB + '.spielstand.v1';
+  const SETTINGS = PS.Speicher.DB + '.einstellungen.v1';
   const BACKUP = { v1: KEY + '.vor-v2', broken: KEY + '.kaputt', import: KEY + '.vor-import' };
   const FORMAT = 2;
   const TIME_MAX = 1e9, DAY_MAX = 1e6, STR_MAX = 120;

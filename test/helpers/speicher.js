@@ -141,6 +141,7 @@ function spiel(opts) {
   opts = opts || {};
   const fast = vm.constants && vm.constants.DONT_CONTEXTIFY;
   const ctx = fast ? vm.createContext(fast) : vm.createContext({});
+  if (opts.testspiel) ctx.PS = { testspiel: true };
   ctx.console = opts.console || quiet;
   ctx.setTimeout = setTimeout;
   ctx.clearTimeout = clearTimeout;

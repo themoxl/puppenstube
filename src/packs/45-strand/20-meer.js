@@ -28,7 +28,6 @@
   const FLASCHE = U.mix(C.green, C.glass, 0.45);
   const KREBS = U.mix(C.red, C.orange, 0.35), KREBS_L = U.mix(KREBS, C.white, 0.35), KREBS_D = U.mix(KREBS, C.ink, 0.3);
   const RING = C.pink;
-  const ARME_A = [1, 0], ARME_B = [0, 1];   // Pose-Arme als feste Paare
   const FARBEN = api._muschelFarben || [C.pink, C.orange, C.white, C.purple, C.orange, C.teal];
   // HD: Bild zeichnen, wenn da (00-pack.js _bild), Frame eines Tags zur Zeit t (_anim)
   const bild = api._bild || (() => false);
@@ -349,17 +348,59 @@
     R(wx - 3, fuss - 1, 4, 1, C.white);
   }
 
+  // Acht Einstiege am Ufer. Im freien Wasser schwimmt die Familie auf zwei
+  // versetzten Bahnen. Die echte Position nimmt Kamera und Trefferfläche mit.
+  const EINSTIEGE = [6, 17, 28, 39, 3, 14, 25, 36];
+  const BADEZEIT = 16;
+  const imMeer = (x, y) => x >= 258 && x <= 488 && y >= 124 && y <= 169;
+  function schwimmen(S, c, o) {
+    const i = c.use.slot, t = c.use.t;
+    const start = o.x + EINSTIEGE[i], hinten = i >= 4;
+    const weg = U.clamp(Math.min(t, BADEZEIT - t) / 4, 0, 1);
+    // Beim Einsteigen zuerst vom Sand weg und beim Aussteigen erst ganz
+    // zum Schluss ans Ufer. Die Mitte bleibt frei für die Schwimmzüge.
+    const q = Math.max(0, (weg - 0.15) / 0.85);
+    const seitlich = q * q * (3 - 2 * q);
+    const zug = Math.sin(U.clamp(t - 4, 0, 8) * Math.PI / 4);
+    const ziel = 301 + (i % 4) * 48 + (hinten ? -18 * zug : 18 * zug);
+    const x = start + (ziel - start) * seitlich;
+    if (Math.abs(x - c.x) > 0.001) c.dir = x > c.x ? 1 : -1;
+    c.x = x;
+    c.y = PS.Loc.of(o).floorY(o.level) - (hinten ? 47 : 24) * Math.min(1, weg * 1.65);
+  }
+
+  // Rot-weiße Bojen und ein treibender Schwimmring markieren die Badestelle.
+  function bojen(A, S) {
+    const t = S.time;
+    for (let i = 0; i < 4; i++) {
+      const x = i % 2 ? 479 : 267, y = (i < 2 ? 133 : 162) + Math.round(Math.sin(t * 2 + i));
+      R(x - 5, y, 10, 1, WASSER_L);
+      R(x - 3, y - 4, 6, 4, C.red);
+      R(x - 2, y - 5, 4, 1, C.red);
+      R(x - 3, y - 3, 6, 1.5, C.white);
+      R(x - 1, y - 7, 2, 2, C.orange);
+      P(x - 4, y - 1, C.white);
+    }
+    const x = 373 + Math.round(Math.sin(t * 0.6) * 3), y = 149 + Math.round(Math.sin(t * 2));
+    R(x - 8, y, 16, 1, WASSER_L);
+    if (!bild(A, B_RING[808], x - 6, y)) R(x - 6, y - 3, 12, 3, RING);
+  }
+
   // ---------------------------------------------------------------------------
   const types = {
     [T_WELLE]: {
       w: 44, h: 12, movable: false, layer: PS.LAYER.FURN, place: 'aussen', tags: ['wasser', 'strand'],
-      state: { rollen: 0 }, persist: [], resetOnLoad: { rollen: 0 },
+      skill: 'sport', state: { rollen: 0 }, persist: [], resetOnLoad: { rollen: 0 },
+      hit(o, x, y, r) {
+        return (ortVon(o) === ORT && imMeer(x, y)) ||
+          (x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2);
+      },
       // Wasser wogt im Takt des Wassers vorn (00-pack.js wasserVorn: wob = round(sin(1,3·t))): Bild 0 (wob 0,
       // fällt), 1 (−1), 2 (0, steigt), 3 (+1); mit Schwimmring (frei) oder ohne (benutzt)
       sprite(o, S) {
         const t = S.time * 1.3, wob = Math.round(Math.sin(t));
         const i = wob < 0 ? 1 : wob > 0 ? 3 : Math.cos(t) < 0 ? 0 : 2;
-        return o.occ && (o.occ[0] || o.occ[1]) ? B_WELLE_BES[i] : B_WELLE_FREI[i];
+        return o.occ && o.occ.some(Boolean) ? B_WELLE_BES[i] : B_WELLE_FREI[i];
       },
       // heranrollende Welle: Bild nach Höhe (9/7/5/3 px), Pivot = (wx, Fuß), der Code schiebt sie nach links
       overlay(x, y, w, h, s, S) {
@@ -375,15 +416,23 @@
         R(x, wl, w, 1, WASSER_L);
         const f = Math.floor(t * 4);
         for (let i = 0; i < 4; i++) P(x + ((i * 11 + f) % w), wl + 2 + (i % 2) * 2, C.white);
-        if (!(o && o.occ && (o.occ[0] || o.occ[1]))) {   // Schwimmring wartet
+        if (!(o && o.occ && o.occ.some(Boolean))) {   // Schwimmring wartet
           R(x + 30, wl - 1, 8, 3, RING); R(x + 32, wl - 1, 4, 1, C.white); P(x + 30, wl, C.white); P(x + 37, wl, C.white);
         }
         brecher(x, y, w, h, s, S);
       },
       tick(S, o, dt) { if (o.state.rollen > 0) o.state.rollen = Math.max(0, o.state.rollen - dt * 0.8); },
-      tap(S, o, r) { welle(S, o, r); },
+      tap(S, o, r) {
+        // Im Meer darf man auch ohne Figur spritzen. Nur die Uferwelle
+        // löst den Brecher aus, der Sandburgen flach macht.
+        if (r && imMeer(r.px, r.py)) {
+          puff(S, o, 'strand:tropfen', r.px, r.py, 7, { vy: -38, g: 145, spread: 5, floor: r.py + 1 });
+          sfx('splash', { volume: 0.5, pitch: 1.15 });
+        } else welle(S, o, r);
+      },
       use: {
-        ads: { fun: 12, hygiene: 4 }, dur: 8, pose: 'strand:baden', slots: [12, 30], stages: ALLE, sfx: 'splash',
+        ads: { fun: 8, hygiene: 2 }, dur: BADEZEIT, pose: 'strand:baden', slots: EINSTIEGE, stages: ALLE, sfx: 'splash',
+        tick: schwimmen,
         appeal(S) {
           const zeit = PS.Cal.season(S), w = PS.Env.weather(S);
           let f = zeit === 'sommer' ? 1.6 : zeit === 'winter' ? 0.25 : 0.8;
@@ -391,7 +440,10 @@
           if (PS.Cal.daylight(S) < 0.5) f *= 0.2;
           return f;
         },
-        end(S, c, o, interrupted) { if (!interrupted) PS.Feelings.cause(S, c, 'verspielt', { staerke: 2, quelle: ID }); },
+        end(S, c, o, interrupted) {
+          if (interrupted) c.x = o.x + 22;
+          else PS.Feelings.cause(S, c, 'verspielt', { staerke: 2, quelle: ID });
+        },
       },
     },
 
@@ -535,18 +587,27 @@
   };
 
   const poses = {
-    // Baden in der Welle: Figur hinter dem Wasser (nur Oberkörper zu sehen), Schwimmring um den Bauch.
-    // anchor hebt kleine Figuren an, damit das Wasser nie über die Brust reicht (Wasserlinie = Welle oben + 6).
+    // Nur der Oberkörper ragt aus dem Wasser. Der Ring sitzt bei allen
+    // Altersstufen an derselben Wasserlinie, sechs Pixel über dem Fußpunkt.
     'strand:baden': {
-      sitting: true, behind: true, face: 'happy',
-      anchor(S, c, o) {
-        if (!o) return null;
-        const m = PS.Sim.metricsOf(c), boden = PS.Loc.of(o).floorY(o.level);
-        const brust = boden - 6 - Math.ceil(m.bh * 0.6) - 1;                 // Rumpf oben
-        return { x: c.x, y: Math.min(boden, brust + m.bh + m.lh - 2) };
+      sitting: true, face: 'happy', stages: ALLE,
+      anchor(S, c) {
+        const m = PS.Sim.metricsOf(c);
+        return { x: c.x, y: c.y - 13 + m.bh + m.lh };
       },
-      arms(t) { return Math.floor(t * 2) % 2 ? ARME_A : ARME_B; },
+      box(c, m) { return { x0: c.x - 9, x1: c.x + 9, y0: c.y - 13 - m.hh, y1: c.y - 3 }; },
       bob(t) { return Math.round(Math.sin(t * 2.5)); },
+      draw(S, c, f) {
+        const y = f.bodyTop, x = f.bx, w = f.bw;
+        const zug = Math.sin(f.t * 5), hoch = Math.round(zug * 1.5);
+        // Kleine Bugwelle, Kielwasser und abwechselnde Armzüge.
+        R(f.x - 8, y + 5, 16, 1, WASSER_L);
+        R(f.x - f.dir * 10 - 2, y + 4, 4, 1, C.white);
+        R(x, y, w, 4, f.out.shirt);
+        R(x - 4, y + 1 + hoch, 4, 2, f.look.skin);
+        R(x + w, y + 1 - hoch, 4, 2, f.look.skin);
+        A.drawHead(c, f.x - Math.floor(f.hw / 2), f.headTop, f.hw, f.hh, f.face, f.look);
+      },
       // Schwimmring: Bild je Rumpfklasse (Anker unten links = (bx − 2, bodyTop + 5)), sonst Rechtecke
       overlay(S, c, Fr) {
         if (bild(A, B_RING[Fr.bw * 100 + Fr.bh], Fr.bx - 2, Fr.bodyTop + 5)) return;
@@ -566,7 +627,8 @@
 
   PS.Packs.addTo(ID, {
     types, poses,
-    render: [{ id: 'strand:schatzspur', z: 56, loc: ORT, draw: schatzspur }],
+    render: [{ id: 'strand:bojen', z: 39, loc: ORT, draw: bojen },
+      { id: 'strand:schatzspur', z: 56, loc: ORT, draw: schatzspur }],
     tickSlow(S) {
       let fl = null, tr = null;
       for (const o of S.objects) {

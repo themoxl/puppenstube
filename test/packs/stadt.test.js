@@ -329,7 +329,7 @@ test('HD: jeder Typ zeichnet über sprite ohne fehlende Frames (Zustände, beset
   const PS = g.PS;
   const st = (t, s) => Object.assign({ on: false, t: 0, open: 0, wiggle: 0, v: 0 }, PS.R.types[t].state || {}, s);
   const typen = Object.keys(PS.R.types).filter((n) => PS.Packs.owner('types', n) === 'stadt').sort();
-  assert.strictEqual(typen.length, 18, 'alle 18 Typen');
+  assert.strictEqual(typen.length, 19, 'alle 19 Typen einschließlich der Café-Galerie');
   const gesehen = new Set();
   for (const t of typen) {
     const tp = PS.R.types[t];

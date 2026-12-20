@@ -2,8 +2,8 @@
 // Start: node src/packs/47-zoo/art-src/ort-zoo.mjs [--vorschau]
 //
 // Bestand (plan/04 §7, Quelle src/packs/47-zoo/30-ort.js):
-//   Ort 'zoo': L.width 760, eine Ebene (floorY 190, walk 6…754), draußen, L.sky = true, keine Räume,
-//   keine Treppen, keine Hotspots, keine Portale. Bildgröße 2·760 × 2·PS.MAX_H = 1520 × 528.
+//   Ort 'zoo': L.width 760, Talweg und Hochterrasse (floorY 190 und 98), zwei Treppen,
+//   draußen, L.sky = true. Bildgröße 2·760 × 2·PS.MAX_H = 1520 × 528.
 //   Bildzeile 0 = logisch y −48 (TOP = PS.MAX_H − PS.H), also Sprite-Zeile = 2·(y + 48).
 //
 //   Frame-Name        → Herkunft
@@ -494,7 +494,7 @@ function eisberge() {
   }
 }
 function seilgarten() {
-  for (const [lx, ly] of [[657, 104], [702, 94], [739, 118]]) {
+  for (const [lx, ly] of [[657, 117], [702, 109], [739, 118]]) {
     const x = X(lx), y = Y(ly);
     s.rect(x - 6, y + 8, 12, Y(179) - y - 8, 'birch1').rect(x - 5, y + 8, 4, Y(179) - y - 8, 'birch2');
     for (const [dx, dy] of [[-17, 7], [17, 7], [0, -8]]) {
@@ -512,6 +512,122 @@ function seilgarten() {
   }
 }
 
+// Aus der Ferne steigen drei Landschaften über dem Tal auf. Die Felswand
+// endet hinter dem Heuschober, den Baumkronen und dem unteren Eisberg.
+function hochland() {
+  const y = Y(98);
+  s.poly([[X(101),y], [X(690),y], [X(730),Y(168)], [X(55),Y(168)]], 'stone3');
+  for (let i=0; i<31; i++) {
+    const x = X(103)+i*38, h = 45 + Math.floor(hash(i,61)*72);
+    s.poly([[x,y], [x+29,y], [x+16,y+h], [x-8,y+h+16]], i%3 ? 'stone2' : 'stone4');
+    s.line(x+28,y+3,x+15,y+h,'stone3');
+  }
+  // Alm mit Tannen und zwei hintereinanderliegenden Bergketten.
+  for (const [lx, ly, r] of [[152,43,76],[231,17,62],[287,52,47]]) {
+    const x = X(lx), sy = Y(ly);
+    s.poly([[x-X(r),y],[x,sy],[x+X(r),y]],'teal3');
+    s.poly([[x,sy],[x+X(r),y],[x-8,y]],'teal2');
+    s.poly([[x-36,sy+42],[x,sy],[x+36,sy+42],[x+18,sy+35],[x,sy+50],[x-10,sy+31]],'cream4');
+  }
+  for (const [lx,ly] of [[111,59],[136,41],[153,54],[253,46],[272,53]]) {
+    const x=X(lx), sy=Y(ly);
+    s.rect(x-3,sy+14,6,y-sy-14,'wood1');
+    for (let j=0;j<3;j++) {
+      const top=sy+j*17, r=14+j*6;
+      s.poly([[x-r,top+36],[x,top],[x+r,top+36]],'leaf1');
+      s.poly([[x-r,top+32],[x,top],[x+3,top+32]],'leaf2');
+      s.line(x-r+1,top+33,x,top,'leaf3');
+    }
+  }
+  s.ellipse(X(201),y-6,186,45,GRAS[2]).ellipse(X(190),y-6,151,35,GRAS[3]);
+  // Vorne ein niedriger Holzzaun. Hinter den Ziegen bleiben die Berge sichtbar.
+  for(let i=0; i<2; i++) s.box(X(175),y-22+i*12,X(119),5,HOLZ);
+  for(let x=X(177);x<X(295);x+=29) s.box(x,y-26,5,26,HOLZ,{r:1});
+  for(let i=0;i<48;i++){
+    const x = X(102)+Math.floor(hash(i,84)*356), sy=y-27-Math.floor(hash(i,42)*7);
+    s.rect(x,sy,1,6,'leaf2').circle(x,sy,2,i%3 ? 'yellow4':'pink3').set(x,sy,'yellow2');
+  }
+  // Große Akazie über dem gemeinsamen Futterkorb.
+  s.ellipse(X(358),y-4,136,35,'sand2').ellipse(X(350),y-7,118,28,'sand3');
+  s.box(X(352),Y(43),11,110,RAMPS.birch,{r:2});
+  for (const dx of [-69,-35,26,68]) {
+    const x=X(354), sy=Y(44);
+    for (let i=0; i<6; i++) s.line(x+i,sy+22,x+dx+i,sy-13,'wood2');
+    s.ellipse(x+dx,sy-16,40,13,'leaf1').ellipse(x+dx,sy-21,40,13,'leaf2');
+    s.ellipse(x+dx-3,sy-27,31,9,'leaf3');
+  }
+  for (let x=X(295); x<X(412); x+=22) {
+    for (let i=0;i<4;i++) s.line(x+i*3,y-1,x+i*5-3,y-8-i*2,'sand1');
+  }
+  // Wasserfall in der felsigen Badebucht.
+  for (const [lx, ly, w] of [[413,57,38],[438,32,55],[493,49,46],[519,64,26]]) {
+    const x=X(lx), sy=Y(ly);
+    s.box(x,sy,X(w),y-sy,STEIN,{r:8,dark:4,light:3});
+    s.rrect(x+1,sy-1,X(w)-2,7,'leaf2',3).rect(x+8,sy,X(w)-16,2,'leaf3');
+    for (let i=0; i<5; i++) {
+      const dx=x+12+i*7, len=6+Math.floor(hash(dx,3)*18);
+      s.rect(dx,sy+6,3,len,'leaf2').rect(dx+2,sy+6,2,len-3,'leaf3');
+    }
+  }
+  for (let i=0; i<52; i++) {
+    const x=X(454)+i, sy=Y(33);
+    s.rect(x,sy,1,y-sy,['water3','water2','glass2','glass3'][(i>>2)%4]);
+    if (i%6===0) s.rect(x,sy+6+i%15,1,34+(i%17),'glass4');
+  }
+  s.ellipse(X(485),y-8,103,16,'water1').ellipse(X(485),y-10,98,14,'water3');
+  for (let i=0;i<10;i++) s.ellipse(X(456)+i*5,y-23+i%4,7,5,'glass4');
+  // Eiswelt mit begehbarem, hellblauem Ufer und vorgelagerten Schollen.
+  for (const [lx,ly,w] of [[557,62,43],[607,28,59],[650,49,45]]) {
+    const x=X(lx), sy=Y(ly);
+    s.poly([[x-X(w),y],[x,sy],[x+X(w),y]],'sky3');
+    s.poly([[x,sy],[x+X(w),y],[x-13,y]],'glass2');
+    s.poly([[x-X(w)*.4,sy+(y-sy)*.4],[x,sy],[x+X(w)*.4,sy+(y-sy)*.4],
+      [x+19,sy+(y-sy)*.3],[x-2,sy+(y-sy)*.39],[x-21,sy+(y-sy)*.24]],'white');
+  }
+  s.rrect(X(537),y-33,309,41,'water2',12);
+  for(const [x,w] of [[542,42],[589,27],[621,23],[648,34]]) {
+    s.rrect(X(x),y-41,X(w),17,'glass3',7).rrect(X(x),y-43,X(w),9,'white',4);
+  }
+  s.box(X(100),y,X(592),14,HOLZ,{r:2});
+  for(let x=X(104); x<X(688); x+=19) {
+    s.rect(x,y+1,2,12,HOLZ[1]).rect(x+2,y+2,1,9,HOLZ[3]).set(x+5,y+5,HOLZ[1]);
+  }
+}
+
+// Korb mit Blättern, Wasserhahn und Fischeimer sind die drei großen Tippziele.
+function mitmachen() {
+  for (const [lx,farbe] of [[354,RAMPS.orange],[437,RAMPS.teal],[552,RAMPS.blue]]) {
+    const x=X(lx), y=Y(76);
+    s.box(x-4,y+12,8,32,HOLZ).box(x-24,y-22,48,44,farbe,{r:7,light:3,dark:3});
+    s.rrect(x-20,y-18,40,35,'cream4',4).sparkle(x+15,y-14,'white',3);
+    if (lx===354) {
+      for (let i=-1;i<=1;i++) {
+        s.ellipse(x+i*8,y-5,6,10,LAUB[i===0 ? 2:1]);
+        s.line(x,y+3,x+i*8,y-9,'leaf3');
+      }
+      s.box(x-13,y,26,6,RAMPS.birch,{r:1}).box(x-11,y+5,22,9,HOLZ,{r:1});
+    } else if (lx===437) {
+      s.poly([[x,y-15],[x+10,y],[x-10,y]],'water1');
+      s.circle(x,y+3,11,'water1').circle(x,y+3,9,'water3').circle(x-3,y+1,3,'white');
+    } else {
+      s.poly([[x+14,y-10],[x+14,y+10],[x+2,y]],'orange1');
+      s.ellipse(x-4,y,11,8,'orange1').ellipse(x-4,y-1,10,6,'orange2');
+      s.circle(x-9,y-2,3,'white').circle(x-9,y-2,2,'ink');
+      s.line(x-2,y-4,x+2,y,'orange3').line(x+2,y,x-2,y+4,'orange3');
+    }
+  }
+}
+
+function treppe(a,b) {
+  const start=X(a), ende=X(b);
+  for(let i=0;i<19;i++) {
+    const x=Math.round(start+(ende-start)*i/19), y=Y(98)+Math.round(184*i/19);
+    s.box(x-8,y,16,10,HOLZ).rect(x-7,y+1,14,2,'birch4');
+    if(i%3===0) s.box(x-2,y-21,5,22,RAMPS.birch);
+  }
+  for(let j=0;j<5;j++) s.line(start,Y(98)-24+j,ende,Y(190)-24+j,HOLZ[j]);
+}
+
 // ------------------------------------------------------------------ zusammensetzen (Reihenfolge wie backdrop)
 
 hills([{ cx: 80, hw: 90, top: 120 }, { cx: 330, hw: 120, top: 112 }, { cx: 620, hw: 110, top: 118 }],
@@ -520,6 +636,8 @@ hills([{ cx: 200, hw: 90, top: 134 }, { cx: 520, hw: 100, top: 130 }, { cx: 740,
   { body: PAL.leaf4, shade: PAL.green3, light: PAL.green4 });
 for (let i = 0; i < 9; i++) farTree(30 + i * 86 + (i % 3) * 7, 140 + (i % 2) * 6);
 meadow();
+hochland();
+mitmachen();
 streichelhof();
 savanne();
 eisberge();
@@ -546,6 +664,8 @@ fels(683, 180, 12, 10, { moos: false });
 busch(102, 180, 12, 10);
 busch(452, 181, 8, 9);
 busch(746, 178, 12, 12);
+treppe(150,104);
+treppe(684,730);
 
 // ------------------------------------------------------------------ Schmetterlinge (backdropDyn)
 

@@ -152,15 +152,21 @@
   // Verkaufen an Kasse und Vitrine: Kundschaft kommt alle kundeSek, höchstens verkaufMax je Schicht (Typ-tick)
   function verkaufStart(S, c, o) {
     const k = K();
-    if (k.istWare(c)) k.kassieren(S, c, o);
+    // Wer mit seiner Ware kommt, bezahlt und behält den Einkauf. Die Person
+    // startet dabei keine Verkaufsschicht und setzt keine laufende zurück.
+    if (k.istWare(c)) {
+      k.kassieren(S, c, o);
+      if (c.use) { c.use.dur = 1.6; c.use.pose = ID + ':greifen'; }
+      return;
+    }
     o.state.kz = 1; o.state.kunde = 0; o.state.vk = 0;
   }
   // Wer gerade verkauft (erste Figur auf einem Platz des Tresens), sonst null
-  function verkaeufer(S, o) {
+  function verkaeufer(S, o, ohne) {
     if (!o.occ) return null;
     for (let i = 0; i < o.occ.length; i++) {
       const c = o.occ[i] ? PS.Sim.findChar(S, o.occ[i]) : null;
-      if (c && c.mode === 'use') return c;
+      if (c && c !== ohne && c.mode === 'use' && (!c.use || c.use.pose === ID + ':verkaufen')) return c;
     }
     return null;
   }
@@ -175,7 +181,7 @@
       K().verkaufen(S, verkaeufer(S, o), o);
     }
   }
-  function verkaufEnde(S, c, o) { if (!occupied(o, c.id)) o.state.kz = 0; }
+  function verkaufEnde(S, c, o) { if (!verkaeufer(S, o, c)) o.state.kz = 0; }
   // Kundschaft links vom Tresen (gleitet herein, sobald sie kommt)
   function kundschaft(x, y, h, s, S) {
     if (!(s.kz > 0 || s.open > 0)) return;
@@ -816,6 +822,24 @@
   // ---------------------------------------------------------------------------
   // Platzierungen im eigenen Ort (Lage passt zu 20-ort.js)
   const at = (name, type, x) => ({ id: ID + ':' + name, type: ID + ':' + type, loc: LOC, level: 0, x });
+  // Auf der kleinen Empore bleiben die tatsächlich benutzten Tische und
+  // Sitzplätze getrennt von den verschiebbaren Tischen im Erdgeschoss.
+  const tisch = types[ID + ':cafetisch'], empore = ID + ':cafegalerie';
+  types[empore] = Object.assign({}, tisch, {
+    wall: 30, movable: false, catalog: null, use: Object.assign({}, tisch.use, { sitY: tisch.use.sitY + 30 }),
+  });
+  K().cafePlaetze = function (S) {
+    const bedarf = Math.max(PS.Haushalt.groessteFamilie(S), PS.Loc.count(S, LOC, 'chars'));
+    for (let i = 0; i < 2; i++) {
+      const x = 296 + 30 * i, id = empore + (i + 1), o = PS.Sim.findObj(S, id);
+      if (bedarf > 4 + 2 * i) {
+        if (!o && PS.World.isFree(LOC, 0, x, tisch.w, S, null, empore))
+          PS.World.addObject(S, { id, type: empore, loc: LOC, level: 0, x });
+      } else if (o && o.type === empore && !o.held && !(o.occ && o.occ.some(Boolean))) {
+        PS.World.removeObject(S, id, ID + ':galerie-frei');
+      }
+    }
+  };
   const placements = [
     at('bank', 'bank', 6), at('laterne1', 'laterne', 34),
     // Kaufladen (Innenraum 52–196)

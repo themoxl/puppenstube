@@ -1,5 +1,4 @@
-// Pack „Bahnhof“, Teil 4: die Zugfahrt als ruhiges Zwischenspiel (UI-Modus 'bahnhof:reise', blocksWorld).
-// Außenansicht und Abteile. Die Kamera folgt am Ziel dem ersten Fahrgast.
+// Bahnhof: Zugfahrt und Wagenwechsel (siehe README.md).
 (function (PS) {
   'use strict';
   const U = PS.U, C = PS.C;
@@ -13,8 +12,7 @@
   /** Dauer der Fahrt in Sekunden (tune.fahrt, 99-abstimmung darf kürzen) */
   const dauer = () => U.clamp(+TUNE.fahrt || 8, 4, 20);
 
-  // Strecke (Weg der nahen Ebene unter der Zugmitte): Brücke, Tunnel, Ziel-Bahnsteig. Gerechnet für 12 s (≈ 545 px);
-  // kürzere Fahrten stauchen Brücke und Tunnel, der Bahnsteig liegt immer gleich zum Ende.
+  // Referenzstrecke für 12 s (545 px). Der Bahnsteig liegt immer am Ende.
   const BRUECKE = [60, 176], TUNNEL = [236, 396], STEIG = [500, 1400];
   let SCHILD_R = 645, stDauer = 0;
   function strecke() {
@@ -165,14 +163,10 @@
     return d2 + TEMPO * (u - (u * u) / (2 * TD));
   }
 
-  // ---------------------------------------------------------------------------
   let szene = null;
   const OPTS = { tuer: 0, nacht: false, t: 0, fahrt: true, winken: false, ziel: '', bob: 0 };
 
-  /**
-   * Zwischenspiel starten. info: { ziel, ids (Fahrgäste, deren Köpfe in den Fenstern sitzen), nr }.
-   * @returns {boolean} läuft
-   */
+  // info: { ziel, ids, nr }
   function reiseZeigen(S, info) {
     info = info || {};
     if (szene) return true;
@@ -191,10 +185,10 @@
       if (!e) continue;
       const platz = gaeste.length;
       gaeste.push({ figur: Object.assign({}, e, { x: 0, y: 0, travel: null, route: [], busy: { pose: 'sit' } }),
-        tier: !K.findChar(S, id), platz, von: platz, los: -5, dauer: 1 });
+        tier: !K.findChar(S, id), vorn: false, platz, von: platz, los: -5, dauer: 1 });
     }
     szene = { t: 0, ziel: typeof info.ziel === 'string' ? info.ziel : '', koepfe, ids: ids.slice(0, 8), tipp: -9, gruss: -9,
-      gaeste, innen: false, auswahl: 0,
+      gaeste, innen: false, vorn: false, auswahl: 0,
       klack: 0.8, muh: false, tunnel: false, bremse: false, gong: false };
     if (!PS.UI.pushMode(MODUS)) { szene = null; return false; }
     return true;
@@ -217,8 +211,7 @@
     else szene = null;
   }
 
-  // Treffer in derselben Geometrie, in der die Fahrt gezeichnet wird. Große Fingerflächen
-  // erweitern kleine Kühe; der Zug liegt vor der Landschaft und gewinnt im Überlappungsfall.
+  // Der Zug gewinnt vor überlappenden Zielen.
   function reiseTreffer(z, p, V) {
     strecke();
     const W = Math.round((V && V.viewW) || z.w || 352), H = Math.round((V && V.H) || z.h || 216);
@@ -235,10 +228,7 @@
     return { art: 'landschaft', r: x - mitte + dm, y };
   }
 
-  // ---------------------------------------------------------------------------
-  // Ankunft im Bild (zug-4): Die Ansicht wechselt zum Ziel, die Kamera steht auf der ersten Figur, die dort angekommen
-  // ist (wie Reisen über die Landkarte, nicht auf der Standardstelle des Ortes). Wer noch unterwegs ist (Zurück-Pfeil
-  // vor dem Ende), kommt sofort an; die Kamera folgt bei der Ankunft (kameraNach, höchstens 15 s).
+  // Nach dem Vorspulen folgt die Kamera dem ersten Ankömmling.
   let kameraNach = null;         // { ziel, ids, bis }
   /** Kamera des Ortes loc auf die Stelle x (Mitte der Ansicht); gilt sofort bzw. beim nächsten Ortswechsel dorthin */
   function kameraAuf(loc, x) {
@@ -530,8 +520,20 @@
     }
   }
 
-  // Zwei Abteile mit je vier Plätzen. Die Ansicht trägt nur Kopien der Figuren.
-  // Beim Platzwechsel läuft der Gast vor den Sitzreihen durch den Gang.
+  // Durch die Verbindungstür geht nur der ausgewählte Fahrgast.
+  function wechseln(z, ansehen) {
+    const a = z.gaeste[z.auswahl];
+    z.vorn = !z.vorn;
+    const dort = z.gaeste.findIndex(b => b.vorn === z.vorn);
+    if (ansehen && dort >= 0) { z.auswahl = dort; return; }
+    a.vorn = z.vorn;
+    a.von = z.vorn ? 8 : -1;
+    const d = z.vorn ? -1 : 1;
+    let p = a.von + d;
+    while (z.gaeste.some(b => b !== a && b.vorn === z.vorn && b.platz === p)) p += d;
+    a.platz = p; a.los = z.t; a.dauer = 0.6 + Math.abs(a.von - p) * 0.12;
+    sfx(SND.tuer, { volume: 0.45 });
+  }
   const sitzX = (w, i) => Math.round(8 + (w - 16) * (i + 0.5) / 8);
   const sitzY = (h) => Math.round(h * 0.74);
   function abteilTippen(z, p) {
@@ -542,10 +544,14 @@
       return true;
     }
     if (!z.innen) return false;
+    if (Math.abs(p.sy - 82) < 20 && (z.vorn ? p.sx > z.w - 43 : p.sx < 43)) {
+      wechseln(z);
+      return true;
+    }
     const y = sitzY(z.h);
     if (p.sy < y - 51) { z.innen = false; sfx('tap'); return true; }
     const platz = U.clamp(Math.floor((p.sx - 8) * 8 / (z.w - 16)), 0, 7);
-    const gast = z.gaeste.findIndex((a) => a.platz === platz);
+    const gast = z.gaeste.findIndex(a => a.vorn === z.vorn && a.platz === platz);
     if (gast >= 0) {
       z.auswahl = gast; z.gruss = z.t;
       sfx('happy', { volume: 0.5 });
@@ -560,7 +566,7 @@
   }
   function abteilZeigen(A, S, z) {
     const w = z.w, h = z.h, y = sitzY(h), R = A.R, B = A.box, g = A.g();
-    const ink = '#4c3241', rot = '#b7424c', holz = '#d59a70', wand = '#ffe5ba', licht = '#fff8d5';
+    const ink = '#4c3241', rot = z.vorn ? '#207381' : '#b7424c', holz = '#d59a70', wand = z.vorn ? '#bdebdc' : '#ffe5ba', licht = '#fff8d5';
     const sitz = Math.min(42, Math.floor((w - 16) / 8) - 5);
     const holm = (i) => Math.round(8 + i * (w - 16) / 4);
     // Die vorbeiziehende Landschaft wird durch die vier Fenster sichtbar.
@@ -596,8 +602,12 @@
       R(l + 2, y - 13, sitz - 4, 2, i < 4 ? '#83c3be' : '#938ac4');
       if (aktiv) A.uiIcon('heart', x - 3, y - 65);
     }
-    // Erst Sitzende zeichnen, dann Laufende. Keine Position in der Spielwelt ändert sich.
+    const tx = z.vorn ? w - 24 : 24, d = z.vorn ? 1 : -1;
+    B(tx - 16, 66, 32, 32, licht, ink);
+    R(tx - 10, 79, 20, 6, rot);
+    for (let j = 0; j < 9; j++) R(tx + d * j, 72 + j, 3, 20 - 2 * j, rot);
     for (const gang of [false, true]) for (const a of z.gaeste) {
+      if (a.vorn !== z.vorn) continue;
       const u = U.clamp((z.t - a.los) / a.dauer, 0, 1);
       if ((u < 1) !== gang) continue;
       const c = a.figur, v = U.clamp((u - 0.15) / 0.7, 0, 1);
@@ -647,7 +657,10 @@
               if (e.art === 'zug') {
                 szene.gruss = szene.t;
                 sfx(SND.horn, { volume: 0.7, pitch: U.rand(0.97, 1.03) });
-                if (szene.gaeste.length && p.sx >= szene.w / 2 - 29) szene.innen = true;
+                if (szene.gaeste.length && p.sx >= szene.w / 2 - 29) {
+                  szene.innen = true;
+                  if (szene.vorn !== (p.sx < szene.w / 2 + 24)) wechseln(szene, true);
+                }
               }
               else if (e.art === 'kuh') sfx(SND.muh, { volume: 0.6 });
               else if (e.art === 'fluss') sfx('splash', { volume: 0.35 });

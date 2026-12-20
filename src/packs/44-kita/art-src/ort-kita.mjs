@@ -76,6 +76,75 @@ function block(s, x, y, w, h, ramp, icon) {
   });
 }
 
+// Die Treppen verbinden die freien Bodenstellen neben der Garderobe und der
+// Turnmatte mit den Absätzen neben der Lesehöhle und dem Weichboden.
+function spielraeume(s) {
+  const y = Y(46), gy = Y(116), c = [RAMPS.pink, RAMPS.orange, RAMPS.yellow, RAMPS.teal, RAMPS.blue, RAMPS.lilac];
+  for (const [a, b, tapete, saum] of [[40,155,'sand4','orange3'], [159,296,'lavender4','lavender3'], [300,476,'glass4','teal3']]) {
+    const x = X(a), w = X(b - a);
+    s.rect(x,y,w,gy-y,tapete).rect(x,y,w,4,saum);
+    for (let i = 0; i < 7; i++) for (let j = x + 7 + (i % 2) * 11; j < x + w - 5; j += 23) {
+      s.set(j,y + 14 + i*16,saum).set(j+1,y+14+i*16,saum);
+    }
+    s.rect(x,gy-7,w,7,BIRCH[2]).rect(x,gy-7,w,1,BIRCH[0]);
+    for (let i = 0; i < 13; i++) {
+      const sx = x + 7 + Math.round((w-14)*i/12), sy = y+6+Math.round(13*Math.sin(i*Math.PI/12));
+      s.line(sx,y+3,sx,sy,'cream2');
+      s.ellipse(sx,sy,4,5,c[i%6][2]).rect(sx-2,sy-2,2,2,c[i%6][4]);
+    }
+  }
+  for (const a of [36,155,296,476]) {
+    const x = X(a), h = (a === 36 || a === 476) ? 140 : 72;
+    s.rect(x,y,8,gy-y,CREAM[1]).box(x,y,8,h,CREAM);
+    s.box(x-1,y+h-5,10,5,BIRCH);
+  }
+  // Baldachin und Bücherregal über dem Lesesofa, Kissen vor dem Fenster.
+  const cx = X(78);
+  s.poly([[X(43),Y(81)],[cx,Y(54)],[X(113),Y(81)]],'pink3');
+  for (let i = 0; i < 7; i++) {
+    const x = X(43) + 20*i;
+    if (i%2) s.poly([[x,Y(81)],[cx,Y(54)],[x+20,Y(81)]],'red4');
+    s.ellipse(x+10,Y(81),10,5,i%2 ? 'red3' : 'pink2');
+  }
+  s.ascii(STAR_W,{x:'yellow2'},cx-3,Y(58));
+  s.box(X(47),Y(65),37,24,BIRCH,{r:2});
+  for (let i = 0; i < 6; i++) {
+    const x = X(47)+4+5*i, h = 12+(i*3)%7;
+    s.rect(x,Y(75)-h,4,h,c[i][2]).rect(x,Y(75)-h+3,4,1,CREAM[3]);
+  }
+  s.ellipse(X(126),gy-3,36,7,'pink2').ellipse(X(126),gy-4,32,5,'pink3');
+  // Gepolsterte Bänke und gerahmte Plakate im kleinen Theater.
+  for (const a of [175,280]) {
+    const x = X(a);
+    s.box(x-18,Y(68),36,44,WOOD,{r:2}).rect(x-15,Y(68)+3,30,38,'cream4');
+    s.ellipse(x,Y(77),11,11,'yellow3');
+    s.ascii(ICON[a===175 ? 'heart' : 'star'],{x:'red2'},x-3,Y(76));
+    for (let j=0; j<3; j++) s.rect(x-9,Y(85)+3*j,18,1,'orange2');
+  }
+  for (const a of [190,266]) s.ellipse(X(a),gy-2,18,5,'lilac2').ellipse(X(a),gy-4,16,4,'lilac3');
+  s.ellipse(X(227),gy-2,118,5,'pink3');
+  // Zwei Holzringe und ein Sternenbogen über den Turnmatten.
+  for (const lx of [345,363]) {
+    const x = X(lx);
+    s.rect(x-1,y,3,44,WOOD[1]).ellipse(x,y+47,9,10,WOOD[1]).ellipse(x,y+47,7,8,WOOD[3]).ellipse(x,y+47,5,6,'glass4');
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = X(396)+i*14, sy = Y(76)-Math.round(12*Math.sin(i*Math.PI/5));
+    s.ascii(STAR_W,{x:c[i][2]},x,sy);
+  }
+  for (const a of [320,367,421,454]) s.ellipse(X(a),gy-1,39,4,'teal3');
+  s.box(X(BL),gy,X(BR-BL),13,WOOD).rect(X(BL)+1,gy+2,X(BR-BL)-2,2,BIRCH[3]);
+  // Treppenwangen, Stufen und griffiges Holzgeländer.
+  for (const [oben, unten] of [[146,104], [388,430]]) {
+    for (let i = 0; i < 15; i++) {
+      const sx = X(oben)+Math.sign(unten-oben)*6*i-5, sy = gy+Math.round(i*148/15);
+      s.box(sx,sy,14,10,BIRCH).rect(sx+1,sy+1,12,2,CREAM[3]);
+      if (i%3===0) s.rect(sx+4,sy-22,3,22,WOOD[1]);
+    }
+    for (let i=0;i<5;i++) s.line(X(oben)-1,gy-25+i,X(unten),Y(FLOOR)-25+i,TEAL[i]);
+  }
+}
+
 // ---------------------------------------------------------------- Ortsbild
 function ortKita() {
   const s = new Sprite(X(W), 2 * MAX_H);
@@ -119,14 +188,14 @@ function ortKita() {
 
   // --- Dach (Thema dach) mit Paneelfugen
   {
-    const x0 = X(BL - 6), y0 = Y(CEIL - 12), w = X(BR - BL + 12), h = 16;
+    const x0 = X(BL - 6), y0 = Y(46 - 12), w = X(BR - BL + 12), h = 16;
     s.box(x0, y0, w, h, DACH, { r: 1, light: 2, dark: 2 });
     for (let x = x0 + 22; x < x0 + w - 12; x += 24) s.rect(x, y0 + 3, 1, h - 5, DACH[1]).rect(x + 1, y0 + 3, 1, h - 5, DACH[3]);
     s.rect(x0 + 4, y0 + 1, 3, 1, DACH[4]);
   }
   // Deckenplatte (Sims) unter dem Dach
   {
-    const x0 = X(BL), y0 = Y(CEIL - 4), w = X(BR - BL);
+    const x0 = X(BL), y0 = Y(46 - 4), w = X(BR - BL);
     s.rect(x0, y0, w, 8, 'slab');
     s.rect(x0, y0, w, 1, CREAM[3]);
     s.rect(x0, y0 + 6, w, 2, 'slabDark');
@@ -134,7 +203,7 @@ function ortKita() {
   }
   // Schild aus Bauklötzen auf dem Dach
   {
-    const sx = 236;
+    const sx = 236, CEIL = 46;
     block(s, X(sx), Y(CEIL - 24), 25, 24, RAMPS.red, 'heart');
     block(s, X(sx + 12), Y(CEIL - 24), 25, 24, RAMPS.yellow, 'star');
     block(s, X(sx + 24), Y(CEIL - 24), 24, 24, RAMPS.blue, 'ball');
@@ -332,10 +401,11 @@ function ortKita() {
     s.line(x,Y(126),x,y,'cream3'); s.ascii(STAR_W,{x:'yellow2'},x-3,y);
   }
   for (let j=0; j<4; j++) {
-    const x=X(402+j*7), y=Y(152+(j%2)*3);
+    const x=X(366+j*7), y=Y(137+(j%2)*3);
     s.box(x,y,11,13,CREAM,{r:1}).rect(x+1,y+1,9,10,CREAM[4]);
     s.ascii(ICON[['tri','ball','diamond','heart'][j]],{x:stoff[j][2]},x+2,y+3);
   }
+  spielraeume(s);
   // --- Grashalme und Blümchen draußen (vor Zaun und Stamm)
   for (let x = 2; x < W; x += 9) {
     if (x + 4 > BL - 4 && x < BR + 2) continue;               // innen deckt die Tapete die Halme

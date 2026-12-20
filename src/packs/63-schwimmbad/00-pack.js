@@ -4,7 +4,7 @@
 // *Hallenbad mit hellen Fliesen: Planschbecken mit kleiner Elefantenrutsche, große blaue Rutsche (Wusch und
 //  Platsch), sanftes Wellenbecken, Schwimmen mit Schwimmflügeln, Ringe tauchen, Umkleidekabinen, warme Dusche,
 //  Kiosk mit Handtuch und Snacks, Bademeisterstuhl.*
-// Ort 'schwimmbad': 640 px, eine Ebene (Boden 158, Decke 64), drinnen (kein Himmel, Fenster oben). Hin über
+// Ort 'schwimmbad': 780 px, eine Ebene (Boden 158, Decke 64), drinnen (kein Himmel, Fenster oben). Hin über
 // Ortsleiste bzw. Landkarte oder von selbst (Ausflug nach der Kern-Regel PS.Loc.excursionOk); zurück durch die
 // Glastür, nach einer Weile mit schwimmbad:heimgehen oder abends mit kern:heimweg. Die Becken liegen im Boden:
 // Figuren im Wasser zeigen Kopf und Schultern (Pose behind, anchor), das Wasser bleibt flach, alle stehen sicher
@@ -20,7 +20,7 @@
 // elefant 30×20 fest | kleiner Elefant, Rüssel als Rutsche | Rüssel hoch, Fontäne, Tröten | rutschen (Kleinkind, Kind) | S
 // planschbecken 56×8 fest | flach, zwei Gummienten | Enten hüpfen, Plitsch | planschen (Kleinkind, Kind) | S, R
 // rutsche 46×62 fest | Leiter, blaue Röhre bis ins Becken | Gummiente saust herunter | rutschen: Wusch, Platsch | S
-// becken 128×8 fest | Schwimmerbecken, Ringe am Grund, Wasserball, Leiter | Ringe hineinwerfen / Platsch, Ball hüpft | schwimmen, Ringe tauchen | S, R
+// becken 248×8 fest | zwei Bahnen, Ringe am Grund, Wasserball, Leiter | Ringe hineinwerfen / Platsch, Ball hüpft | schwimmen, Ringe tauchen | S, R
 // hochstuhl 18×42 fest | weißer Hochsitz, Rettungsring | Ring wackelt, leiser Pfiff | aufpassen (Teen, Erwachsene) | E
 // wellenbecken 112×6 fest | Wellen laufen durchs Becken | Wellen an | in den Wellen schaukeln | S
 // liege 26×10 ×2 | weiße Liege | wackelt | ausruhen | E
@@ -83,6 +83,7 @@
   const BADEZEUG = [C.red, C.blue, C.yellow, C.pink, C.teal, C.purple];
   // Tauchringe (Bit i = Ring i liegt am Grund)
   const RINGE = [C.red, C.yellow, C.green, C.blue, C.pink];
+  const ringX = (i) => 24 + i * 52;
   const ALLE_RINGE = (1 << RINGE.length) - 1;
   // Kiosk: Durchwechseln am Schild
   const KIOSK = [
@@ -101,6 +102,7 @@
       kiosk: zahl(d.kiosk, 1e6), ringSpiele: zahl(d.ringSpiele, 1e6), rutschen: zahl(d.rutschen, 1e6),
       wellen: zahl(d.wellen, 1e6), wellenT: zahl(d.wellenT, 600, TUNE.wellenPause),
       farbe: zahl(d.farbe, BADEZEUG.length - 1),
+      bahnen: d.bahnen === 1 ? 1 : 0,
     };
   }
   const daten = (S) => S.ext[ID];
@@ -254,7 +256,7 @@
     if (sichtbar(S, o.loc)) {
       const r = rechteck(o), fy = r.y + r.h;
       for (let i = 0; i < RINGE.length; i++) {
-        PS.Sim.puff(S, o.loc, N('ring'), r.x + 20 + i * 22, fy - 12, 1, { vx: -6, vy: -30, g: 120, life: 1, floor: fy + 10, color: RINGE[i] });
+        PS.Sim.puff(S, o.loc, N('ring'), r.x + ringX(i), fy - 12, 1, { vx: 0, vy: -30, g: 120, life: 1.4, floor: fy + 40, color: RINGE[i] });
       }
       PS.Sim.sfx(N('ring_plop'), { at: o.loc });
       PS.Sim.later(S, 0.3, N('ring_plop'), { pitch: 1.2, volume: 0.8 });
@@ -265,11 +267,10 @@
   // Eine schwimmende Figur holt den nächsten Ring vom Grund. Liefert den Ring (0..4) oder -1.
   function ringHolen(S, c, o) {
     if (!o || !(o.state.ringe > 0)) return -1;
-    const rx0 = o.x + 12;
     let best = -1, bd = 1e9;
     for (let i = 0; i < RINGE.length; i++) {
       if (!((o.state.ringe >> i) & 1)) continue;
-      const dd = Math.abs(rx0 + i * 24 - c.x);
+      const dd = Math.abs(o.x + ringX(i) - c.x);
       if (dd < bd) { bd = dd; best = i; }
     }
     if (best < 0) return -1;
@@ -620,7 +621,14 @@
     // Nach dem Laden: Figurendaten säubern (c.ext.schwimmbad)
     loaded(S) {
       for (const c of S.chars) if (c.ext && c.ext[ID] !== undefined) c.ext[ID] = figurSauber(c.ext[ID]);
-      daten(S);
+      // Feste Möbel folgen den Platzierungen. Bewegliche Liegen nur im
+      // alten Spielstand einmal von ihren ursprünglichen Standorten versetzen.
+      const d = daten(S);
+      if (!d.bahnen) {
+        for (const o of S.objects) if (o.loc === ORT && o.type === T.liege &&
+          ((o.id === N('liege1') && o.x === 530) || (o.id === N('liege2') && o.x === 566))) o.x += 128;
+        d.bahnen = 1;
+      }
     },
 
     ui: {
@@ -634,7 +642,7 @@
     api: {
       ORT, T, BADEZEUG, RINGE, ALLE_RINGE, KIOSK, TUNE,
       daten, figur, figurSauber, traegtBadezeug, braucht, badezeugAn, badezeugAus, nassMachen,
-      kioskGeben, wirkung, ringeWerfen, ringHolen, welleStarten, bezahlen, ausflugGruppe, heimGruppe, ausflugOk, imBad, stelle,
+      kioskGeben, wirkung, ringX, ringeWerfen, ringHolen, welleStarten, bezahlen, ausflugGruppe, heimGruppe, ausflugOk, imBad, stelle,
       kinderImWasser, nutzerZahl, stufe,
     },
     tune: TUNE,

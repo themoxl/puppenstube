@@ -1,6 +1,6 @@
 // Pack „Kita & Schule“: Ort 'kita' (Geometrie, Hintergrund, Hotspots), Startaufstellung.
-// Teil von 44-kita. Ein flaches Haus mit vier Räumen nebeneinander (Garderobe, Gruppenraum, Ruheraum,
-// Schulzimmer) und rechts das Außengelände mit Zaun. Eine Ebene; Ein- und Ausgang links (entry).
+// Die vier bisherigen Räume und der Hof bleiben unten. Oben liegen die Lesehöhle,
+// das Puppentheater und der Bewegungsraum. Ein- und Ausgang links (entry).
 // HD (plan/04 §7): Ortsbild 'ort.kita' (art/ort-kita.json, 1320×528) über backdropSprite; backdrop bleibt Rückfall,
 // bis das Bild dekodiert ist (und bis H3). Fenster (backdropDyn) als Bild ort.kita.fenster bzw. .nacht. Der Schein
 // der Laterne bei Nacht steht am Typ (glowSprite + glow, 10-moebel.js), nicht mehr in einem eigenen Render-Haken.
@@ -12,14 +12,19 @@
 
   // Maße (logische Pixel)
   const W = 660, FLOOR = 190, CEIL = 126, BL = 36, BR = 480, DOOR_H = 34;
+  const OBEN = 116, DECKE = 46;
   const ROOMS = [
     { id: 'kita:garderobe', level: 0, x0: 40, x1: 104, y0: CEIL, y1: FLOOR, paper: '#fde4cc', paper2: '#f6cfab', pattern: 'dots' },
     { id: 'kita:gruppenraum', level: 0, x0: 108, x1: 292, y0: CEIL, y1: FLOOR, paper: '#dcf3c8', paper2: '#c6e9ad', pattern: 'stripes' },
     { id: 'kita:ruheraum', level: 0, x0: 296, x1: 360, y0: CEIL, y1: FLOOR, paper: '#e2dcf7', paper2: '#cdc3ef', pattern: 'stars' },
     { id: 'kita:schulzimmer', level: 0, x0: 364, x1: 476, y0: CEIL, y1: FLOOR, paper: '#d6ecf8', paper2: '#bedff1', pattern: 'grid' },
+    { id: 'kita:lesehoehle', level: 1, x0: 40, x1: 155, y0: DECKE, y1: OBEN, paper: '#ffead6', paper2: '#ffe1c1', pattern: 'dots' },
+    { id: 'kita:puppentheater', level: 1, x0: 159, x1: 296, y0: DECKE, y1: OBEN, paper: '#e5ddfa', paper2: '#cab8ed', pattern: 'stars' },
+    { id: 'kita:bewegung', level: 1, x0: 300, x1: 476, y0: DECKE, y1: OBEN, paper: '#cff3ec', paper2: '#b8ece2', pattern: 'stripes' },
   ];
   const INNER = [104, 292, 360];                          // Innenwände (4 px) mit Durchgang
-  const WINDOWS = [82, 124, 170, 318, 368];               // Fenster an der Rückwand (18×16, 24 über dem Boden)
+  const WINDOWS = [[82, FLOOR], [268, FLOOR], [170, FLOOR], [318, FLOOR], [368, FLOOR],
+    [125, OBEN], [305, OBEN], [441, OBEN]];
 
   // Farben einmal berechnen
   const WALL = '#f6e7d2', WALL_D = U.mix('#f6e7d2', C.ink, 0.2), GANG = U.mix('#f6e7d2', C.inkSoft, 0.35);
@@ -69,17 +74,22 @@
     R(BR, FLOOR - 16, W - BR, 16, HILL);
     for (let x = 2; x < BL - 2; x += 8) { R(x, FLOOR, 6, 2, PAVE); P(x + 5, FLOOR + 1, PAVE_D); }
     // Dach mit Schild aus Bauklötzen
-    box(BL - 6, CEIL - 12, BR - BL + 12, 8, dach);
-    R(BL - 5, CEIL - 11, BR - BL + 10, 1, U.mix(dach, C.white, 0.3));
-    R(BL, CEIL - 4, BR - BL, 4, SLAB);
-    R(BL, CEIL - 1, BR - BL, 1, SLAB_D);
+    box(BL - 6, DECKE - 12, BR - BL + 12, 8, dach);
+    R(BL - 5, DECKE - 11, BR - BL + 10, 1, U.mix(dach, C.white, 0.3));
+    R(BL, DECKE - 4, BR - BL, 4, SLAB);
+    R(BL, DECKE - 1, BR - BL, 1, SLAB_D);
     const sx = 236;
-    box(sx, CEIL - 24, 12, 12, C.red); box(sx + 12, CEIL - 24, 12, 12, C.yellow); box(sx + 24, CEIL - 24, 12, 12, C.blue);
-    box(sx + 6, CEIL - 34, 12, 10, C.green); box(sx + 18, CEIL - 34, 12, 10, C.orange);
-    R(sx + 16, CEIL - 38, 4, 4, C.purple); R(sx + 15, CEIL - 35, 6, 1, C.purple);
-    P(sx + 2, CEIL - 23, C.white); P(sx + 14, CEIL - 23, C.white); P(sx + 26, CEIL - 23, C.white);
+    box(sx, DECKE - 24, 12, 12, C.red); box(sx + 12, DECKE - 24, 12, 12, C.yellow); box(sx + 24, DECKE - 24, 12, 12, C.blue);
+    box(sx + 6, DECKE - 34, 12, 10, C.green); box(sx + 18, DECKE - 34, 12, 10, C.orange);
+    R(sx + 16, DECKE - 38, 4, 4, C.purple); R(sx + 15, DECKE - 35, 6, 1, C.purple);
     // Räume
     for (let i = 0; i < ROOMS.length; i++) wallpaper(A, ROOMS[i], i);
+    for (const x of [BL, 155, 296, BR - 4]) R(x, DECKE, 4, OBEN - DECKE - (x === BL || x === BR - 4 ? 0 : DOOR_H), WALL);
+    R(BL, OBEN, BR - BL, CEIL - OBEN, SLAB);
+    for (let i = 0; i < 15; i++) {
+      R(144 - i * 3, OBEN + i * 5, 6, 5, C.wood);
+      R(386 + i * 3, OBEN + i * 5, 6, 5, C.wood);
+    }
     // Fundament und Boden
     R(BL - 2, FLOOR, BR - BL + 4, 5, C.stone);
     R(BL - 2, FLOOR + 5, BR - BL + 4, 1, C.inkSoft);
@@ -126,12 +136,12 @@
     const R = A.R, night = PS.Sim.daylight(S.clock) < 0.5;
     const f = night ? FENSTER_NACHT : FENSTER;
     if (PS.Sprites && PS.Sprites.drawable(f)) {
-      for (let i = 0; i < WINDOWS.length; i++) A.spr(f, WINDOWS[i], FLOOR - 24);
+      for (const [x, y] of WINDOWS) A.spr(f, x, y - 24);
       return;
     }
     const glas = night ? GLAS_NACHT : C.glass;
     for (let i = 0; i < WINDOWS.length; i++) {
-      const x = WINDOWS[i], y = FLOOR - 24 - 16;
+      const x = WINDOWS[i][0], y = WINDOWS[i][1] - 24 - 16;
       A.box(x, y, 18, 16, glas, C.inkSoft);
       R(x + 8, y + 1, 2, 14, C.white);
       R(x + 1, y + 7, 16, 2, C.white);
@@ -141,13 +151,19 @@
   }
 
   const ICON = { rows: ['...r...', '..rrr..', '.rrrrr.', '.yyyyy.', '.yyyyy.', 'bbb.bbb', 'bbb.bbb'], pal: { r: C.red, y: C.yellow, b: C.blue } };
+  const landing = (x, y) => x >= BL && x <= BR && y < OBEN + 5
+    ? { level: 1, x: U.clamp(x, BL + 6, BR - 6) } : { level: 0, x: U.clamp(x, 6, W - 6) };
 
   // Ortsdefinition (02 §4.12); als Literal unter locations, damit build.py --budget den Ort erkennt (≤ 90 KB)
   const ORT = { locations: [{
     id: ID, icon: ICON, order: 44, group: null,
-    width: W, fitW: 352,
-    levels: [{ floorY: FLOOR, ceilY: CEIL, walk: [6, W - 6] }],
-    stairs: [],
+    width: W, fitW: 352, focusX: 185,
+    levels: [{ floorY: FLOOR, ceilY: CEIL, walk: [6, W - 6] },
+      { floorY: OBEN, ceilY: DECKE, walk: [BL + 6, BR - 6] }],
+    stairs: [
+      { id: 'kita:lesetreppe', a: { level: 0, x: 104 }, b: { level: 1, x: 146 }, len: 85 },
+      { id: 'kita:spieltreppe', a: { level: 0, x: 430 }, b: { level: 1, x: 388 }, len: 85 },
+    ],
     rooms: ROOMS,
     entry: { level: 0, x: 12 },
     hotspots: [
@@ -155,16 +171,12 @@
       { id: 'kita:fenster', level: 0, x0: 82, x1: 100, y0: FLOOR - 40, y1: FLOOR - 24, tags: ['fenster'] },
     ],
     outdoor: false, sky: true,
-    isOutdoor(x, y) { return x < BL || x > BR || y < CEIL - 12; },
-    landing(x) { return { level: 0, x: U.clamp(x, 6, W - 6) }; },
-    tapTarget(x, y) {
-      if (y >= CEIL - 4 && y <= FLOOR + 8) return { level: 0, x: U.clamp(x, 6, W - 6) };
-      if ((x < BL || x > BR) && y >= FLOOR - 70 && y <= FLOOR + 8) return { level: 0, x: U.clamp(x, 6, W - 6) };
-      return null;
-    },
-    dropRange(level, w) { return [0, W - w]; },
+    isOutdoor(x, y) { return x < BL || x > BR || y < DECKE - 12; },
+    landing,
+    tapTarget(x, y) { return y >= (x < BL || x > BR ? FLOOR - 70 : DECKE - 4) && y <= FLOOR + 8 ? landing(x, y) : null; },
+    dropRange(level, w) { return level ? [BL + 4, BR - 4 - w] : [0, W - w]; },
     ground() { return FLOOR; },
-    roofLine: null,
+    roofLine(x) { return x >= BL && x <= BR ? DECKE - 12 : null; },
     backdrop, backdropDyn, backdropSprite: 'ort.kita',
     ambient: 'kita:hof',
   }] };
@@ -184,6 +196,47 @@
     at('laterne1', T.laterne, 604),
   ];
 
-  PS.Packs.addTo('kita', { locations: ORT.locations, placements });
+  // Zwei Kinder können gemeinsam blättern oder das Stück bis zur Zugabe anschauen.
+  const THEATER = 'kita:theater', BUCH = 'kita:lesesofa';
+  function geschichte(theater) {
+    function weiter(S, o) {
+      o.state.szene = (U.clamp(o.state.szene | 0, 0, 2) + 1) % 3;
+      K.sfx(S, theater ? K.SND.puppe : K.SND.perle, K.locOf(o));
+      K.puffObj(S, o, theater ? 'star' : 'sparkle', 4, { spread: 10, vy: -12 }, 4);
+    }
+    return {
+      w: 60, h: theater ? 45 : 30, movable: false, layer: PS.LAYER.FURN, place: 'innen',
+      tags: [theater ? 'spielzeug' : 'lernen'], state: { szene: 0 }, persist: ['szene'],
+      sprite: o => o.type + '.' + U.clamp(o.state.szene | 0, 0, 2),
+      draw(x, y, w, h, s) {
+        PS.Art.box(x, y, w, h, theater ? C.red : C.teal);
+        PS.Art.box(x + 12, y + 6, w - 24, h - 12, [C.yellow, C.blue, C.pink][s.szene | 0] || C.yellow);
+      },
+      tap: weiter,
+      use: {
+        ads: theater ? { fun: 12 } : { fun: 8, energy: 3 }, dur: 10,
+        stages: ['kleinkind', 'kind', 'teen', 'erwachsen', 'senior'],
+        pose: theater ? K.POSE.klatschen : 'sit', slots: theater ? [-8, 68] : [12, 48], sitY: theater ? 1 : 7,
+        start(S, c, o) {
+          c.dir = c.x < o.x + 30 ? 1 : -1;
+          weiter(S, o);
+        },
+        end(S, c, o, interrupted) { if (!interrupted) weiter(S, o); },
+      },
+    };
+  }
+  const oben = (id, type, x) => ({ ...at(id, type, x), level: 1 });
+  const spielraeume = [
+    oben('theater', THEATER, 198), oben('lesesofa', BUCH, 48),
+    oben('kissen', T.matten, 111), oben('lichtlesen', T.lampe, 96),
+    oben('lichtbuehne', T.lampe, 224), oben('lichtturnen', T.lampe, 356),
+    oben('tanz', T.morgenkreis, 305), oben('weichboden', T.turnmatte, 349),
+    oben('bauturm', T.bauecke, 404), oben('puppenstube', T.puppenecke, 444),
+  ];
+  PS.Packs.addTo('kita', {
+    locations: ORT.locations, placements: placements.concat(spielraeume),
+    types: { [THEATER]: geschichte(true), [BUCH]: geschichte(false) },
+  });
+  K.spielraeume = spielraeume;
   K.GEO = { W, FLOOR, CEIL, BL, BR, ROOMS };
 })(globalThis.PS = globalThis.PS || {});

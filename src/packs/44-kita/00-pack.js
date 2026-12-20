@@ -802,7 +802,7 @@
 
   // ---------------------------------------------------------------------------
   PS.Packs.register({
-    id: ID, version: 2, coreApi: 2, title: 'Kita & Schule',
+    id: ID, version: 3, coreApi: 2, title: 'Kita & Schule',
     requires: ['grundhaus'],
     optional: ['uhr', 'geld', 'gefuehle', 'miteinander', 'charakter', 'fahrzeuge', 'berufe', 'basteln', 'kochen', 'wetter', 'freunde'],
     canDisable: true,

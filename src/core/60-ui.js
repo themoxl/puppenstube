@@ -591,6 +591,12 @@
       reiseKachel('anschauen','eye','ANSCHAUEN',s => ortAnsehen(s,gr)),
       reiseKachel('abwaehlen','skip','ABWÄHLEN',s => { abwaehlen(s); return openMap(); })
     ];
+    const koffer = PS.Packs.api('reisekoffer');
+    if (koffer && gr.main === koffer.flughafen && PS.Regie.isFamily(c,st) &&
+        PS.Life.locOf(c) === V.loc && PS.Haushalt.istEigen(st, V.loc)) {
+      items.push(reiseKachel('packen', koffer.icon, 'PACKEN', s => koffer.oeffnen(s, c,
+        s2 => reiseFigur(s2) === c ? reiseOptionen(s2, gr, c) : openMap())));
+    }
     return panel.open({id:REISE_OPTIONEN,rows:1,reiseTitle:PS.Art.ortName(gr.main),reiseOrt:gr.main,send:c.id,tabs:[{icon:'journey',items}]});
   }
   function reiseGruppe(st, gr, c) {

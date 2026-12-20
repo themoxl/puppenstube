@@ -174,6 +174,11 @@
   PS.Packs.addTo('kita', {
     types, poses, actions, placements, locations,
     loaded(S) {
+      // Das feste Theater markiert das eingerichtete Obergeschoss. Später verschobene
+      // oder eingelagerte Spielsachen werden so nicht bei jedem Laden neu angelegt.
+      if (!K.findObj(S, 'kita:theater')) for (const p of K.spielraeume) {
+        if (!K.findObj(S, p.id)) PS.World.addObject(S, p);
+      }
       // Vor Version 2 enthielt ein Spiel mit Kita noch keine Schulmöbel. Die fest montierte
       // Schulglocke bleibt beim Umräumen erhalten und kennzeichnet bereits eingerichtete Schulen.
       if (K.findObj(S, 'kita:schulglocke')) return;

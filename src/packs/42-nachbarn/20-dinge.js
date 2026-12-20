@@ -390,6 +390,23 @@
     },
   };
 
+  // Ein Wandbett über dem vorhandenen Bett lässt die Laufwege und die Treppe frei.
+  // Das Grundhaus liefert Bild, Deckenmaße und Altersvorlieben wie unten.
+  for (const [name, basis] of [['koje', 'bed_kid'], ['doppelkoje', 'bed_double']]) {
+    const t = PS.Packs.def('grundhaus').types[basis], wall = 23;
+    TYPES[T(name)] = {
+      w: t.w, h: t.h, layer: PS.LAYER.FURN, place: 'innen', wall, movable: false,
+      tags: t.tags, sprite: t.sprite, draw: t.draw, tap: t.tap,
+      use: Object.assign({}, t.use, { sitY: wall + t.use.sitY, stages: ['kleinkind', 'kind', 'teen', 'erwachsen', 'senior'] }),
+      overlay(x, y, w, h) {
+        const rechts = x + w - 2;
+        R(x + 1, y + h, 2, wall - h, C.woodDark);
+        for (let i = 0; i < 4; i++) R(rechts - 6, y + h + 4 * i, 6, 2, C.woodLight);
+        R(rechts - 7, y + h - 2, 2, 17, C.woodDark);
+        R(rechts, y + h - 2, 2, 17, C.woodDark);
+      },
+    };
+  }
   PS.Packs.addTo(ID, { types: TYPES, poses: POSES, particles: PARTICLES, icons: ICONS, sounds: SOUNDS });
   Object.assign(API, { _dinge: { drawKarton, drawPforte, drawKaefig, drawWagen, drawSchild, drawLaterne } });
 })(globalThis.PS = globalThis.PS || {});

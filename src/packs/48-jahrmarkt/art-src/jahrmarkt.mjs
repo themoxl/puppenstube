@@ -6,13 +6,13 @@
 // Bestand (Frame-Name → Herkunft im Pack-Code). Typen: 20-buden.js, Hand-Dinge/Partikel/Symbole: 00-pack.js,
 // Lichter/Ballons: 10-ort.js. „Teil“-Frames setzt die Laufzeit per Code zusammen (Bewegung bleibt Code, §1).
 //
-// Karussell 52×54 (drawKarussell, karuFigur; Drehung über s._ph / S.time, Figuren gleiten über sin/cos)
+// Karussell 56×72 (drawKarussell, karuFigur; Drehung über s._ph / S.time, Figuren gleiten über sin/cos)
 //   jahrmarkt:karussell                  Standbild (Phase 0: Pferd vorn Mitte, Auto und Pferd 2 hinten)
 //   jahrmarkt:karussell.leer             Dach, Säule, Plattform ohne Figuren (Teil, Anker unten links)
-//   jahrmarkt:karussell.stange           Stange einer Figur 1×33 (Teil, Pivot oben = (sx, y+15))
+//   jahrmarkt:karussell.stange           Stange einer Figur 1×42 (Teil, Pivot oben = (sx, y+24))
 //   jahrmarkt:karussell.figur.<i>        Figur i vorn, schaut nach rechts (0 weißes Pferd, 1 Auto, 2 blaues Pferd)
 //   jahrmarkt:karussell.figur.<i>.hinten dieselbe hinten: dunkler, schaut nach links (cos < 0)
-//                                        Pivot = (sx, y+38+bob) wie karuFigur
+//                                        Pivot = (sx, y+56+bob) wie karuFigur
 //   jahrmarkt:karussell.licht            Lämpchen für den Glanz-Durchgang (licht-Hook, nachts)
 // Riesenrad 68×86 (drawRiesenrad; 48 Stellungen, radSchritt = floor(ph*3) % 48)
 //   jahrmarkt:riesenrad                  Standbild (Stellung 0)
@@ -20,11 +20,11 @@
 //   jahrmarkt:riesenrad.rad.<n>          Kranz, 6 Speichen, Nabe für Stellung st % 8 = n (Tag jahrmarkt:riesenrad.rad)
 //   jahrmarkt:riesenrad.korb.<g>         Korb g (0 rot, 1 gelb, 2 türkis, 3 lila, 4 orange, 5 grün), Pivot = Aufhängung (gx, gy)
 //   jahrmarkt:riesenrad.licht            12 Lämpchen am Kranz + Nabe (licht-Hook)
-// Autoscooter 72×36 (drawScooter, drawWagen; Wagen gleiten über wagenX(i, ph), Wimpel flattern bei s.open)
+// Autoscooter 76×52 (drawScooter, drawWagen; Wagen gleiten über wagenX(i, ph), Wimpel flattern bei s.open)
 //   jahrmarkt:autoscooter                Standbild (Phase 0)
 //   jahrmarkt:autoscooter.bahn           Boden, Masten, Dach, Wimpel ohne Wagen (Teil)
 //   jahrmarkt:autoscooter.bahn.offen.<0|1>  Wimpel flattern (Tag jahrmarkt:autoscooter.bahn.offen)
-//   jahrmarkt:autoscooter.wagen.<i>      Wagen i mit Stromstange, 14×27 ab y+3 (unten links = (x+wagenX, y+30-hop));
+//   jahrmarkt:autoscooter.wagen.<i>      Wagen i mit Stromstange, 14×36 ab y+10 (unten links = (x+wagenX, y+46-hop));
 //                                        0 rot nach rechts, 1 blau nach links, 2 grün hinten (dunkler, 3 höher)
 //   jahrmarkt:autoscooter.licht          4 Dachlämpchen (licht-Hook)
 // Zuckerwatte 30×34 (drawWatte; Wolke in der nächsten Sorte S.ext.jahrmarkt.watte, wächst bei s.open)
@@ -132,8 +132,8 @@ function wimpel(s, x, y, w, h, ramp, flat) {
   }, ramp);
 }
 
-// ---------------------------------------------------------------- Karussell 52×54
-const KCX = 52;                                  // Dachmitte (logisch 26)
+// ---------------------------------------------------------------- Karussell 56×72
+const KCX = 56;                                  // Dachmitte (logisch 28)
 
 function zeltStufe(p, y0, y1, hTop, hBot, n) {
   for (let y = y0; y <= y1; y++) {
@@ -153,59 +153,71 @@ function zeltStufe(p, y0, y1, hTop, hBot, n) {
 }
 
 function stange() {
-  const s = new Sprite(2, 66);
-  s.rect(0, 0, 1, 66, T.yellow[2]).rect(1, 0, 1, 66, T.yellow[1]);
-  for (let y = 3; y < 66; y += 8) s.set(0, y, T.yellow[3]);
+  const s = new Sprite(2, 84);
+  s.rect(0, 0, 1, 84, T.yellow[2]).rect(1, 0, 1, 84, T.yellow[1]);
+  for (let y = 3; y < 84; y += 8) s.set(0, y, T.yellow[3]);
   return s;
 }
 
 function karussellLeer() {
-  const s = hd(52, 54);
+  const s = hd(56, 72);
   // Spitze mit Fähnchen
-  s.rect(52, 0, 1, 8, T.yellow[2]).rect(53, 0, 1, 8, T.yellow[1]);
+  s.rect(56, 0, 1, 26, T.yellow[2]).rect(57, 0, 1, 26, T.yellow[1]);
   s.part((p) => {
-    p.poly([[54, 0], [61, 1], [61, 2], [54, 4]], T.red[2]);
-    p.set(55, 1, T.red[3]).set(56, 1, T.red[3]);
+    p.poly([[58, 1], [72, 3], [76, 6], [69, 7], [58, 10]], T.red[2]);
+    p.rect(60, 3, 6, 1, T.red[3]).rect(61, 4, 3, 2, T.cream[3]);
   }, T.red);
+  // Geschwungene Messingbögen und Spiegel hinter den Pferden.
+  for (const x of [30, 82]) {
+    s.box(x - 12, 46, 24, 86, T.red, { r: 5 });
+    s.box(x - 10, 52, 20, 74, T.yellow, { r: 5 });
+    s.box(x - 8, 56, 16, 66, T.glass, { r: 5 });
+    for (const y of [81, 87]) {
+      s.line(x - 6, y, x + 5, y - 11, T.glass[3]);
+      s.line(x - 6, y + 1, x + 5, y - 10, T.glass[3]);
+    }
+    birne(s, x - 1, 53);
+    birne(s, x - 1, 123);
+  }
   // Säule (Messing mit Drehstreifen)
   s.part((p) => {
-    p.rect(51, 28, 4, 69, T.yellow[2]);
-    for (let y = 28; y < 97; y++) {
-      if ((y >> 2) % 3 === 0) p.set(51 + ((y >> 1) % 4), y, T.yellow[3]);
+    p.rect(55, 46, 4, 87, T.yellow[2]);
+    for (let y = 46; y < 133; y++) {
+      if ((y >> 2) % 3 === 0) p.set(55 + ((y >> 1) % 4), y, T.yellow[3]);
     }
-    p.rect(51, 28, 1, 69, T.yellow[4]).rect(54, 28, 1, 69, T.yellow[1]);
+    p.rect(55, 46, 1, 87, T.yellow[4]).rect(58, 46, 1, 87, T.yellow[1]);
   }, T.yellow);
   // Dach in drei Stufen
-  s.part((p) => zeltStufe(p, 7, 12, 13, 17, 5), T.red);
-  s.part((p) => zeltStufe(p, 13, 18, 27, 33, 9), T.red);
-  s.part((p) => zeltStufe(p, 19, 26, 45, 51, 13), T.red);
+  s.part((p) => zeltStufe(p, 13, 22, 5, 17, 5), T.red);
+  s.part((p) => zeltStufe(p, 23, 32, 18, 35, 9), T.red);
+  s.part((p) => zeltStufe(p, 33, 44, 36, 55, 13), T.red);
   // Volant: Bögen abwechselnd rot und weiß, Lämpchen an den Spitzen
   for (let i = 0; i < 6; i++) {
-    const x0 = 4 + i * 16, ramp = i % 2 ? WEISS : T.red;
+    const x0 = 8 + i * 16, ramp = i % 2 ? WEISS : T.red;
     s.part((p) => {
-      p.rect(x0, 28, 12, 1, ramp[i % 2 ? 2 : 1]);      // rot: RED_D, weiß: C.white
-      p.rect(x0 + 2, 29, 8, 1, ramp[1]);
-      p.set(x0 + 1, 28, ramp[2]);                         // Lichtpunkt links
+      p.rect(x0, 46, 12, 1, ramp[i % 2 ? 2 : 1]);      // rot: RED_D, weiß: C.white
+      p.rect(x0 + 2, 47, 8, 1, ramp[1]);
+      p.set(x0 + 1, 46, ramp[2]);                         // Lichtpunkt links
     }, i % 2 ? T.cream : T.red);
-    birne(s, 10 + i * 16, 30);
+    birne(s, 14 + i * 16, 48);
   }
   // Plattform
   s.part((p) => {
-    p.rect(3, 97, 98, 10, T.wood[2]);
-    p.rect(3, 97, 98, 3, T.wood[3]);
-    p.rect(4, 97, 60, 1, T.wood[4]);
-    for (let x = 14; x < 100; x += 18) p.set(x, 98, T.wood[2]).set(x, 99, T.wood[2]);
-    p.rect(3, 100, 98, 1, T.wood[1]);
-    p.rect(3, 106, 98, 1, T.wood[1]);
-    p.rect(100, 100, 1, 7, T.wood[1]);
+    p.rect(3, 133, 106, 10, T.wood[2]);
+    p.rect(3, 133, 106, 3, T.wood[3]);
+    p.rect(4, 133, 67, 1, T.wood[4]);
+    for (let x = 14; x < 100; x += 18) p.set(x, 134, T.wood[2]).set(x, 135, T.wood[2]);
+    p.rect(3, 136, 106, 1, T.wood[1]);
+    p.rect(3, 142, 106, 1, T.wood[1]);
+    p.rect(108, 136, 1, 7, T.wood[1]);
   }, T.wood);
   for (let i = 0; i < 3; i++) {
     const ramp = i === 1 ? T.blue : T.yellow;
     s.part((p) => {
-      p.rrect(17 + i * 32, 102, 10, 4, ramp[2], 1);
-      p.rect(18 + i * 32, 102, 8, 1, ramp[3]);
-      p.set(18 + i * 32, 102, ramp[4]);
-      p.rect(18 + i * 32, 105, 8, 1, ramp[1]);
+      p.rrect(21 + i * 32, 138, 10, 4, ramp[2], 1);
+      p.rect(22 + i * 32, 138, 8, 1, ramp[3]);
+      p.set(22 + i * 32, 138, ramp[4]);
+      p.rect(22 + i * 32, 141, 8, 1, ramp[1]);
     }, ramp);
   }
   return s;
@@ -275,8 +287,9 @@ const PFERD_WEISS = [T.cream[0], T.cream[1], T.cream[3], T.cream[3], T.cream[4]]
 const KARU = [() => pferd(PFERD_WEISS, T.yellow), () => auto(T.teal), () => pferd(T.sky, T.pink)];
 
 function karussellLicht() {
-  const s = hd(52, 54);
-  for (let i = 0; i < 6; i++) lichtBirne(s, 10 + i * 16, 30);
+  const s = hd(56, 72);
+  for (let i = 0; i < 6; i++) lichtBirne(s, 14 + i * 16, 48);
+  for (const x of [29, 81]) for (const y of [53, 123]) lichtBirne(s, x, y);
   return s;
 }
 
@@ -284,11 +297,11 @@ function karussell() {
   const s = karussellLeer();
   const fig = (i) => {
     const a = i * 2.0944;
-    const sx = 26 + Math.round(Math.sin(a) * 17);
+    const sx = 28 + Math.round(Math.sin(a) * 19);
     const hinten = Math.cos(a) < 0;
-    s.blit(stange(), sx * 2, 30);
+    s.blit(stange(), sx * 2, 48);
     const f = hinten ? dunkler(KARU[i]()).flipX() : KARU[i]();
-    s.blit(f, sx * 2 - 16, 76 - 10);
+    s.blit(f, sx * 2 - 16, 112 - 10);
   };
   fig(1); fig(2); fig(0);
   return s;
@@ -380,47 +393,64 @@ function riesenrad() {
   return s;
 }
 
-// ---------------------------------------------------------------- Autoscooter 72×36
+// ---------------------------------------------------------------- Autoscooter 76×52
 function scooterBahn(flatPhase) {
-  const s = hd(72, 36);
+  const s = hd(76, 52);
   // Masten
-  for (const x of [2, 138]) {
-    s.part((p) => { p.rect(x + 1, 6, 2, 54, T.steel[1]); p.rect(x + 1, 6, 1, 54, T.steel[2]); }, T.steel);
+  for (const x of [2, 146]) {
+    s.part((p) => { p.rect(x + 1, 20, 2, 72, T.steel[1]); p.rect(x + 1, 20, 1, 72, T.steel[2]); }, T.steel);
   }
   // Boden (Bahn) mit Gummikante
   s.part((p) => {
-    p.rect(1, 61, 142, 10, T.lavender[2]);
-    p.rect(1, 61, 142, 3, T.lavender[3]);
-    p.rect(2, 61, 90, 1, T.lavender[4]);
-    p.rect(1, 64, 142, 1, T.lavender[1]);
-    p.rect(1, 70, 142, 1, T.lavender[1]);
-    p.rect(142, 64, 1, 7, T.lavender[1]);
+    p.rect(1, 93, 150, 10, T.lavender[2]);
+    p.rect(1, 93, 150, 3, T.lavender[3]);
+    p.rect(2, 93, 99, 1, T.lavender[4]);
+    p.rect(1, 96, 150, 1, T.lavender[1]);
+    p.rect(1, 102, 150, 1, T.lavender[1]);
+    p.rect(150, 96, 1, 7, T.lavender[1]);
   }, T.lavender);
   for (let i = 0; i < 6; i++) {
     s.part((p) => {
-      p.rrect(5 + i * 24, 66, 10, 4, T.yellow[2], 1);
-      p.rect(6 + i * 24, 66, 8, 1, T.yellow[3]);
-      p.rect(6 + i * 24, 69, 8, 1, T.yellow[1]);
+      p.rrect(9 + i * 24, 98, 10, 4, T.yellow[2], 1);
+      p.rect(10 + i * 24, 98, 8, 1, T.yellow[3]);
+      p.rect(10 + i * 24, 101, 8, 1, T.yellow[1]);
     }, T.yellow);
   }
-  // Dach
-  s.box(0, 0, 144, 8, T.blue, { light: 2 });
-  s.rect(1, 6, 142, 1, T.blue[1]);
-  for (let i = 0; i < 4; i++) birne(s, 18 + i * 36, 2);
+  // Rennbahn unter der Überdachung.
+  s.rect(7, 86, 138, 7, T.lavender[3]);
+  for (let i = 0; i < 17; i++) s.rect(8 + i * 8, 88, 4, 1, T.cream[4]);
+  // Dach mit Zielflaggen und Blitz
+  for (const x of [24, 104]) {
+    s.box(x, 6, 24, 10, T.blue);
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) {
+      s.rect(x + 2 + i * 2, 8 + j * 2, 2, 2, (i + j) % 2 ? T.cream[4] : T.blue[0]);
+    }
+  }
+  s.box(47, 3, 58, 18, T.blue, { r: 4 });
+  s.box(52, 6, 48, 10, T.red, { r: 3 });
+  for (const x of [56, 61, 89, 94]) birne(s, x, 9);
+  s.box(0, 14, 152, 8, T.blue, { light: 2 });
+  s.rect(1, 20, 150, 1, T.blue[1]);
+  for (let i = 0; i < 4; i++) birne(s, 22 + i * 36, 16);
+  s.part(p => {
+    p.poly([[77, 1], [85, 1], [78, 9], [85, 9], [68, 23], [73, 13], [66, 13]], T.yellow[2]);
+    p.line(77, 2, 68, 12, T.yellow[4]);
+    p.line(81, 10, 71, 19, T.yellow[3]);
+  }, T.yellow);
   // Wimpel
   for (let i = 0; i < 6; i++) {
     const flat = flatPhase == null ? 0 : (i + flatPhase) % 2;
-    wimpel(s, 10 + i * 22, 8, 10, 8, WIMPEL[i], flat);
+    wimpel(s, 14 + i * 22, 22, 10, 8, WIMPEL[i], flat);
   }
   return s;
 }
 
-/** Wagen 28×54 (14×27 logisch ab y+3): Stromstange, Lehne, runde Wanne, Lichtaugen, Gummiring. */
+/** Wagen 28×72 (14×36 logisch ab y+10): Stromstange, Lehne, runde Wanne, Lichtaugen, Gummiring. */
 function wagen(i) {
-  const s = new Sprite(28, 54);
+  const s = new Sprite(28, 72);
   const ramp = WAGEN[i];
-  const by = i === 2 ? 34 : 40;
-  s.rect(14, 0, 1, by - 4, T.steel[3]).rect(15, 0, 1, by - 4, T.steel[2]);
+  const by = i === 2 ? 52 : 58;
+  s.rect(14, 0, 1, by + 1, T.steel[3]).rect(15, 0, 1, by + 1, T.steel[2]);
   s.part((p) => { p.rrect(2, by - 7, 7, 9, ramp[1], 2); p.rect(3, by - 6, 2, 1, ramp[2]); }, ramp);   // Lehne
   s.part((p) => {
     p.rrect(1, by + 1, 26, 9, ramp[2], 3);
@@ -455,15 +485,16 @@ function wagenFront(i) {             // Pose-Overlay 28×14, Pivot (14, 6) = F
 }
 
 function scooterLicht() {
-  const s = hd(72, 36);
-  for (let i = 0; i < 4; i++) lichtBirne(s, 18 + i * 36, 2);
+  const s = hd(76, 52);
+  for (let i = 0; i < 4; i++) lichtBirne(s, 22 + i * 36, 16);
+  for (const x of [56, 61, 89, 94]) lichtBirne(s, x, 9);
   return s;
 }
 
-const wagenX = (i) => (i === 0 ? 4 : i === 1 ? 54 : 20);
+const wagenX = (i) => (i === 0 ? 4 : i === 1 ? 58 : 22);
 function autoscooter() {
   const s = scooterBahn(null);
-  for (const i of [2, 0, 1]) s.blit(wagen(i), 2 * wagenX(i), 6);
+  for (const i of [2, 0, 1]) s.blit(wagen(i), 2 * wagenX(i), 20);
   return s;
 }
 
@@ -1096,14 +1127,14 @@ const vorschau = {};
 const merk = (gruppe, spr) => (vorschau[gruppe] = vorschau[gruppe] || []).push(spr);
 
 // Karussell
-add(J('karussell'), karussell(), { logical: [52, 54] }); merk('gross', karussell());
-add(J('karussell.leer'), karussellLeer(), { logical: [52, 54] });
+add(J('karussell'), karussell(), { logical: [56, 72] }); merk('gross', karussell());
+add(J('karussell.leer'), karussellLeer(), { logical: [56, 72] });
 add(J('karussell.stange'), stange(), { pivot: { x: 0, y: 0 } });
 for (let i = 0; i < 3; i++) {
   add(J(`karussell.figur.${i}`), KARU[i](), { pivot: { x: 16, y: 10 } }); merk('teile', KARU[i]());
   add(J(`karussell.figur.${i}.hinten`), dunkler(KARU[i]()).flipX(), { pivot: { x: 16, y: 10 } }); merk('teile', dunkler(KARU[i]()).flipX());
 }
-add(J('karussell.licht'), karussellLicht(), { logical: [52, 54] });
+add(J('karussell.licht'), karussellLicht(), { logical: [56, 72] });
 // Riesenrad
 add(J('riesenrad'), riesenrad(), { logical: [68, 86] }); merk('gross', riesenrad());
 add(J('riesenrad.gestell'), riesenradGestell(), { logical: [68, 86] });
@@ -1111,11 +1142,11 @@ for (let n = 0; n < 8; n++) add(J(`riesenrad.rad.${n}`), riesenradRad(n), { tag:
 for (let g = 0; g < 6; g++) { add(J(`riesenrad.korb.${g}`), korb(GONDEL[g]), { pivot: { x: 10, y: 0 } }); merk('teile', korb(GONDEL[g])); }
 add(J('riesenrad.licht'), riesenradLicht(), { logical: [68, 86] });
 // Autoscooter
-add(J('autoscooter'), autoscooter(), { logical: [72, 36] }); merk('gross', autoscooter());
-add(J('autoscooter.bahn'), scooterBahn(null), { logical: [72, 36] });
-for (let n = 0; n < 2; n++) add(J(`autoscooter.bahn.offen.${n}`), scooterBahn(n), { tag: J('autoscooter.bahn.offen'), duration: 250, logical: [72, 36] });
+add(J('autoscooter'), autoscooter(), { logical: [76, 52] }); merk('gross', autoscooter());
+add(J('autoscooter.bahn'), scooterBahn(null), { logical: [76, 52] });
+for (let n = 0; n < 2; n++) add(J(`autoscooter.bahn.offen.${n}`), scooterBahn(n), { tag: J('autoscooter.bahn.offen'), duration: 250, logical: [76, 52] });
 for (let i = 0; i < 3; i++) { add(J(`autoscooter.wagen.${i}`), wagen(i)); merk('teile', wagen(i)); }
-add(J('autoscooter.licht'), scooterLicht(), { logical: [72, 36] });
+add(J('autoscooter.licht'), scooterLicht(), { logical: [76, 52] });
 // Zuckerwatte
 for (let v = 0; v < 3; v++) {
   const base = v ? J(`zuckerwatte.v${v}`) : J('zuckerwatte');

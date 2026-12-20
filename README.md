@@ -16,6 +16,29 @@ Das Spiel ist **eine einzige Datei** (`dist/puppenstube.html`). Es läuft ohne S
 Spielstände bleiben nur auf dem jeweiligen Gerät. Es gibt kein Konto, keine Werbung, keine Käufe, kein Tracking und
 keine Verbindung zu einem Server.
 
+### Lebendige Spielwelten
+
+Die Testfassung hat eigene Spielstände und Einstellungen. Mit **Gleich losspielen** beginnt
+die erste Familie mit zwei Erwachsenen, zwei Kindern und einem zusätzlichen Kinderzimmer.
+Zum Bauen der eigenständigen Testdatei dient `python tools/build.py --testspiel --out dist/spielwelten/spielwelten.html`.
+
+1. Zu Hause eine Person wählen, die Karte öffnen und auf den Flughafen tippen. Mit dem Koffer
+   eine Farbe wählen und Bär, Ball oder Buch einpacken. Der Haken führt zur Reiseauswahl zurück.
+2. **Gemeinsam** wählen, die anderen Familienmitglieder antippen und die Gruppe bestätigen.
+   Am Flughafen gibt es einen Gepäckschalter, die Kontrolle und einen Wartebereich.
+   Auf der Flugtafel ist das Hotel oben rechts. Eine Figur auswählen und auf das Flugzeug tippen.
+   Die Familie am Gate steigt zusammen ein.
+3. Im Flieger eine Person und dann die Fußspuren am Gang oder einen freien Sitz antippen.
+   Am Ziel liegt der Koffer auf dem Gepäckband beim Eingang. Antippen zum Auspacken.
+   Über den Koffer auf der Karte lassen sich die Spielsachen wieder einpacken.
+4. An der Hotelrezeption erhält die Figur einen Schlüssel und öffnet das Zimmer.
+   Der Wegweiser über dem Pool bringt die Familie mit der ausgewählten Person an den Strand.
+   Dort schwimmt sie zwischen den Bojen. Über die Karte geht es jederzeit zurück.
+
+Die Lupe wechselt zwischen Übersicht und zwei Nahansichten. Im Zoo führt die Treppe zur
+oberen Terrasse, in der Kita zu den Spielzimmern. Im Zug wechselt die ausgewählte Figur
+mit dem Fensterpfeil den Wagen. Besucher und Personal in der Kulisse belegen keine Familienplätze.
+
 ### Personenleiste
 
 Wunsch der Eltern (hd-11): Unten in der Mitte, zwischen dem Knopf Landkarte links und dem Zahnrad rechts, steht eine
@@ -729,14 +752,14 @@ nach Hause und Dingen zum Antippen und Benutzen.
 
 | Ort | Was es gibt |
 |---|---|
-| Campingplatz | Zelt ausrollen, aufstellen, darin schlafen; Picknick vorbereiten, Sterne suchen. |
-| Tierheim | Ein Tier aussuchen, füttern und bürsten; danach darf es auf Wunsch einziehen (mit dem Paket haustiere). |
-| Ferienhotel | Koffer, Rezeption, Zimmer in wechselnder Farbe, kuscheliges Bett. |
-| Atelier | Malen auf der echten Maloberfläche (mit dem Paket basteln), kleine Ausstellung eigener Bilder. |
-| Wochenmarkt | Frisches Gemüse holen oder ein mitgebrachtes Ding freiwillig verkaufen. |
+| Campingplatz | Zusammen am Feuer sitzen, picknicken und im Zelt übernachten. |
+| Tierheim | Freilaufende Tiere kennenlernen, füttern, bürsten und mit dem Paket haustiere adoptieren. |
+| Ferienhotel | Gepäck abholen, einchecken, im Familienzimmer übernachten, frühstücken, im Pool spielen und zum Strand gehen. |
+| Atelier | Malen, Bilder ausstellen, töpfern und die fertige Vase mitnehmen. |
+| Wochenmarkt | An den Ständen Gemüse und Blumen in den Korb legen, Waren verkaufen und daheim auspacken. |
 | Werkstatt | Fahrrad reparieren, Spielzeug bauen, Auto waschen. |
-| Kino | Film aus drei Bildern wählen, auf den Sitzen zuschauen, Popcorn. |
-| Flughafen | Gepäck aufgeben, Flugzeuge schauen, auf der Tafel ein Ferienziel wählen (Campingplatz, Hotel, Markt, Atelier) und losfliegen. |
+| Kino | Ein Filmplakat antippen und mit Popcorn im abgedunkelten Saal zusammen zuschauen. |
+| Flughafen | Koffer, Check-in, Kontrolle, Wartende, Flugtreppe, Sitzwahl im Flugzeug, Landung und Gepäckausgabe an vier Zielen. |
 
 **Elternmenü (seit `hd-7`).** Oben „Weiterspielen“ und ein Suchfeld, darunter die Spielweisen und aufklappbare
 Gruppen: Spiele & Sicherung, Spielweise & Zeit, Ton, Grafik & Komfort, Familie, Gefühle & Besuch, Haus, Garten &

@@ -1,4 +1,4 @@
-// Pack „Schwimmbad“, Teil 3: Ort 'schwimmbad' (640 px, eine Ebene, drinnen), Aufstellung, Nacht, Lampenschein.
+// Pack „Schwimmbad“, Teil 3: Ort 'schwimmbad' (780 px, eine Ebene, drinnen), Aufstellung, Nacht, Lampenschein.
 // Kulisse: helle Fliesenhalle mit Dachbindern, großen Fenstern (Tag/Nacht in backdropDyn), Mosaikwelle, Fischen;
 // Fliesenboden. Die Becken zeichnen sich selbst unter die Bodenlinie. Nachts: gemütlich, mit Lampen warm.
 // HD: backdropSprite 'ort.schwimmbad' (Tagbild samt Fenstern); backdropDyn legt nur noch Teile und Wasserlicht darüber.
@@ -7,7 +7,7 @@
   const U = PS.U, C = PS.C;
   const ID = 'schwimmbad', ORT = 'schwimmbad';
   const N = (k) => ID + ':' + k;
-  const BREITE = 640, BODEN = 158, DECKE = 64;
+  const BREITE = 780, BODEN = 158, DECKE = 64;
   const LAMPE = N('lampe');
   const BECKEN = { [N('becken')]: 1, [N('wellenbecken')]: 1, [N('planschbecken')]: 1 };
 
@@ -22,7 +22,7 @@
   const FISCH = [C.orange, C.yellow, C.pink], FISCH_D = FISCH.map((c) => U.mix(c, C.ink, 0.25));
   const TOPF = C.orange, PALME = '#6cb86a', PALME_D = U.mix('#6cb86a', C.ink, 0.25), STAMM = C.woodDark;
   const WASSERLICHT = '#f4fdff';
-  const FENSTER = [150, 286, 430, 566];
+  const FENSTER = [150, 286, 430, 566, 702];
   const WIMPEL = [C.red, C.yellow, C.blue, C.green, C.pink, C.orange];
   const OBERLICHT = '#d9f1fb';
 
@@ -62,7 +62,7 @@
     for (let x = 70; x < 140; x += 8) A.R(x, DECKE, 1, 126, FUGE_W);
     // Mosaikfische, Palmen
     fisch(A, 236, 124, 0); fisch(A, 252, 130, 1); fisch(A, 360, 120, 2); fisch(A, 470, 128, 0); fisch(A, 598, 118, 1);
-    palme(A, 604); palme(A, 628);
+    palme(A, 738); palme(A, 764);
     // Boden: Fliesen
     A.R(0, BODEN, BREITE, PS.H - BODEN, BODEN_COL);
     A.R(0, BODEN, BREITE, 1, BODEN_D);
@@ -80,7 +80,7 @@
   function bewegtHD(A, S, nacht) {
     const t = S.time;
     if (nacht) {
-      for (let x = 12; x < BREITE; x += 80) A.spr(OBERLICHT_N, x - 1, 37);
+      for (let x = 12; x < BREITE; x += 80) A.spr(OBERLICHT_N, Math.min(x, BREITE - 60) - 1, 37);
       for (let i = 0; i < FENSTER.length; i++) A.spr(FENSTER_N[i], FENSTER[i] - 2, 114);
     } else {
       for (let i = 0; i < FENSTER.length; i++) {
@@ -88,14 +88,15 @@
         A.spr(SPROSSEN_N, FENSTER[i], 112);
       }
     }
-    for (let i = 0; i < 8; i++) A.R2(170 + i * 46 + Math.sin(t * 0.9 + i * 1.7) * 4, 156 + (i % 3) * 7, 3, 1, WASSERLICHT);
+    for (let i = 0; i < 8; i++) A.R2(170 + i * 66 + Math.sin(t * 0.9 + i * 1.7) * 4, 156 + (i % 3) * 7, 3, 1, WASSERLICHT);
   }
 
   // Bewegt: Fenster (Tag hellblau mit Wolke, Nacht nachtblau mit Sternen) und Wasserlicht an der Wand (< 2 Hz)
   function backdropDyn(A, S) {
     const t = S.time, nacht = PS.Cal.daylight(S) < 0.5;
     if (PS.Sprites && PS.Sprites.drawable(BILD)) { bewegtHD(A, S, nacht); return; }
-    for (let x = 12; x < BREITE; x += 80) {                     // Oberlichter
+    for (let i = 12; i < BREITE; i += 80) {                     // Oberlichter
+      const x = Math.min(i, BREITE - 60);
       A.R(x - 1, 9, 58, 28, RAHMEN_D);
       A.R(x, 10, 56, 26, nacht ? C.glassNight : OBERLICHT);
       A.R(x + 27, 10, 2, 26, RAHMEN);
@@ -114,7 +115,7 @@
     }
     // Wasserlicht: helle Flecken wandern langsam über die blauen Fliesen
     for (let i = 0; i < 8; i++) {
-      const x = 170 + i * 46 + Math.round(Math.sin(t * 0.9 + i * 1.7) * 4);
+      const x = 170 + i * 66 + Math.round(Math.sin(t * 0.9 + i * 1.7) * 4);
       A.R(x, 156 + (i % 3) * 7, 3, 1, WASSERLICHT);
     }
   }
@@ -186,19 +187,20 @@
     P('planschbecken', 'planschbecken', 164),
     P('rutsche', 'rutsche', 222),
     P('becken', 'becken', 262),
-    P('hochstuhl', 'hochstuhl', 394),
-    P('wellenbecken', 'wellenbecken', 416),
-    P('sprungbrett', 'sprungbrett', 416),
-    P('liege1', 'liege', 530),
-    P('liege2', 'liege', 566),
+    P('hochstuhl', 'hochstuhl', 522),
+    P('wellenbecken', 'wellenbecken', 544),
+    P('sprungbrett', 'sprungbrett', 544),
+    P('liege1', 'liege', 658),
+    P('liege2', 'liege', 694),
     P('lampe1', 'lampe', 60),
     P('lampe2', 'lampe', 216),
-    P('lampe3', 'lampe', 350),
-    P('lampe4', 'lampe', 500),
+    P('lampe3', 'lampe', 380),
+    P('lampe4', 'lampe', 618),
   ];
 
   // Farben der zweiten Kabine und Liege (o.state.variant), Ringe am Grund (newGame / added)
   function badStart(S) {
+    S.ext[ID].bahnen = 1;
     for (const o of S.objects) {
       if (!o.id || o.id.indexOf(ID + ':') !== 0 || !o.state) continue;
       if (o.id === N('kabine2') || o.id === N('liege2')) o.state.variant = 1;
@@ -214,7 +216,7 @@
     locations: [{
       id: ORT, order: 63, group: null,
       icon: PS.Packs.def(ID).icons[N('schwimmring')],
-      width: BREITE, fitW: 352,
+      width: BREITE, fitW: 352, focusX: 390,
       levels: [{ floorY: BODEN, ceilY: DECKE, walk: [6, BREITE - 6] }],
       stairs: [],
       rooms: [{ id: N('halle'), level: 0, x0: 0, x1: BREITE, y0: DECKE, y1: BODEN, paper: WAND, paper2: FUGE, pattern: 'tiles', floor: 'tile' }],

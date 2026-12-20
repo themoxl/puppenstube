@@ -27,12 +27,12 @@ test('Registrierung: aktiv ohne Fehler, Ort, Plätze, Klänge, Posen, Symbole vo
   assert.ok(PS.Packs.has('kita'));
   assert.deepStrictEqual(Array.from(PS.Packs.errors(), (e) => e.id + ': ' + e.msg), []);
   const L = PS.R.locations.kita;
-  assert.ok(L && L.width === 660 && L.levels.length === 1 && L.rooms.length === 4);
+  assert.ok(L && L.width === 660 && L.levels.length === 2 && L.rooms.length === 7);
   const own = Object.keys(PS.R.types).filter((n) => PS.Packs.owner('types', n) === 'kita');
-  assert.strictEqual(own.length, 24);
+  assert.strictEqual(own.length, 26);
   const placed = PS.R.placements.filter((p) => p.pack === 'kita');
   assert.ok(placed.length >= 40 && placed.every((p) => ['kita', 'kita:schule'].includes(p.loc) && PS.R.types[p.type]));
-  const KERN_POSEN = ['wash', 'eat', 'lie', 'dig'];
+  const KERN_POSEN = ['wash', 'eat', 'lie', 'dig', 'sit'];
   for (const n of own) {
     const t = PS.R.types[n];
     assert.ok(t.tap, n + ': tap fehlt');
@@ -183,6 +183,44 @@ test('V1-Spielstand erhält genau eine Schule, vorhandene Einrichtung bleibt unv
   geladen.check();
 });
 
+test('Über die Treppe ins Puppentheater, zusammen zuschauen und im Bilderbuch blättern', () => {
+  const { PS, S, g } = spiel();
+  const L = PS.Loc.get('kita');
+  assert.strictEqual(L.landing(212, 88).level, 1);
+  assert.strictEqual(L.landing(500, 88).level, 0);
+  assert.strictEqual(L.tapTarget(350, 158).level, 0);
+  assert.ok(L.route(0, 460, 1, 202).some(p => p.kind === 'stairs'));
+  const t = PS.Sim.findObj(S, 'kita:theater'), b = PS.Sim.findObj(S, 'kita:lesesofa');
+  const zuschauer = S.chars.slice(0, 2);
+  for (const c of zuschauer) {
+    Object.assign(c, { loc: 'kita', x: 430, level: 0, y: L.floorY(0), cmdT: 100 });
+    c.needs.fun = 20;
+    assert.ok(PS.Sim.Cmd.use(S, c, t));
+  }
+  for (let j = 0; j < 160 && zuschauer.some(c => c.mode !== 'use'); j++) g.run(0.1);
+  assert.ok(zuschauer.every(c => c.level === 1 && c.mode === 'use' && c.use.objId === t.id));
+  assert.strictEqual(new Set(zuschauer.map(c => c.x)).size, 2);
+  PS.Sim.Cmd.tapObj(S, b);
+  assert.strictEqual(b.state.szene, 1);
+  const geladen = g.reload();
+  assert.strictEqual(geladen.PS.Sim.findObj(geladen.S, b.id).state.szene, 1);
+  g.check();
+});
+
+test('Kita ergänzt das Obergeschoss im v2-Spiel einmalig und erhält umgestellte Spielsachen', () => {
+  const { PS, S } = spiel(), save = JSON.parse(JSON.stringify(PS.Save.serialize(S)));
+  save.packs.kita = 2;
+  save.objects = save.objects.filter(o => o.loc !== 'kita' || o.level === 0);
+  const g = H.game({ packs: ['kita'], save });
+  const t = g.PS.Sim.findObj(g.S, 'kita:bauturm');
+  assert.strictEqual(t.level, 1);
+  assert.ok(g.PS.World.moveObject(g.S, t, { x: 405 }));
+  const geladen = g.reload();
+  assert.strictEqual(geladen.S.objects.filter(o => o.id === 'kita:theater').length, 1);
+  assert.strictEqual(geladen.PS.Sim.findObj(geladen.S, t.id).x, 405);
+  geladen.check();
+});
+
 test('Kita-Tage: Mo–Fr ja, Sa/So nein, Elternschalter „aus“ immer nein (Inhaltsregel)', () => {
   const { PS, S, def } = spiel();
   const api = def.api;
@@ -329,12 +367,12 @@ test('Zeichnen: Ort, Fenster, Leuchten, Hand-Dinge, Partikel ohne Fehler, NaN un
   const L = PS.R.locations.kita;
   L.backdrop(A, S, view);                                   // Rückfall bis H3 (Bild noch nicht dekodiert)
   assert.ok(cc.counts.fillRect < 1200, 'Hintergrund ' + cc.counts.fillRect);
-  // Fenster: nachts fünf Bilder ort.kita.fenster.nacht, keine Rechtecke
+  // Fenster: nachts acht Bilder ort.kita.fenster.nacht, keine Rechtecke
   S.clock = 0.85;
   const f0 = cc.counts.fillRect, i0 = cc.counts.drawImage;
   L.backdropDyn(A, S, view);
   assert.strictEqual(cc.counts.fillRect - f0, 0);
-  assert.strictEqual(cc.counts.drawImage - i0, 5);
+  assert.strictEqual(cc.counts.drawImage - i0, 8);
   assert.deepStrictEqual([...new Set(cc.sprites)], ['ort.kita.fenster.nacht']);
   // Laterne: Schein im Glanz-Durchgang des Kerns (glowSprite + glow), kein eigener Render-Haken mehr
   assert.ok(!PS.R.render.some((h) => h.id === 'kita:leuchten'));
@@ -366,6 +404,8 @@ test('Zeichnen: Ort, Fenster, Leuchten, Hand-Dinge, Partikel ohne Fehler, NaN un
 // HD-Sprites (plan/04 §5.4, §9): jeder Typ über sprite, alle Zustände, Frames aus art/kita.json
 
 const STATES = {
+  'kita:theater': [0, 1, 2].map(szene => ({ szene })),
+  'kita:lesesofa': [0, 1, 2].map(szene => ({ szene })),
   'kita:schulbank': [1, 2].map((motiv) => ({ motiv })),
   'kita:lehrtafel': [1, 2].map((motiv) => ({ motiv })),
   'kita:farbenlabor': [1, 2].map((motiv) => ({ motiv })),
@@ -383,7 +423,7 @@ const TIMES = [0, 0.13, 0.26, 0.39, 1.1];
 test('HD: jeder Typ zeichnet sein Bild (sprite) in allen Zuständen, ohne fehlende Frames und ohne Rechtecke', () => {
   const { g, PS, S } = spiel();
   const own = Object.keys(PS.R.types).filter((n) => PS.Packs.owner('types', n) === 'kita');
-  assert.strictEqual(own.length, 24);
+  assert.strictEqual(own.length, 26);
   S.ext.kita.bilder = [0, 1, 2, 3, 4];
   const seen = new Set();
   for (const n of own) {
@@ -446,7 +486,7 @@ test('HD: Ortsbild ort.kita (1320×528) über backdropSprite, ganzes Bild Tag un
     PS.Render.frame(cc, S, { loc: 'kita', camX: 0, viewW: 660, H: 216, extra: 0 }, { maxZ: PS.Z.UI - 1 });
     assert.deepStrictEqual(H.missingSince(PS, m0), []);
     assert.ok(cc.sprites.includes('ort.kita'), 'Ortsbild gezeichnet');
-    assert.strictEqual(cc.sprites.filter((n) => n === fenster).length, 5, fenster);
+    assert.strictEqual(cc.sprites.filter((n) => n === fenster).length, 8, fenster);
     for (const n of ['kita:garderobe', 'kita:glocke', 'kita:klettergeruest', 'kita:sandkasten']) assert.ok(cc.sprites.includes(n), n);
     assert.strictEqual(cc.counts.nan, 0);
     assert.strictEqual(PS.U.rngCalls(), r0);

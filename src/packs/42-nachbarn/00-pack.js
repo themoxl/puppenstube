@@ -168,18 +168,29 @@
     return addObj(S, { type: T('hamsterkaefig'), loc: ORT, level: 0, x: HAMSTER_X, id: T('hamster') });
   }
 
-  // Zwei Kinder können nebenan einziehen. Nur die unveränderte Grundausstattung
-  // ergänzen, nie beim Laden selbst eingerichtete Zimmer wieder zustellen.
+  // Ein zweites Kinderbett und bei Bedarf obere Kojen. Nur die unveränderte
+  // Grundausstattung ergänzen, nie selbst umgestellte Betten zurücksetzen.
   function kinderbettErgaenzen(S) {
     const d = data(S);
-    if (!d || d.phase !== 'bewohnt' || d.bettGeprueft) return;
+    if (!d || d.phase !== 'bewohnt') return;
+    // Frühere Nachbarn bleiben als Erinnerung in der Ablage. Nur wer
+    // tatsächlich wiederkommt, braucht weiter ein Bett in diesem Haus.
     const familie = bewohner(S);
+    for (const a of PS.Life.away(S)) {
+      if (a.rec && heim(a.rec) === ORT && (a.returnAt != null || ['arbeit', 'kita', 'ausflug'].includes(a.reason))) familie.push(a.rec);
+    }
     const kinder = familie.filter(c => ['kleinkind', 'kind', 'teen'].includes(stage(c))).length;
-    const extra = T('kinderbett2');
+    const bettbedarf = familie.filter(c => stage(c) !== 'baby').length;
+    if (bettbedarf < familie.length && PS.R.types['wachsen:wiege'] &&
+        !S.objects.some(o => o.loc === ORT && o.type === 'wachsen:wiege')) {
+      const wachsen = PS.Packs.api('wachsen');
+      if (wachsen && wachsen.wiegeHolen) PS.Packs.call('wachsen', wachsen.wiegeHolen, S, ORT);
+    }
     if (kinder < 2 && familie.length < 4) return;
-    if (findObj(S, extra)) { d.bettGeprueft = true; return; }
-    const eins = findObj(S, T('kinderbett'));
-    if (!eins || locOf(eins) !== ORT || eins.level !== 1 || eins.x !== 242 || eins.held) return;
+    const amPlatz = (name, x, type) => {
+      const o = findObj(S, T(name));
+      return o && o.type === type && locOf(o) === ORT && o.level === 1 && o.x === x && !o.held;
+    };
     let plaetze = 0, kleine = 0;
     for (const o of S.objects) {
       if (locOf(o) !== ORT || !istBett(o)) continue;
@@ -188,10 +199,23 @@
       plaetze += n;
       if (PS.World.hasTag(o, 'kinderbett')) kleine += n;
     }
-    if (kleine >= 2 || plaetze >= Math.max(4, familie.length)) return;
-    if (PS.World.isFree(ORT, 1, 184, 30, S, null, 'bed_kid')) {
-      const o = addObj(S, { id: extra, type: 'bed_kid', loc: ORT, level: 1, x: 184 });
-      if (o) d.bettGeprueft = true;
+    const extra = T('kinderbett2');
+    if (findObj(S, extra)) d.bettGeprueft = true;
+    if (!d.bettGeprueft && kleine < 2 && plaetze < Math.max(4, bettbedarf) &&
+        amPlatz('kinderbett', 242, 'bed_kid') && PS.World.isFree(ORT, 1, 184, 30, S, null, 'bed_kid')) {
+      if (addObj(S, { id: extra, type: 'bed_kid', loc: ORT, level: 1, x: 184 })) {
+        d.bettGeprueft = true; plaetze++;
+      }
+    }
+    const ziel = Math.min(PS.LIMITS.charsPerLoc, bettbedarf);
+    if (ziel <= 4 || plaetze >= ziel) return;
+    for (const [bett, x, art, zimmer] of [
+      ['kinderbett', 242, 'bed_kid', 4], ['kinderbett2', 184, 'bed_kid', 4], ['doppelbett', 82, 'bed_double', 3],
+    ]) {
+      if (plaetze >= ziel) break;
+      const id = T(bett + '-oben'), type = T(art === 'bed_double' ? 'doppelkoje' : 'koje'), t = PS.R.types[type];
+      if (!amPlatz(bett, x, art) || findObj(S, id) || !PS.World.isFree(ORT, 1, x, t.w, S, T('fenster_' + zimmer), type)) continue;
+      if (addObj(S, { id, type, loc: ORT, level: 1, x })) plaetze += t.use.slots.length;
     }
   }
 
@@ -680,6 +704,8 @@
     actions: ACTIONS,
 
     on: {
+      charSpawned({ S, c }) { if (heim(c) === ORT) kinderbettErgaenzen(S); },
+      charStageChanged({ S, c }) { if (heim(c) === ORT) kinderbettErgaenzen(S); },
       viewChanged(e) {
         const d = e.S && data(e.S);
         if (d && e.loc === ORT && !d.wahl) tafelOeffnen(e.S);
@@ -702,6 +728,7 @@
         if (!d || e.to !== ORT) return;
         if (!d.wahl) { d.wahl = 'familie'; schilderWeg(e.S); }
         if (d.phase !== 'bewohnt') { d.phase = 'bewohnt'; d.familien++; }
+        kinderbettErgaenzen(e.S);
       },
     },
 

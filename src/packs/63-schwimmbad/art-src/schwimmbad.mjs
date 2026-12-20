@@ -32,8 +32,8 @@
 // schwimmbad:planschbecken.ente                   Gummiente (Plansch- und Rutschen-Ente), Pivot = (ex, ey) der alten Karte
 // schwimmbad:rutsche                              drawRutsche 46×62: Geländer ragt 2 log. px hoch, 92×128, Pivot (0,128);
 //                                                 s.open: Ente saust herunter (overlay, Frame planschbecken.ente)
-// schwimmbad:becken | schwimmbad:becken.korb      drawBecken 128×8: Becken (TB=16+2) unter der Bodenlinie, Leiter, Ringkorb;
-//                                                 .korb = s.ringe===0 (drei Ringe im Korb). 256×54, Pivot (0,18)
+// schwimmbad:becken | schwimmbad:becken.korb      drawBecken 248×8: zwei Bahnen (TB=52+2), Leiter, Ringkorb;
+//                                                 .korb = s.ringe===0 (drei Ringe im Korb). 496×126, Pivot (0,18)
 // schwimmbad:becken.ring.<0-4>                    Tauchring i am Grund (Bit i von s.ringe), alte Ecke (x+10+24i, fy+10)
 // schwimmbad:becken.ball                          Wasserball (treibt/hüpft mit S.time, s.wiggle), alte Ecke (bx, by)
 //                                                 (Glitzerpunkte auf dem Wasser bleiben Code, plan/04 §1)
@@ -493,35 +493,46 @@ function rutsche() {
 
 /** Schwimmerbecken, Pivot (0,18). korb = drei Ringe im Korb. */
 function becken(korb) {
-  const s = new Sprite(256, 118);
+  const w = 496, s = new Sprite(w, 126);
   s.part((p) => {
-    p.rect(0, 18, 256, 99, TILE[1]);
-    p.rect(0, 18, 256, 1, TILE[2]).rect(0, 18, 1, 99, TILE[2]);
-    for (let x = 0; x < 256; x += 16) p.set(x, 115, TILE[0]);
+    p.rect(0, 18, w, 107, TILE[1]);
+    p.rect(0, 18, w, 1, TILE[2]).rect(0, 18, 1, 107, TILE[2]);
+    for (let x = 0; x < w; x += 16) p.set(x, 123, TILE[0]);
   }, TILE);
-  s.rect(0, 17, 220, 1, null);
-  s.rect(4, 18, 248, 95, WA[2]);
-  s.rect(4, 18, 248, 2, WA[4]).rect(4, 20, 248, 2, WA[3]);
-  s.dither(4, 22, 248, 2, WA[3], { only: WA[2] });
-  wassergrund(s, 256, 25, false);
-  s.rect(4, 94, 248, 19, B[2]);
-  for (let x = 20; x < 236; x += 8) s.rect(x, 80, 7, 3, ((x >> 3) & 1) ? PO[3] : RD[2]);
-  for (const [x, y] of [[30, 27], [74, 31], [118, 26], [160, 33], [204, 28]]) {     // ruhige Lichtkringel
+  s.rect(0, 17, w - 36, 1, null);
+  s.rect(4, 18, w - 8, 103, WA[2]);
+  s.rect(4, 18, w - 8, 2, WA[4]).rect(4, 20, w - 8, 2, WA[3]);
+  s.dither(4, 22, w - 8, 2, WA[3], { only: WA[2] });
+  wassergrund(s, w, 25, false);
+  s.rect(4, 94, w - 8, 27, B[2]);
+  // Schwimmleine mit roten und weißen Schwimmern. Unten schimmern
+  // die gekachelten Bahnen durch das dunklere Wasser hindurch.
+  s.rect(4, 32, w - 8, 1, WA[2]);
+  for (let x = 8; x < w - 8; x += 8) {
+    const farbe = (x >> 3) & 1 ? PO : RD;
+    s.rect(x, 30, 7, 3, farbe[2]).rect(x + 1, 30, 5, 1, farbe[4]);
+  }
+  for (let x = 4; x < w - 4; x += 16) s.rect(x, 96, 1, 25, B[1]);
+  s.rect(4, 109, w - 8, 1, B[1]).rect(4, 118, w - 8, 3, B[1]);
+  for (let x = 12; x < w - 25; x += 32) s.rect(x, 114, 16, 2, WA[2]);
+  for (const [x, y] of [[30, 27], [74, 35], [118, 26], [160, 35], [204, 28], [266, 25], [347, 34], [429, 27]]) {
     s.rect(x, y, 5, 1, WA[3]).set(x + 5, y - 1, WA[3]).set(x - 1, y + 1, WA[3]);
   }
-  s.part((p) => {                                              // Rand rechts (Fliese über dem Boden)
-    p.rect(220, 14, 36, 4, TILE[2]).rect(220, 14, 36, 1, TILE[3]);
+  const rand = new Sprite(36, 28);
+  rand.part((p) => {                                           // Rand rechts (Fliese über dem Boden)
+    p.rect(0, 14, 36, 4, TILE[2]).rect(0, 14, 36, 1, TILE[3]);
   }, TILE);
-  s.part((p) => {                                              // Korb
-    p.rrect(225, 5, 14, 9, WR[2], 1);
+  rand.part((p) => {                                           // Korb
+    p.rrect(5, 5, 14, 9, WR[2], 1);
     p.shadeShape(WR[2], WR, { depth: 1, highlight: 1 });
-    p.pattern(226, 7, 12, 6, PO[1], { kind: 'dots', step: 3, only: WR[2] });
+    p.pattern(6, 7, 12, 6, PO[1], { kind: 'dots', step: 3, only: WR[2] });
   }, PO);
-  if (korb) for (let i = 0; i < 3; i++) ring(s, 224 + i * 4, (i % 2) * 2, RINGE[i]);
+  if (korb) for (let i = 0; i < 3; i++) ring(rand, 4 + i * 4, (i % 2) * 2, RINGE[i]);
   // Leiter (Holme 2 px, ohne Umriss)
-  for (const x of [244, 250]) s.rect(x, 2, 2, 24, ST[2]).set(x, 2, ST[3]).rect(x, 2, 1, 12, ST[3]);
-  s.rect(244, 0, 8, 2, ST[2]).rect(245, 0, 6, 1, ST[3]);
-  for (const y of [21, 26]) s.rect(246, y, 4, 1, ST[3]);
+  for (const x of [24, 30]) rand.rect(x, 2, 2, 24, ST[2]).set(x, 2, ST[3]).rect(x, 2, 1, 12, ST[3]);
+  rand.rect(24, 0, 8, 2, ST[2]).rect(25, 0, 6, 1, ST[3]);
+  for (const y of [21, 26]) rand.rect(26, y, 4, 1, ST[3]);
+  s.blit(rand, w - 36, 0);
   return s;
 }
 /** Tauchring mit Lichtkante und Schatten. */

@@ -58,7 +58,8 @@
   const SKIN = '#f6d0b1';
 
   // Tiefen unter der Bodenlinie
-  const TB = 48, TW = 48, TP = 40, RING_Y = 19;
+  const TB = 52, TW = 48, TP = 40, RING_Y = 36;
+  const BAHNSTART = [42, 52, 96, 106, 150, 160, 204, 214];
   // Treffer (type.hit, 02 §4.2): das Rechteck und das Wasser unter der Bodenlinie samt Rand (tiefe + 2 px)
   const wasserTreffer = (tiefe) => (o, x, y, r) =>
     x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + tiefe + 2;
@@ -112,9 +113,9 @@
     becken(x, y, w, h, s, S) {
       const fy = y + h, t = S.time, ringe = ringeVon(s);
       const k = Math.floor(t * 1.5);                                         // Glitzern auf dem Wasser (Code)
-      for (let i = 0; i < 4; i++) R2(x + 6 + ((i * 31 + k * 5) % (w - 12)), fy + 3 + (i % 2) * 4, 1, 0.5, WASSER_L);
+      for (let i = 0; i < 4; i++) R2(x + 6 + ((i * 61 + k * 5) % (w - 12)), fy + 3 + (i % 2) * 20, 1, 0.5, WASSER_L);
       for (let i = 0; i < RINGE.length && i < 5; i++) if ((ringe >> i) & 1) {
-        spr(N('becken.ring.' + i), x + 7 + i * 24, fy + RING_Y + Math.sin(t * 1.6 + i) * 1.5, false, 'oben');
+        spr(N('becken.ring.' + i), x + API.ringX(i) - 4.5, fy + RING_Y + Math.sin(t * 1.6 + i) * 1.5, false, 'oben');
       }
       const hop = s.wiggle > 0 ? Math.abs(Math.sin(t * 9)) * 6 * Math.min(1, s.wiggle) : 0;   // Wasserball
       spr(N('becken.ball'), x + 46 + Math.sin(t * 0.5) * 14, fy - 4 - hop + (Math.floor(t * 1.2) % 2), false, 'oben');
@@ -321,13 +322,16 @@
     }
   }
 
-  // Schwimmerbecken 128×8 (+16 unter dem Boden): Ringe am Grund, Wasserball, Leiter, Ringkorb am Rand
+  // Schwimmerbecken mit zwei Bahnen, Ringen am Grund, Wasserball, Leiter und Ringkorb am Rand
   function drawBecken(x, y, w, h, s, S) {
     x = Math.round(x); y = Math.round(y);
     const fy = y + h, t = S.time;
     R(x, fy, w, TB + 2, FLIESE_D);
     R(x + 2, fy, w - 4, TB, WASSER);
-    R(x + 2, fy + TB - 4, w - 4, 4, WASSER_D);
+    R(x + 2, fy + 14, w - 4, TB - 14, WASSER_D);
+    R(x + 2, fy + 31, w - 4, TB - 31, BLAU);
+    R(x + 3, fy + 7, w - 6, 1, WEISS);
+    for (let i = 6; i < w - 8; i += 16) R(x + i, fy + 7, 7, 1, ROT);
     R(x + 10, fy + TB - 2, w - 20, 1, BAHN);
     R(x + 2, fy, w - 4, 1, WASSER_L);
     const k = Math.floor(t * 1.5);
@@ -335,7 +339,7 @@
     const ringe = typeof s.ringe === 'number' ? s.ringe : 0;
     for (let i = 0; i < RINGE.length; i++) {
       if (!((ringe >> i) & 1)) continue;
-      const rx = x + 10 + i * 24, ry = fy + RING_Y, col = RINGE[i];
+      const rx = x + API.ringX(i) - 2, ry = fy + RING_Y, col = RINGE[i];
       R(rx, ry, 4, 1, col); P(rx, ry + 1, col); P(rx + 3, ry + 1, col); R(rx + 1, ry + 2, 2, 1, col);
     }
     // Rand rechts mit Leiter und Ringkorb
@@ -440,6 +444,16 @@
     AN.y = y;
     return AN;
   }
+  // Zwei Bahnen mit gegenläufigen Schwimmzügen. Die Figur selbst bewegt
+  // sich, damit Antippen, Kamera und das Auftauchen mit dem Ring ihr folgen.
+  function bahnSchwimmen(S, c, o) {
+    const i = c.use.slot, vorn = i % 2, t = useT(c);
+    const q = U.clamp(Math.min(t, c.use.dur - t), 0, 1);
+    const x = o.x + BAHNSTART[i] + (vorn ? -20 : 20) * Math.sin(t * Math.PI / 3) * q;
+    if (Math.abs(x - c.x) > 0.001) c.dir = x > c.x ? 1 : -1;
+    c.x = x;
+    c.y = boden(o) + (5 + vorn * 24 + (taucht(c, o) ? 7 : 0)) * q;
+  }
   const RUTSCH_T = 3.4;
   // Aufstieg, Anlauf, nachgebende Brettspitze, Bogen und kurzes Auftauchen.
   const ABSPRUNG = 1.7, LANDUNG = 2.65;
@@ -510,6 +524,36 @@
   }
 
   const poses = {
+    [N('bahnschwimmen')]: {
+      stages: ALLE, face: 'happy',
+      anchor(S, c) { AN.x = c.x; AN.y = c.y - 9 + tiefe(c); return AN; },
+      box(c, m) { return { x0: c.x - 9, x1: c.x + 9, y0: c.y - 11 - m.hh, y1: c.y - 3 }; },
+      arms(t) { return Math.floor(t * 2.5) % 2 ? A10 : A01; },
+      bob(t) { return Math.round(Math.sin(t * 3)); },
+      draw(S, c, F) {
+        // Nur Kopf und Schultern über Wasser. Beim Tauchen schimmert
+        // die Figur durch das Wasser, die Schwimmflügel bleiben sichtbar.
+        const x = F.bx, y = F.bodyTop, w = F.bw, skin = haut(F);
+        const farbe = badeAn(c) ? BADEZEUG[v6(c.ext[ID].f, BADEZEUG.length)] : BLAU;
+        const g = A.g(), alpha = g.globalAlpha;
+        const tief = c.use && taucht(c, PS.Sim.findObj(S, c.use.objId));
+        if (tief) g.globalAlpha = alpha * 0.62;
+        try {
+          R(x, y, w, 4, farbe);
+          R(x + 2, y, w - 4, 1, skin);
+          const fl = API.braucht(c);
+          armHaut(F, x - 2, F.armL, -1, skin, fl);
+          armHaut(F, x + w, F.armR, 1, skin, fl);
+          A.drawHead(c, F.x - Math.floor(F.hw / 2), F.headTop, F.hw, F.hh, F.face, F.look);
+        } finally { g.globalAlpha = alpha; }
+        R(F.x - 8, y + 4, 16, 1, WASSER_L);
+        R(F.x - F.dir * 10 - 2, y + 3, 4, 1, WEISS);
+      },
+      fx: { every: 1.3, run(S, c, o) {
+        PS.Sim.puff(S, ortVon(c), taucht(c, o) ? 'bubble' : N('tropfen'), c.x, c.y - 6, 2,
+          { spread: 5, vy: -28, g: 130, life: 0.6, floor: c.y - 4 });
+      } },
+    },
     [N('springen')]: {
       behind: true, face: 'happy', anchor: sprungAnchor, overlay: fluegelImmer,
       arms(t) { return t < 0.8 ? (Math.floor(t * 7) % 2 ? A10 : A01) : t >= ABSPRUNG && t < LANDUNG ? A11 : A00; },
@@ -850,12 +894,13 @@
       },
     },
     [T.becken]: {
-      w: 128, h: 8, movable: false, layer: PS.LAYER.FURN, place: 'innen', tags: ['schwimmbad', 'wasser', 'becken'],
+      w: 248, h: 8, movable: false, layer: PS.LAYER.FURN, place: 'innen', tags: ['schwimmbad', 'wasser', 'becken'],
       skill: 'sport',
       state: { ringe: API.ALLE_RINGE || 31 }, persist: ['ringe'],
       draw: drawBecken, sprite: HD.becken, overlay: OVER.becken, tap: tapBecken, hit: wasserTreffer(TB),
       use: {
-        need: 'fun', rate: 11, ads: { fun: 11, hygiene: 3 }, dur: 10, pose: N('schwimmen'), slots: [18, 42, 66, 90], stages: ALLE,
+        need: 'fun', rate: 11, ads: { fun: 11, hygiene: 3 }, dur: 12, pose: N('bahnschwimmen'), slots: BAHNSTART, stages: ALLE,
+        tick: bahnSchwimmen,
         prefer: ['kind', 'kleinkind'], sfx: 'splash',
         appeal(S, c, o) { return wasserLust(S, c) * (o.state.ringe > 0 && API.braucht && API.braucht(c) ? 1.3 : 1); },
         // Ringe tauchen: tickSlow (00-pack) holt alle tauchSek Spielsekunden einen Ring vom Grund

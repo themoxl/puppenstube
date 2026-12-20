@@ -91,6 +91,64 @@ test('Sandburg: jedes Tippen ein Turm (höchstens 5), nur die Welle macht sie fl
   g.check();
 });
 
+test('Familie schwimmt zu acht im Meer, bleibt einzeln erreichbar und kehrt ans Ufer zurück', () => {
+  const g = spiel({ strict: true }), { PS, S } = g;
+  PS.UI.showLocation('strand', { instant: true });
+  const o = ding(g, 'strand:welle'), u = PS.TYPES[o.type].use;
+  assert.strictEqual(u.slots.length, 8);
+  const familie = ['mama', 'papa', 'kind'].map(id => PS.Sim.findChar(S, id));
+  for (const stage of ['kleinkind', 'teen', 'erwachsen', 'kind', 'senior']) {
+    familie.push(PS.Life.spawn(S, { stage }, { loc: 'strand', x: 450, level: 0 }));
+  }
+  familie.forEach((c, i) => {
+    hin(c, o.x + u.slots[i]);
+    c.y = 190;
+    c.needs.fun = 20;
+    assert.ok(PS.Sim.Cmd.use(S, c, o));
+  });
+  g.run(6);
+  const x = familie.map(c => c.x);
+  assert.strictEqual(new Set(familie.map(c => c.y)).size, 2);
+  for (const c of familie) {
+    assert.strictEqual(c.use.pose, 'strand:baden');
+    assert.ok(c.y < 172 && c.x >= 258 && c.x <= 488);
+    assert.strictEqual(PS.UI.hitWorld(c.x, c.y - 12).e, c, 'Schwimmer einzeln antippbar');
+    assert.ok(c.needs.fun > 20);
+  }
+  const r = g.draw('state', { view: { loc: 'strand', camX: 185 }, log: true });
+  assert.ok(bilderIm(r.log).filter(b => b.startsWith('pose.strand:baden.over.')).length >= 8);
+  g.check();
+  g.run(4);
+  familie.forEach((c, i) => assert.ok(Math.abs(c.x - x[i]) > 25, 'schwimmt quer zur Küste'));
+  g.run(6.6);
+  familie.forEach((c, i) => {
+    assert.ok(!c.use && c.y === 190);
+    assert.strictEqual(c.x, o.x + u.slots[i]);
+  });
+  assert.ok(!o.occ.some(Boolean));
+  g.check();
+});
+
+test('Meer zwischen Bojen ist antippbar, schont Sandburgen und gibt Plätze beim Abbruch frei', () => {
+  const g = spiel(), { PS, S } = g;
+  PS.UI.showLocation('strand', { instant: true });
+  const welle = ding(g, 'strand:welle'), burg = ding(g, 'strand:sandburg', { tuerme: 3 });
+  for (const [x, y] of [[267, 133], [371, 149], [479, 162]]) {
+    assert.strictEqual(PS.UI.hitWorld(x, y).e, welle);
+    PS.Sim.Cmd.tapObj(S, welle, x, y);
+    assert.strictEqual(burg.state.tuerme, 3);
+    assert.ok(S.particles.some(p => p.kind === 'strand:tropfen' && p.loc === 'strand'));
+  }
+  const c = PS.Sim.findChar(S, 'kind');
+  hin(c, 446);
+  assert.ok(PS.Sim.Cmd.use(S, c, welle));
+  g.run(6);
+  assert.ok(c.y < 172);
+  PS.Sim.Cmd.goto(S, c, 0, 330);
+  assert.ok(!welle.occ.includes(c.id) && c.x >= welle.x && c.y === 190);
+  g.check();
+});
+
 test('Schatzsuche: Flaschenpost → X im Sand → ausgraben → Truhe öffnen; neue Flasche später', () => {
   const g = spiel();
   const flasche = ding(g, 'strand:flaschenpost'), truhe = ding(g, 'strand:schatztruhe');

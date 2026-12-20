@@ -688,9 +688,14 @@
     ambients: { [ID]: { day: [['bird', 2], [SND.bell, 1]], night: [['cricket', 1]], gap: [6, 14] } },
 
     on: {
+      charSpawned({ S }) { api.cafePlaetze(S); },
+      charRemoved({ S }) { api.cafePlaetze(S); },
+      homeChanged({ S }) { api.cafePlaetze(S); },
+      locationEnter({ S, to }) { if (to === LOC) api.cafePlaetze(S); },
       // Morgens: Lagerfeuer glimmt wieder (Elternschalter), manchmal sitzt ein Kätzchen im Baum
       dayStart(e) {
         const S = e.S;
+        api.cafePlaetze(S);
         for (const o of S.objects) {
           if (o.type === T.feuer && darf('lagerfeuer')) o.state.brennt = 1;
           if (o.type === T.baum && U.chance(0.5)) katzeHoch(S, o);
@@ -730,6 +735,7 @@
 
     loaded(S) {
       api.erneuern(S);
+      api.cafePlaetze(S);
       // Sticker der Praxis beim Album anmelden (weich, nur wenn es das Album gibt)
       const al = PS.Packs.api('album');
       if (al && typeof al.registriere === 'function') {

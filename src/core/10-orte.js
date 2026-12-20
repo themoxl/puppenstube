@@ -507,6 +507,7 @@
       if (toG !== hg) {
         if (!alltag) {
           if (kernSetting('ausfluege', true) === false) return false;
+          if (!PS.filter('ausflugErlaubt', true, { S, c, to })) return false;
           if (nightNow(S)) return false;                 // B5: nachts keine Ausflüge, nur heim
           excursion = true;
         }

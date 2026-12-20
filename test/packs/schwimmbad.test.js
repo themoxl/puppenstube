@@ -9,6 +9,55 @@ const T = (n) => ID + ':' + n;
 const spiel = (seed) => H.game({ packs: [ID], seed: seed || 1 });
 const probe = spiel();
 
+test('Zwei lange Bahnen für acht Schwimmer mit eigener Trefferfläche und Tauchspiel', () => {
+  const g = spiel(13), { PS, S } = g;
+  PS.UI.showLocation(ID, { instant: true });
+  const o = PS.Sim.findObj(S, T('becken')), t = PS.R.types[o.type], fy = PS.Loc.of(o).floorY(0);
+  const bild = PS.Sprites.size(o.type);
+  assert.ok(t.w >= 240 && bild.w === 2 * t.w && bild.h >= 120);
+  assert.strictEqual(t.use.slots.length, 8);
+  const familie = ['mama', 'papa', 'kind'].map(id => PS.Sim.findChar(S, id));
+  for (const stage of ['kleinkind', 'kind', 'teen', 'erwachsen', 'senior']) {
+    familie.push(PS.Life.spawn(S, { stage }, { loc: ID, level: 0, x: o.x }));
+  }
+  familie.forEach((c, i) => {
+    c.loc = ID; c.level = 0; c.y = fy; c.x = o.x + t.use.slots[i];
+    assert.ok(PS.Sim.Cmd.use(S, c, o));
+  });
+  g.run(1.5);
+  const x = familie.map(c => c.x);
+  assert.strictEqual(new Set(familie.map(c => c.y)).size, 2);
+  const r = g.draw('state', { view: { loc: ID, camX: 210, viewW: 352 } });
+  assert.strictEqual(r.nan, 0);
+  for (const c of familie) {
+    assert.strictEqual(c.use.objId, o.id);
+    assert.ok(c.ext.schwimmbad.an && c.x > o.x && c.x < o.x + t.w);
+    assert.strictEqual(PS.UI.hitWorld(c.x, c.y - 10).e, c);
+  }
+  g.run(3);
+  assert.strictEqual(o.state.ringe, 0);
+  familie.forEach((c, i) => assert.ok(Math.abs(c.x - x[i]) > 34));
+  g.run(8);
+  assert.ok(!o.occ.some(Boolean));
+  for (const c of familie) assert.ok(!c.use && c.y === fy);
+  g.check();
+});
+
+test('Altes Hallenbad lädt mit Wellenbecken und Sprungbrett nebeneinander, individuelle Liegen bleiben', () => {
+  const g = spiel(7), o = id => g.PS.Sim.findObj(g.S, T(id));
+  for (const [id, x] of Object.entries({ hochstuhl: 394, wellenbecken: 416, sprungbrett: 416, liege1: 530, liege2: 104 })) o(id).x = x;
+  o('becken').state.ringe = 5;
+  delete g.S.ext.schwimmbad.bahnen;
+  const neu = g.reload(), n = id => neu.PS.Sim.findObj(neu.S, T(id));
+  assert.strictEqual(n('becken').state.ringe, 5);
+  assert.ok(n('becken').x + typ(neu, T('becken')).w <= n('hochstuhl').x);
+  assert.strictEqual(n('wellenbecken').x, n('sprungbrett').x);
+  assert.ok(n('liege1').x >= n('wellenbecken').x + typ(neu, T('wellenbecken')).w);
+  assert.strictEqual(n('liege2').x, 104);
+  n('liege1').x = 530;
+  neu.roundtrip();
+});
+
 test('Sprungbrett am Wellenbecken: Anlauf, Sprungbogen, Platsch und Schwimmflügel', () => {
   const g = spiel(42), { PS, S } = g;
   PS.view.loc = ID;
@@ -59,7 +108,7 @@ test('registriert sich: Ort, Typen mit tap, Klänge, Posen, Hand-Dinge, Badezeug
   assert.ok(PS.Packs.has(ID));
   assert.deepStrictEqual(Array.from(PS.Packs.errors(), (e) => e.msg), []);
   const L = PS.R.locations[ID];
-  assert.strictEqual(L.width, 640);
+  assert.strictEqual(L.width, 780);
   assert.strictEqual(L.sky, false);
   assert.ok(L.icon && L.icon.rows.length === 7 && L.icon.rows.every((r) => r.length === 7));
   const own = eigene(g);
@@ -215,7 +264,7 @@ test('HD: Ortsbild, bewegte Kulisse Tag/Nacht, Partikel, Hand-Dinge, Posen-Zusä
   g.S.clock = 0.5;
   L.backdropDyn(PS.Art, g.S, view);
   assert.strictEqual(cc.counts.fillRect, 8, 'Wasserlicht');
-  assert.strictEqual(cc.counts.drawImage, 8, 'Wolken und Fensterkreuze');
+  assert.strictEqual(cc.counts.drawImage, 10, 'Wolken und Fensterkreuze');
   // Partikel: Tropfen und Spritzer als Frame-Namen, Ring nach Farbe
   const P = PS.R.particles;
   for (const k of ['tropfen', 'spritzer']) assert.ok(PS.Sprites.has(P[T(k)]), k);
@@ -283,7 +332,8 @@ test('Treffer: das Wasser unter der Bodenlinie gehört zum Becken (type.hit), La
   const g = spiel(), PS = g.PS, V = PS.view, vorher = V.loc;
   V.loc = ID;
   try {
-    for (const [kurz, x, y] of [['planschbecken', 190, 199], ['becken', 320, 207], ['wellenbecken', 470, 207], ['becken', 320, 186]]) {
+    for (const [kurz, x, y] of [['planschbecken', 190, 199], ['becken', 320, 207], ['becken', 470, 207],
+      ['wellenbecken', 598, 207], ['becken', 320, 186]]) {
       const tg = PS.UI.hitWorld(x, y);
       assert.strictEqual(tg.kind, 'obj', kurz + ' bei ' + x + ',' + y);
       assert.strictEqual(tg.e.id, T(kurz));
@@ -520,7 +570,7 @@ test('Ausflug ins Schwimmbad und Autonomie über rank; Kern-Schalter Ausflüge a
 
 test('Spielstand: Unsinn wird gesäubert; hin und zurück; ohne Pack und wieder mit', () => {
   const g = spiel(), san = def(g).save.sanitize, a = api(g);
-  const leer = { kiosk: 0, ringSpiele: 0, rutschen: 0, wellen: 0, wellenT: 90, farbe: 0 };
+  const leer = { kiosk: 0, ringSpiele: 0, rutschen: 0, wellen: 0, wellenT: 90, farbe: 0, bahnen: 0 };
   assert.deepStrictEqual(JSON.parse(JSON.stringify(san(null))), leer);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(san({ kiosk: 'viel', farbe: 99, rutschen: -3, wellen: Infinity, wellenT: NaN }))),
     Object.assign({}, leer, { farbe: 5 }));

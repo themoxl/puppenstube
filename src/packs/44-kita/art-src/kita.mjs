@@ -852,6 +852,59 @@ function huepffeld() {
   });
   return s;
 }
+// Eine Bildergeschichte mit drei Kulissen. Auf der Bühne tritt die Katze auf,
+// auf dem Sofa blättern zwei Kinder zwischen den großen Buchseiten.
+function geschichte(n, buehne) {
+  const s = hd(60, buehne ? 45 : 30);
+  if (!buehne) {
+    for (const x of [9, 100]) s.box(x, 47, 11, 12, R.wood, { r: 2 });
+    s.box(4, 8, 112, 42, R.teal, { r: 7, dark: 3, light: 3 });
+    for (const x of [10, 61]) {
+      s.box(x, 12, 49, 23, R.teal, { r: 5 });
+      s.box(x, 35, 49, 10, R.glass, { r: 3 });
+    }
+    for (const x of [0, 105]) s.box(x, 26, 15, 23, R.teal, { r: 4 });
+    s.box(11, 19, 16, 16, R.yellow, { r: 4 });
+    s.box(92, 19, 16, 16, R.pink, { r: 4 });
+    for (let i = 0; i < 2; i++) {
+      const x = 33 + 27 * i;
+      s.box(x - 2, 1, 31, 33, R.red, { r: 2 });
+      s.box(x, 0, 27, 31, R.cream, { r: 2 });
+      motiv(s, MOTIVE[(n + i * 2) % MOTIVE.length], x + 2, 3, BUNT, 2);
+      s.rect(x + 5, 25, 16, 1, WOODD[3]).rect(x + 9, 27, 9, 1, WOODD[3]);
+    }
+    s.rect(58, 29, 4, 10, 'red2');
+    return s;
+  }
+  s.box(3, 5, 114, 84, R.wood, { r: 3 });
+  s.box(5, 9, 110, 50, [R.glass, R.lilac, R.yellow][n], { r: 2 });
+  motiv(s, ['sonne', 'haus', 'regenbogen'][n], 65, 16, BUNT, 2);
+  for (const x of [26, 44, 67, 87]) s.ellipse(x, 56, 20, 7 + x % 8, 'leaf3');
+  const x = 33 + n * 11;
+  s.ellipse(x + 12, 54, 8, 9, 'orange1');
+  motiv(s, 'katze', x, 29, BUNT, 2);
+  for (let i = 0; i < 4; i++) {
+    const w = 8 + i * 4;
+    for (const d of [-1, 1]) {
+      const px = d === 1 ? 5 : 114, dx = px + d * w;
+      s.poly([[px,9], [dx,9], [px + d * 6,36], [dx,56], [px,56]], i % 2 ? 'red2' : 'red1');
+      s.line(dx, 10, px + d * 6, 36, 'red3');
+    }
+  }
+  for (const x of [3, 99]) s.box(x, 35, 18, 5, R.yellow, { r: 1 });
+  s.box(0, 0, 120, 11, R.red, { r: 3 });
+  for (let x = 9; x < 118; x += 17) s.ellipse(x, 9, 8, 5, 'red2').sparkle(x, 7, 'yellow4', 2);
+  s.box(1, 56, 118, 7, R.yellow, { r: 1 });
+  s.box(5, 63, 110, 24, R.teal, { r: 2 });
+  for (let i = 0; i < 3; i++) {
+    const x = 25 + i * 35;
+    s.ellipse(x, 75, 12, 9, i === n ? 'yellow3' : 'teal3');
+    motiv(s, ['sonne','haus','regenbogen'][i], x - 6, 70, BUNT);
+  }
+  s.box(1, 85, 118, 5, R.wood, { r: 1 });
+  return s;
+}
+
 // ------------------------------------------------------------------ Blatt bauen
 const sheet = new SheetBuilder('kita');
 // plan/04 §2.3: Frame-Namen tragen die Typ-Id samt Präfix ('kita:garderobe'), Doppelpunkte sind erlaubt.
@@ -868,6 +921,8 @@ function add(name, sprite, { tag = null, pivot = null, duration = 100, logical =
 }
 const P = (s) => ({ x: 0, y: s.h });                          // Pivot unten links bei Überhang
 for (let n = 0; n < 3; n++) {
+  add('kita:theater.' + n, geschichte(n, true), { logical: [60, 45] });
+  add('kita:lesesofa.' + n, geschichte(n, false), { logical: [60, 30] });
   add('kita:schulbank.' + n, schulbank(n), { logical: [42, 12] });
   add('kita:lehrtafel.' + n, lehrtafel(n), { logical: [58, 28] });
   add('kita:farbenlabor.' + n, labor(n), { logical: [42, 22] });

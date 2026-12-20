@@ -12,8 +12,8 @@
 // Werte sind JSON-rein; jede Umsetzung gibt Kopien heraus (wie IndexedDB).
 (function (PS) {
   'use strict';
-  const DB = 'puppenstube', VERSION = 1, STORES = ['spiele', 'staende', 'info'];
-  const PREFIX = 'puppenstube.s.';
+  const DB = PS.testspiel ? 'puppenstube-spielwelten' : 'puppenstube', VERSION = 1, STORES = ['spiele', 'staende', 'info'];
+  const PREFIX = DB + '.s.';
   const copy = (v) => (v === undefined || v === null ? null : JSON.parse(JSON.stringify(v)));
   const later = (fn) => Promise.resolve().then(fn);
 
@@ -148,5 +148,5 @@
     return openDb(factory, timeout).then((db) => idb(factory, db, timeout), fallback);
   }
 
-  PS.Speicher = { open, mem, local, STORES, PREFIX };
+  PS.Speicher = { open, mem, local, STORES, PREFIX, DB };
 })(globalThis.PS = globalThis.PS || {});

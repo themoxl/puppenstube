@@ -13,8 +13,8 @@
     "posen": 31
   },
   "ui": {
-    "basis": "4b15f7583d731d84a30d22c5b08dd477ed68cffa",
+    "basis": "0c454ab2f5628aa235564893c7892a1c25e50e6c",
     "tafel": "0b2fcf4dee7a5de9a6fa04a5387d47e206ebcd7c"
   },
-  "uiInfo": "UI-Schicht (PS.UI.draw allein, 352×216, Startwert 7): SHA-1 der fillRect-Protokolle der Szenen aus test/core/ui.test.js (UI_SCENES). Stand final-1 (19.12.2026): Wimpern im Auswahlkasten (gs/kern) zusammen mit Schloss und Landkarte (orte/int); beides gewollt."
+  "uiInfo": "UI-Schicht (PS.UI.draw allein, 352×216, Startwert 7): SHA-1 der fillRect-Protokolle der Szenen aus test/core/ui.test.js (UI_SCENES). Stand final-1 (19.12.2026): Wimpern im Auswahlkasten (gs/kern) zusammen mit Schloss und Landkarte (orte/int); beides gewollt. hd-11 (20.12.2026): basis neu durch die Personenleiste unten (runde Köpfe von Mama, Papa und Kind), gewollt."
 }

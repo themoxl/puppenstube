@@ -337,3 +337,126 @@ test('hd-7 Regie: was das Kind befiehlt, gilt weiter (Baby allein losgeschickt �
   assert.ok(bis(g, 60, () => !getragenVon(b)) >= 0, 'nach der Regie sanft abgesetzt');
   g.check();
 });
+
+// ---------------------------------------------------------------------------
+// hd-8: Volles Haus (Dauertest hd-7, Seed 3). Die Familie hatte 2 Große, 1 Kind und 9 Kleinkinder; daheim waren 8
+// Figuren (voll). Ein Kleinkind fern von daheim kam weder durch die Haustür heim (kein Platz) noch holte es eine Große
+// (keine durfte weg, ohne andere Kleine allein zu lassen): bis 386 s allein. Jetzt kommen Bewohner immer heim, und
+// hält die Aufsicht alle Großen fest, bringt es nach dem zweiten Ruf jemand vom Ort durch die Haustür heim.
+const TESTORT = 'test/fixtures/testort.js';
+function stelle(g, c, loc, x) {
+  const L = g.PS.Loc.get(loc);
+  Object.assign(c, { loc, level: 0, x, y: L.floorY(0), mode: 'idle', route: [], goal: null, use: null });
+}
+function vollesHaus(seed) {
+  const g = H.game({ packs: [ID, 'spielplatz', 'kleinkind'], extra: [TESTORT], seed: seed || 1 });
+  const { PS, S } = g;
+  PS.Testort.place(S);
+  morgens(g);
+  stelle(g, figur(g, 'papa'), 'spielplatz', 120);
+  stelle(g, figur(g, 'kind'), 'zuhause', 200);
+  stelle(g, figur(g, 'mama'), 'zuhause', 230);
+  const kk = [];
+  for (let i = 0; i < 6; i++) kk.push(klein(g, 'kleinkind', { x: 150 + 20 * i }));
+  for (let i = 0; i < 2; i++) kk.push(klein(g, 'kleinkind', { loc: 'spielplatz', x: 140 + 20 * i }));
+  const allein = klein(g, 'kleinkind', { loc: 'testort', x: 200 });
+  kk.push(allein);
+  assert.ok(kk.every(Boolean), '9 Kleinkinder');
+  assert.strictEqual(PS.Loc.count(S, 'zuhause', 'chars'), PS.LIMITS.charsPerLoc, 'daheim voll');
+  assert.strictEqual(S.chars.filter((c) => PS.Life.homeOf(c) === 'zuhause').length, 12, '2 Große, 1 Kind, 9 Kleinkinder');
+  return { g, PS, S, allein, kk };
+}
+const behuetetIn = (g, c) => g.S.chars.some((x) => GROSS.indexOf(g.PS.Life.stage(x)) >= 0 && x.mode !== 'travel' &&
+  g.PS.Life.groupOf(ort(g, x)) === g.PS.Life.groupOf(ort(g, c)));
+
+// Zeit, die ein Kleinkind höchstens am Stück ohne Große in seiner Ortsgruppe war (unterwegs und getragen zählt nicht)
+function alleinMesser(g) {
+  const seit = new Map();
+  let max = 0;
+  return {
+    get max() { return max; },
+    tick(dt) {
+      for (const c of g.S.chars) {
+        if (g.PS.Life.stage(c) !== 'kleinkind' || c.mode === 'travel' || behuetetIn(g, c) || getragenVon(c)) { seit.delete(c.id); continue; }
+        seit.set(c.id, (seit.get(c.id) || 0) + dt);
+        max = Math.max(max, seit.get(c.id));
+      }
+    },
+  };
+}
+
+test('hd-8 volles Haus: 2 Große und 9 Kleinkinder, eins allein fern von daheim → bald behütet (Seeds 1–4), Bewohner kommen heim', () => {
+  for (const seed of [1, 2, 3, 4]) {
+    const { g, PS, S, allein } = vollesHaus(seed);
+    const m = alleinMesser(g);
+    let ueber8 = false;
+    const t = bis(g, 60, () => {
+      m.tick(0.5);
+      ueber8 = ueber8 || PS.Loc.count(S, 'zuhause', 'chars') > PS.LIMITS.charsPerLoc;
+      const c = figur(g, allein.id);
+      return ort(g, c) === 'zuhause' || behuetetIn(g, c);
+    });
+    assert.ok(t >= 0 && t <= 30, 'Seed ' + seed + ': nach höchstens 30 s daheim oder bei einer Großen (war bis 386 s allein): ' + t);
+    g.check();
+    g.roundtrip();
+    for (let k = 0; k < 240; k++) {
+      g.run(0.5);
+      m.tick(0.5);
+      ueber8 = ueber8 || PS.Loc.count(S, 'zuhause', 'chars') > PS.LIMITS.charsPerLoc;
+    }
+    assert.ok(m.max <= 70, 'Seed ' + seed + ': längste Zeit allein ' + m.max + ' s');
+    assert.ok(ueber8, 'Seed ' + seed + ': die Familie war daheim zeitweise mehr als 8');
+    g.check();
+    g.roundtrip();
+  }
+});
+
+// Feste Lage wie im Dauertest: Die Großen bleiben, wo sie sind (Filter hält sie fest), daheim ist voll.
+function festhalten(g) {
+  g.PS.Events.addFilter('travelAllowed', (v, e) => (e && e.e && (e.e.id === 'mama' || e.e.id === 'papa') ? false : v), 'test');
+}
+
+test('hd-8 volles Haus: hält die Aufsicht alle Großen fest, bringt jemand vom Ort das Kleinkind nach dem zweiten Ruf heim', () => {
+  const { g, PS, S, allein } = vollesHaus(1);
+  festhalten(g);
+  const id = allein.id;
+  const t = bis(g, 60, () => ort(g, figur(g, id)) === 'zuhause');
+  assert.ok(t >= 12 && t <= 30, 'nach dem zweiten Ruf (gut 16 s) durch die Haustür, nicht erst nach 60 s: ' + t);
+  assert.strictEqual(PS.Loc.count(S, 'zuhause', 'chars'), PS.LIMITS.charsPerLoc + 1, 'ins volle Haus');
+  for (const x of ['mama', 'papa']) assert.notStrictEqual(ort(g, figur(g, x)), 'testort', x + ' hat niemanden allein gelassen');
+  g.check();
+  g.roundtrip();
+});
+
+test('hd-8 volles Haus: vom Kind gerade Hingeschicktes wartet wie bisher; ohne Große (Arbeit) Haustür nach TUER_S ins volle Haus', () => {
+  // festgehalten, aber das Kind hat das Kleinkind gerade selbst hingeschickt: nicht gleich wieder weg
+  const v = vollesHaus(3);
+  festhalten(v.g);
+  v.allein.cmdT = 0;
+  v.g.run(40);
+  assert.strictEqual(ort(v.g, figur(v.g, v.allein.id)), 'testort', 'bleibt, wo das Kind es hingestellt hat');
+  assert.ok(bis(v.g, 40, () => ort(v.g, figur(v.g, v.allein.id)) === 'zuhause') >= 0, 'nach TUER_S daheim');
+  v.g.check();
+
+  // niemand hält jemanden fest (alle bei der Arbeit): wie bisher nach TUER_S, jetzt auch ins volle Haus
+  const { g, PS, S, allein } = vollesHaus(2);
+  for (const id of ['mama', 'papa']) assert.ok(PS.Life.remove(S, id, 'arbeit'));
+  while (PS.Loc.count(S, 'zuhause', 'chars') < PS.LIMITS.charsPerLoc) assert.ok(klein(g, 'kleinkind', { x: 300 }));
+  g.run(30);
+  assert.strictEqual(ort(g, figur(g, allein.id)), 'testort', 'noch nicht');
+  assert.ok(bis(g, 45, () => ort(g, figur(g, allein.id)) === 'zuhause') >= 0, 'durch die Haustür ins volle Haus');
+  g.check();
+});
+
+test('hd-8 volles Haus: Spielstand mit 12 Bewohnern daheim lädt alle (Grenze je Ort nur für Gäste)', () => {
+  const { g, PS, S, allein } = vollesHaus(4);
+  for (const c of S.chars) if (PS.Life.homeOf(c) === 'zuhause') stelle(g, c, 'zuhause', 100 + 20 * S.chars.indexOf(c));
+  assert.strictEqual(PS.Loc.count(S, 'zuhause', 'chars'), 12);
+  g.check();
+  const d = JSON.parse(JSON.stringify(PS.Save.serialize(S)));
+  const g2 = H.game({ packs: [ID, 'spielplatz', 'kleinkind'], extra: [TESTORT], seed: 4, save: d });
+  assert.strictEqual(g2.PS.Loc.count(g2.S, 'zuhause', 'chars'), 12, 'niemand wird zur Waise');
+  assert.ok(g2.PS.Sim.findChar(g2.S, allein.id));
+  g2.check();
+  g.roundtrip();
+});

@@ -546,18 +546,24 @@ test('Ortsknopf und Kartenkachel: Ortssymbol als Bild (ui.ort.<locId>, icon.<loc
   assert.strictEqual(k.counts.nan, 0);
 });
 
-test('Tipp bei ausgewählter Figur im anderen Ort fällt auf direkte Objektreaktion zurück', () => {
+test('Tipp bei ausgewählter Figur im anderen Ort: ohne Personenleiste direkte Objektreaktion, mit ihr herreisen (hd-11)', () => {
   const { PS, S } = spiel();
-  orte(PS);
+  const reisen = orte(PS);
   const mama = PS.Sim.findChar(S, 'mama');
   const obj = S.objects.find((o) => PS.TYPES[o.type].use);
   obj.loc = 'probe:park'; S.selectedId = mama.id;
   PS.UI.showLocation('probe:park', { instant: true });
   let taps = 0;
   PS.on('objectTapped', (e) => { if (e.o === obj) taps++; });
+  // hd-11: ohne Personenleiste (Eltern-Schalter aus) wie früher; mit ihr reist die Ausgewählte her und benutzt es
+  PS.Settings.set('kern', 'personenleiste', false);
   PS.UI._tap({ kind: 'obj', e: obj }, { x: obj.x, y: 80 });
   assert.strictEqual(taps, 1);
   assert.strictEqual(mama.goal, null);
+  PS.Settings.set('kern', 'personenleiste', true);
+  PS.UI._tap({ kind: 'obj', e: obj }, { x: obj.x, y: 80 });
+  assert.strictEqual(taps, 1, 'mit Leiste: Befehl statt Objektreaktion');
+  assert.deepStrictEqual(reisen.slice(-1), [['mama', 'probe:park', true]], 'Mama reist zum Ding (vom Kind)');
 });
 
 test('Hochformat-Hinweis und schwarze Letterbox nehmen keinen Finger an', () => {

@@ -23,6 +23,9 @@
   var keys = { music: 'tonMusik', ambient: 'tonUmgebung', actions: 'tonAktionen' };
   var defaults = { music: '50', ambient: '100', actions: '100' };
   var levels = { music: 0.5, ambient: 1, actions: 1 }, buses = {};
+  // hd-8: Up to hd-6 the radio played at unity straight into the master. On the music bus with the default 'Leise' it
+  // lost 6 dB; this make-up gain keeps it as loud as before at the default (and lets tonMusik scale it like the score).
+  var RADIO = 100 / Number(defaults.music);
   var choices = [['0', 'Aus'], ['25', '25 %'], ['50', '50 %'], ['75', '75 %'], ['100', '100 %']];
   var musicChoices = [['0', 'Aus'], ['25', 'Sehr leise'], ['50', 'Leise'], ['75', 'Mittel'], ['100', 'Laut']];
   var unlockSrc = null;   // the one pending silent unlock sample (plan/07 §5: never more than one)
@@ -522,7 +525,7 @@
     var n = ctx.currentTime;
     R.gain = ctx.createGain();
     R.gain.gain.setValueAtTime(0.0001, n);
-    R.gain.gain.linearRampToValueAtTime(1, n + 0.3);
+    R.gain.gain.linearRampToValueAtTime(RADIO, n + 0.3);
     R.gain.connect(buses.music);
     R.step = 0;
     R.next = n + 0.1;
@@ -840,6 +843,8 @@
     _packSounds: packSounds,
     _babbleInto: babbleInto,
     _radioInto: radioInto,
+    /** make-up gain of the radio on the music bus (hd-8: 2, i.e. unity at the default 'Leise') */
+    _radioGain: RADIO,
     _pickWeighted: pickWeighted
   };
 

@@ -84,12 +84,16 @@ KB = 1024
 # HD-10: gemeinsame Reisebedienung und Rueckmeldungen (plan/13): 5 KB mehr Kern, sonst gleiche Grenzen.
 # hd-10-Nacharbeit: Eltern-Einstellung „Beschriftungen für Erwachsene“ (Wörter der Reise-Tafeln nur für Eltern, für das
 # Kind Bildzeilen aus Köpfen und Ortsbildern, plan/03 §5): 920 KB (912,5 → 916,8 KB).
-BUDGET = {"dist": 8 * 1024 * KB, "dist_warn": 7 * 1024 * KB, "kern": 920 * KB, "pack": 90 * KB, "ort": 130 * KB}
+# hd-11 Personenleiste (Wunsch der Eltern: Köpfe aller, die da sind, mit Tun und Ort; antippen, dann ein Ding = hingehen
+# und benutzen, auch von einem anderen Ort aus; Eltern-Schalter): 935 KB (916,8 → 933,2 KB).
+# hd-11 (Personenleiste + hd-8-Logik zusammen): 940 KB (935,1 KB).
+BUDGET = {"dist": 8 * 1024 * KB, "dist_warn": 7 * 1024 * KB, "kern": 940 * KB, "pack": 90 * KB, "ort": 130 * KB}
 # Einzelne Packs über 90 KB (höchstens 100 KB, Entscheidung der Eltern für final-1). Toter Rückfall-Code war nicht
 # zu finden: die alten Zeichenfunktionen sind der Rückfall beim Laden ohne Bild und werden von Tests benutzt (H3).
 #   familien-editor: Alterstabelle ALTER (G2), Bart-Reiter mit 5 Stilen (B3), letzte Große zieht nicht aus (B5)
 #   besuch: Übernachten bei Oma und bei uns (B2), Gäste passend zum Alter (B6), Bart-Stile (B3)
-PACK_GRENZE = {"familien-editor": 100 * KB, "besuch": 92 * KB}
+#   wachsen (hd-8, 89,8 KB vorher): Aufsicht bei vollem Haus (Bewohner kommen immer heim, festgehaltene Große)
+PACK_GRENZE = {"familien-editor": 100 * KB, "besuch": 92 * KB, "wachsen": 92 * KB}
 
 
 class BuildError(Exception):

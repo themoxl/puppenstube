@@ -16,6 +16,32 @@ Das Spiel ist **eine einzige Datei** (`dist/puppenstube.html`). Es läuft ohne S
 Spielstände bleiben nur auf dem jeweiligen Gerät. Es gibt kein Konto, keine Werbung, keine Käufe, kein Tracking und
 keine Verbindung zu einem Server.
 
+### Personenleiste
+
+Wunsch der Eltern (hd-11): Unten in der Mitte, zwischen dem Knopf Landkarte links und dem Zahnrad rechts, steht eine
+Reihe großer runder Köpfe. Das sind alle, die gerade da sind: die ganze Familie (wer bei der Arbeit oder ohne Figur
+unterwegs ist, blass) und wer zu Besuch im Zuhause ist (Gäste, Großeltern, Freunde). Oma, Opa und Freunde an einem
+anderen Ort erscheinen auch, sobald jemand aus der Familie bei ihnen ist. Fremde anderswo stehen nicht drin.
+
+- **Was sie tun:** Unten rechts am Kopf ein kleines Kästchen: Mond = schläft, Apfel = isst, Tropfen = badet oder wäscht
+  sich, Stern = spielt, Aktentasche = arbeitet, Koffer = unterwegs. Wer nichts Besonderes tut, hat kein Kästchen.
+- **Wo sie sind:** Ist jemand an einem anderen Ort als dem gezeigten, steht unten links ein kleines Ortsbild (Haus,
+  Spielplatz, Zoo …), unterwegs das Ziel.
+- **Antippen:** Der Kopf bekommt einen gelben Ring, die Person ist ausgewählt (wie beim Antippen der Figur im Haus).
+  Noch einmal antippen: Die Ansicht springt zu ihr, auch an einen anderen Ort.
+- **Befehl:** Mit einer ausgewählten Person ein Ding im gezeigten Ort antippen (Badewanne, Bett, Sofa, Kühlschrank,
+  Spielzeug …): Sie geht hin und benutzt es. Ist sie gerade woanders, reist sie zuerst her und benutzt es bei der
+  Ankunft. Es gelten die Regeln der Landkarte: Babys reisen nicht allein (sie werden getragen), wer auf dem Arm ist,
+  muss erst abgesetzt werden. Ist das Ding bei der Ankunft weg, wackelt nur ihr Kopf.
+- **Ziehen:** Einen Kopf auf ein Ding ziehen ist derselbe Befehl. Einen Kopf auf den Knopf Landkarte ziehen öffnet
+  die Karte im Schick-Modus (Ort antippen = sie reist dorthin).
+- **Viele Leute:** Passen nicht alle Köpfe hin, steht rechts ein Pfeil; er blättert reihum. Wer im Haus ausgewählt
+  wird, rückt in der Leiste ins Bild.
+- Die Leiste fehlt auf dem Startbildschirm, beim Gründen, bei offener Bildtafel (Landkarte, Kiste …) und in
+  Spiel-Modi. Jeder Kopf ist mindestens 48 CSS-Pixel groß, auch am Handy quer. Es gibt keine Wörter.
+- **Elternmenü:** „Personenleiste unten“ (Standard an). Aus: keine Leiste, und ein Ding antippen wirkt nur, wenn die
+  ausgewählte Person am gezeigten Ort ist (wie früher).
+
 ## Zwei Spielweisen – Meine Lebensgeschichte
 
 Neue Spielstände können als **Meine Puppenstube** (bisheriger freier Familienalltag) oder als **Meine Lebensgeschichte**
@@ -111,7 +137,7 @@ Unterstützen (freiwillig): <https://ko-fi.com/maximiliankaiser>
 | Thema | So ist es in `hd-7` |
 |---|---|
 | Möbel-Schutz | Das **Möbel-Schloss** ist der eine Schutz. Der Eintrag „Möbel-Schloss zu“ im Elternmenü (Spielweise & Zeit) zeigt und setzt denselben Zustand je Spiel wie der Knopf (`S.ext.kern.moebelFrei`); die Geräte-Einstellung „Möbel festhalten“ (`einrichten.moebelSperre`) gibt es nicht mehr. **Ein Schritt zurück** gilt nur für, was das Schloss gerade ziehen ließe: Ist es zu, verschwindet der Pfeil für ein verschobenes Möbel; ist es wieder offen, ist er wieder da. |
-| Lautstärke | Eine Musik-Lautstärke: **„Musik“** im Elternmenü (Ton, Grafik & Komfort: Aus, Sehr leise, Leise, Mittel, Laut; Vorgabe Leise) ist dieselbe Einstellung wie die 1–3 Balken des Musik-Knopfs (Leise = 50 %, Mittel = 75 %, Laut = 100 %). Der Kern regelt damit seinen Musik-Weg (ruhige Musik, Titelmusik, Radio); die ruhige Musik spielt darauf fest mit ihrer Stufe „laut“, nichts wird doppelt leiser. Die frühere „Lautstärke der ruhigen Musik“ ist weg, ein Mittel oder Laut von dort wird einmal übernommen. Umgebung und Spielgeräusche bleiben eigene Regler (Vorgabe 100 %). Mit der Vorgabe ist das Radio etwa 6 dB leiser als früher; es bleibt lauter als die ruhige Musik. |
+| Lautstärke | Eine Musik-Lautstärke: **„Musik“** im Elternmenü (Ton, Grafik & Komfort: Aus, Sehr leise, Leise, Mittel, Laut; Vorgabe Leise) ist dieselbe Einstellung wie die 1–3 Balken des Musik-Knopfs (Leise = 50 %, Mittel = 75 %, Laut = 100 %). Der Kern regelt damit seinen Musik-Weg (ruhige Musik, Titelmusik, Radio); die ruhige Musik spielt darauf fest mit ihrer Stufe „laut“, nichts wird doppelt leiser. Die frühere „Lautstärke der ruhigen Musik“ ist weg, ein Mittel oder Laut von dort wird einmal übernommen. Umgebung und Spielgeräusche bleiben eigene Regler (Vorgabe 100 %). Das Radio hat auf dem Musik-Weg einen Ausgleich (×2, seit `hd-8`): Mit der Vorgabe Leise klingt es genau so laut wie bis `hd-6` (in `hd-7` war es 6 dB leiser), Mittel und Laut machen es wie die ruhige Musik lauter. |
 | Wer ist wo | Der Knopf **Landkarte** unten links bleibt die eine Stelle für Orte und Leute. Der Familien-Kompass ist kein eigener Knopf mehr, sondern Reiter in der Landkarte: Orte (wie bisher), Familie (Porträt antippen = zu ihr schauen), Zusammen reisen (Porträts wählen, Koffer-Kachel, Ort antippen), dazu die freiwilligen Ideen und Geschichten. Links kommt nichts zurück. |
 | Neue Orte | Die acht Freizeit-Orte sind Kacheln der Landkarte (Köpfe, gelber Rahmen, Haus-Abzeichen am Knopf, Schick-Modus durch Ziehen) und Ziele des Zuges. |
 | Nummern | Das Paket heißt `72-freizeitorte` (71 bleibt `schnupfen`), der Plan `plan/10-lebendige-puppenstube.md` (08 bleibt Mädchen/Junge). |
@@ -120,7 +146,7 @@ Unterstützen (freiwillig): <https://ko-fi.com/maximiliankaiser>
 
 **Grenzen.** Kern-Quelltext höchstens 900 KB (jetzt 887,2 KB; vorher 830 bzw. 860 KB in den beiden Linien; mehr nur,
 wenn der Ausbau der alten Zeichenfunktionen Platz schafft), Orte 32 (mit allen Paketen 30). Pakete wie in `hd-6`: 90 KB,
-`familien-editor` und `besuch` 92 KB (90,5 bzw. 91,5 KB); `wachsen` steht bei 89,8 KB, `bahnhof` bei 129,6 von 130 KB
+`familien-editor` und `besuch` 92 KB (90,5 bzw. 91,5 KB); `wachsen` steht bei 89,8 KB (seit `hd-8` 90,4 von 92 KB), `bahnhof` bei 129,6 von 130 KB
 (Orts-Paket), `freizeitorte` bei 35 KB. Bildspeicher Phase 1 39,5 MB (Grenze bleibt 40 MB), alle Seiten 76,2 MB (96 MB).
 `dist/puppenstube.html` 5,3 MB (Budget 8 MB).
 
@@ -187,14 +213,16 @@ Nahansicht mit Verschieben und Rückgängig; Elternmenü; alles auch in 844×390
   Lupe und Regieklappe, Bild-Einführung, Freizeit-Orte, Musik-Balken als „Musik“-Lautstärke.
 - Tastatur-Knopf der Lesehilfe: jetzt nur mit der Tastatur sichtbar. Wollen die Eltern ihn auch auf dem Tablet sehen
   (etwa über eine Eltern-Einstellung), wäre das ein kleiner Zusatz.
-- Mit der Vorgabe „Musik: Leise“ ist das Radio etwa 6 dB leiser als bis `hd-6`; bitte einmal anhören.
+- ~~Mit der Vorgabe „Musik: Leise“ ist das Radio etwa 6 dB leiser als bis `hd-6`.~~ Erledigt in `hd-8` (Ausgleich ×2,
+  gemessen gleich laut wie `hd-6`); bei „Laut“ ist das Radio jetzt gut 5 dB lauter als in `hd-6`, bitte einmal anhören.
 - Die Freizeit-Orte zeichnen Kulisse und Dinge noch ohne HD-Bilder (Rückfall-Rechtecke); nur ihre Kartenbilder gibt es
   als Bild (aus der 7×7-Vorlage).
-- Volles Haus: Ist daheim kein Platz mehr (8 Figuren) und gibt es viel mehr Kleine als Große, kann ein Kleinkind fern
-  von daheim minutenlang allein bleiben (Dauertest Seed 3, 6×, längste gut 6 Spielminuten). Mögliche Abhilfe: die
-  Haustür auch bei vollem Haus (das Kleine wartet „unterwegs“, bis Platz ist) oder weniger neue Kinder je Familie.
-  `wachsen` steht bei 89,8 von 90 KB.
-- Kern 887,2 von 900 KB, `wachsen` 89,8 von 90 KB, `bahnhof` 129,6 von 130 KB: Der nächste Ausbau braucht dort Platz.
+- ~~Volles Haus: ein Kleinkind fern von daheim minutenlang allein (Dauertest Seed 3, längste gut 6 Spielminuten).~~
+  Erledigt in `hd-8`: Bewohner kommen immer heim (die Grenze von 8 Figuren je Ort gilt daheim nur für Gäste), und hält
+  die Aufsicht alle Großen fest, bringt jemand vom Ort das Kleine nach dem zweiten Ruf durch die Haustür heim. Offen:
+  Eine Familie kann so daheim mehr als 8 sein (bis zur Grenze von 24 Figuren); ob neue Kinder je Familie begrenzt
+  werden sollen, entscheiden die Eltern.
+- Kern 888 von 900 KB, `wachsen` 90,4 von 92 KB, `bahnhof` 129,6 von 130 KB: Der nächste Ausbau braucht dort Platz.
 - Die Smoke-Vergleichswerte (`tools/smoke/baseline.json`, Stand R-Ende) messen keine 844×390-Ansicht; ob sie für HD
   erneuert werden sollen, ist offen.
 
@@ -526,7 +554,7 @@ Kind braucht die Namen nicht.
 | Nachbarn, Stadt, Kita, Oma und Opa (nachbarn, stadt, kita, grosseltern) | Nachbarhaus einrichten, in der Stadt einkaufen (Kundschaft antippen: sie wird eine echte Figur und kommt wieder), Kinder in die Kita bringen und abholen, Oma und Opa besuchen (Bratäpfel, Schaukelstuhl). |
 | Berufe (berufe) | Job-Tafel im Flur: Beruf aussuchen, werktags zur Arbeit, abends mit Lohn und Mitbringsel zurück. |
 | Musik und Verkleiden (musik, verkleiden) | Xylophon, Klavier, Trommel antippen, Discokugel an. Verkleidekiste, Frisiersalon und Schminktisch. |
-| Feiern (party, feste) | Geburtstag mit Torte und Geschenken, Stopptanz. Eierfest, Sommerfest, Laternenfest und Lichterfest kommen von selbst. |
+| Feiern (party, feste) | Geburtstag mit Torte und Geschenken, Stopptanz. Eierfest, Sommerfest, Laternenfest und Lichterfest kommen von selbst. Eine Christbaumkugel in der Hand hängt die Figur nach einer Weile an den Baum oder legt sie zurück in die Kugelkiste (auch: Figur mit Kugel auf die Kiste ziehen); eine Medaille hängt sie sich um (seit `hd-8`). |
 | Freunde (freunde) | Freundeskinder kommen zum Spielen und Übernachten: Kissenburg, Kino, Zelt mit Taschenlampe. Die Pinnwand antippen: drei Gesichter, eins antippen lädt genau diesen Freund ein. Kita-Freunde sind dieselben Kinder. |
 | Abends (sternenhimmel) | Gute-Nacht-Ritual, Vorlesen, Sternenprojektor und Sternschnuppen. |
 | Basteln (basteln) | Staffelei antippen und mit dem Finger malen, das Bild hängt dann im Rahmen. Knete, Perlen, Pappkarton-Rakete. Alle eigenen Bilder stehen im Bilderbuch, auch ohne Platz an der Wand; ein Original verschwindet nie von selbst. |
@@ -551,7 +579,7 @@ Kind braucht die Namen nicht.
 | Post (post) | Die Postbotin radelt zum Briefkasten und bringt Bilderkarten und Päckchen, manchmal eine persönliche Antwort. Figur mit einem gemalten Bild zum Briefkasten ziehen: es wird verschickt, eine Dankeskarte kommt zurück. Morgens fliegen liegen gebliebene Karten funkelnd ins Familienbuch (die zwei neuesten im Haus bleiben liegen), siehe „Aufräumen“. |
 | Vogelstimmen und Natur (natur) | Zu Hause, im Anbau und bei den Nachbarn: morgens ein Vogelchor, mittags ruhig, abends die Amsel, im Sommer Bienen und nachts Grillen, im Winter fast still. Bei Regen tropft es, danach singt die Amsel. Im Haus leiser, wie durchs Fenster. Elternschalter „Vogelstimmen und Natur“. |
 | Freizeit-Orte (freizeitorte) | Acht Orte auf der Landkarte: Campingplatz, Tierheim, Ferienhotel, Atelier, Wochenmarkt, Werkstatt, Kino und Flughafen, siehe „Freizeit-Orte“. |
-| Schnupfen (schnupfen) | Selten (eher im Herbst und Winter, nie Babys) hat eine Figur eine rote Nase, schnieft kleine Wölkchen und niest weich ins Taschentuch. Es hilft eine Tasse Tee (Teekanne auf dem Herd antippen, Tasse auf die Figur ziehen), Bett oder Sofa mit Kuscheldecke, Kuscheln oder die Praxis in der Stadt. Große bringen Tee. Nach höchstens einem Spieltag ist er von selbst vorbei. Kein Fieber, keine Medizin. Elternschalter „Schnupfen“: Selten oder Nie. |
+| Schnupfen (schnupfen) | Selten (eher im Herbst und Winter, nie Babys) hat eine Figur eine rote Nase, schnieft kleine Wölkchen und niest weich ins Taschentuch. Es hilft eine Tasse Tee (Teekanne auf dem Herd antippen, Tasse auf die Figur ziehen), Bett oder Sofa mit Kuscheldecke, Kuscheln oder die Praxis in der Stadt. Große bringen Tee (läuft das Kind weg, gehen sie hinterher). Ein Kind mit Schnupfen bleibt an dem Tag daheim statt in der Kita (auch wenn es mittags wieder gesund ist) und wird dort umsorgt; Große mit Schnupfen gehen trotzdem arbeiten (seit `hd-8`). Nach höchstens einem Spieltag ist er von selbst vorbei. Kein Fieber, keine Medizin. Elternschalter „Schnupfen“: Selten oder Nie. |
 
 Die Bedürfnisse sind Hunger (Apfel), Müdigkeit (Mond), Spaß (Stern) und Sauberkeit (Tropfen). Wird eines knapp, erscheint eine Gedankenblase. Werte fallen nie unter 5, und nichts geht kaputt.
 

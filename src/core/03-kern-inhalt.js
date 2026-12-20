@@ -37,6 +37,9 @@
     sparmodus: { label: 'Sparmodus (weniger Funkeln und Wolken, für ältere Tablets)', type: 'toggle', default: false },
     // plan/09: Standard ist der Knopf Landkarte unten links; an = zusätzlich die alte Ortsleiste (mit kleinen Köpfen)
     ortsleiste: { label: 'Ortsleiste links zeigen', type: 'toggle', default: false },
+    // hd-11 (Wunsch der Eltern): unten die Köpfe aller, die da sind (Familie, Besuch, Großeltern, Freunde) mit Tun und Ort;
+    // antippen = auswählen, dann ein Ding antippen = hingehen und benutzen (auch von einem anderen Ort aus)
+    personenleiste: { label: 'Personenleiste unten (Köpfe aller, die da sind: antippen, dann ein Ding antippen)', type: 'toggle', default: true },
     // hd-10 (plan/13, Kinderregel 03 §5: das Kind muss nie lesen): Wörter in Landkarte und Reise-Tafeln (HIERHIN …, Ortsnamen,
     // „Mama → Zoo“) nur für Erwachsene; aus = nur Bilder und Köpfe (62-ui-zeichnen.js reiseText, bildZeile)
     beschriftung: { label: 'Beschriftungen für Erwachsene (Ortsnamen und Wörter in Landkarte und Reise-Hinweisen)', type: 'toggle', default: false },

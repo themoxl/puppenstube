@@ -176,6 +176,36 @@
   }
   function figDaten(c) { const e = c.ext || (c.ext = {}); return e[ID] || (e[ID] = {}); }
 
+  // Kugel und Medaille haben keine Wirkung, der Kern räumt sie nicht weg (dinge-2). Damit sie nicht ewig in der Hand
+  // bleiben (hd-8): Wer eins HAND_S Spielsekunden hält, steht und gerade nicht vom Kind gelenkt wurde, hängt die
+  // Kugel an einen Baum hier (schmücken) oder legt sie zurück in die Kugelkiste; die Medaille hängt sie sich um
+  // (wie nach der Bühne, bis morgen). Laufzeit c._fHand.
+  const HAND_S = 150;
+  function kugelZurueck(S, c, kiste) {
+    Sim.take(S, c);
+    if (kiste) { kiste.state.wiggle = 1; funkeln(S, kiste, 5, KUGEL[0]); sfx(S, S_TINKLE, { pitch: 1.3, volume: 0.7 }, kiste); }
+    else puff(S, ortVon(c), 'sparkle', c.x, c.y - 10, 5, { spread: 4 });
+  }
+  function medailleUm(S, c) {
+    Sim.take(S, c);
+    figDaten(c).medaille = S.day || 0;
+    puff(S, ortVon(c), 'sparkle', c.x, c.y - 16, 6, { spread: 4, color: GOLD });
+    gefuehl(S, c, 'stolz', 2);
+  }
+  function handDinge(S) {
+    const t = jetzt(S);
+    for (const c of S.chars) {
+      if (c.item !== IT_KUGEL && c.item !== IT_MEDAILLE) { if (c._fHand) c._fHand = null; continue; }
+      const h = c._fHand;
+      if (!h || h.item !== c.item || t < h.t) { c._fHand = { item: c.item, t }; continue; }
+      if (c.mode !== 'idle' || t - h.t < HAND_S || !(c.cmdT >= 8)) continue;
+      h.t = t;
+      if (c.item === IT_MEDAILLE) { medailleUm(S, c); continue; }
+      const baum = naechstes(S, c, (o) => o.type === BAUM && (o.state.schmuck | 0) < KUGELN.length);
+      if (!(baum && PS.Sim.Autonomy.runAction(S, c, A_SCHMUECK, baum.id))) kugelZurueck(S, c, naechstes(S, c, (o) => o.type === KUGELKISTE));
+    }
+  }
+
   // ---
   // Festkalender
   const festFuer = (season) => SAISON[season] || null;
@@ -1015,6 +1045,12 @@
         appeal: lockt('lichterfest', 0.3),
         end(S, c, o, interrupted) { if (!interrupted && !c.item) Sim.give(S, c, IT_KUGEL, { from: o }); },
       },
+      // Figur mit Kugel auf die Kiste gezogen: die Kugel kommt zurück hinein (hd-8)
+      receive(S, o, c) {
+        if (c.item !== IT_KUGEL) return false;
+        kugelZurueck(S, c, o);
+        return true;
+      },
     },
     [EI]: {
       w: 8, h: 10, movable: true, layer: PS.LAYER.SMALL, place: 'beides',
@@ -1436,6 +1472,7 @@
     tickSlow(S) {
       const d = daten(S);
       if (d.aktiv && d.bis && jetzt(S) >= d.bis) beenden(S);
+      handDinge(S);
       let weg = null;
       for (const o of S.objects) {
         if (o.type !== GESCHENK || !o.state.offen || o.held) continue;

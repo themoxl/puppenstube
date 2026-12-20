@@ -400,3 +400,26 @@ test('Bilder: Nase und Taschentuch beim Niesen (Ton leise, höchstens alle 20 s)
     assert.ok(r.sprites.some((n) => n.indexOf(typ) === 0), typ + ': ' + r.sprites.join(','));
   }
 });
+
+// hd-8: Ein Kind, das heute daheim bleibt, läuft oft herum. Wer ihm Tee bringt, geht hinterher (höchstens dreimal)
+// statt ihn gleich selbst zu trinken.
+test('hd-8 Tee bringen: das Kind ist weitergelaufen → hinterher, der Tee kommt an', () => {
+  const g = spiel({ seed: 17 });
+  const { PS, S } = g;
+  const kind = g.c('kind'), papa = g.c('papa'), mama = g.c('mama');
+  assert.ok(g.api.anfangen(S, kind));
+  aelter(g, kind, 40);
+  assert.ok(PS.Sim.Autonomy.runAction(S, papa, 'schnupfen:tee_bringen', 'kind', { fromUser: true }));
+  // Tee aufgießen abwarten, dann ist Papa unterwegs zum Kind: das Kind springt ans andere Ende des Hauses
+  let t = 0;
+  while (!(papa.goal && papa.goal.phase === 2) && t < 20) { laufen(g, 0.5, [kind, mama]); t += 0.5; }
+  assert.ok(papa.goal && papa.goal.phase === 2 && papa.item === TEE, 'bringt den Tee');
+  const L = PS.Loc.of(kind);
+  const weit = papa.goal && Math.abs(L.clampX(kind.level, 20) - papa.x) > Math.abs(L.clampX(kind.level, 480) - papa.x) ? 20 : 480;
+  Object.assign(kind, { x: L.clampX(kind.level, weit), route: [], goal: null, mode: 'idle' });
+  t = 0;
+  while (g.krank(kind) && t < 60) { laufen(g, 0.5, [kind, mama]); t += 0.5; }
+  assert.ok(!g.krank(kind), 'Tee kam trotzdem an (' + t + ' s)');
+  assert.deepStrictEqual(g.ev.used.map((u) => u.slice(0, 2)), [['kind', TEE]], 'das Kind trinkt ihn, nicht Papa');
+  g.check();
+});

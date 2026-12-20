@@ -12,9 +12,10 @@
 // Bietet (PS.Packs.api('kita')): kitaTag(S), offen(S), inKita(S, c), leute(S), bringen(S, erwachsener).
 //   Ereignisse: 'kita:gebracht' {S, c, kinder}, 'kita:abgeholt' {S, c, kinder}, 'kita:bild' {S, c, motiv}.
 // Nutzt: PS.Cal.day/time/isWorkday, PS.Env.weather, PS.Life.stage/locOf/homeOf/groupOf/spawn/recall/leave/away/
-//   bump, PS.Sim.walkTo/busy/give/take/useItem/travelGroup/Cmd.use/Cmd.travel/puff/sfx/say, PS.World.addObject/
-//   hasTag, PS.Feelings, PS.Settings, Tags 'kuehlschrank'/'herd'/'tisch' des Grundhauses; Ereignisse
-//   locationEnter, hotspotTapped. Kita ist Alltag, kein Ausflug: der Kern-Schalter „Ausflüge“ gilt hier nicht.
+//   bump/conditions, PS.Sim.walkTo/busy/give/take/useItem/travelGroup/Cmd.use/Cmd.travel/puff/sfx/say,
+//   PS.World.addObject/hasTag, PS.Feelings, PS.Settings, Tags 'kuehlschrank'/'herd'/'tisch' des Grundhauses;
+//   Ereignisse locationEnter, hotspotTapped, conditionStart (ein krankes Kind bleibt daheim). Kita ist Alltag, kein
+//   Ausflug: der Kern-Schalter „Ausflüge“ gilt hier nicht.
 //   Eine Kind-Figur bleibt nie allein daheim (03 §6.1): Bringen und Abholen prüfen das selbst.
 // HD (plan/04, H2 Teil 2): Bilder in art/kita.json (Typen, Hand-Dinge, Partikel, Symbole) und art/ort-kita.json
 //   (Ortsbild, Fenster). Typen, Ort, Partikel und Symbole zeichnen sie; items.sprite nutzen erst die HD-Figuren.
@@ -85,7 +86,7 @@
 
   /** Pack-Daten S.ext.kita (legt der Kern über save.sanitize an) */
   const dat = (S) => S.ext[ID];
-  /** Daten je Figur c.ext.kita: { rolle?, tag, weg, kreis, essen, schlaf, rucksack, winken, abholung, bild } */
+  /** Daten je Figur c.ext.kita: { rolle?, tag, weg, kreis, essen, schlaf, rucksack, winken, abholung, bild, krank } */
   function kd(c) {
     const e = c.ext || (c.ext = {});
     if (!isObj(e.kita)) e.kita = {};
@@ -117,6 +118,10 @@
     const h = hours(S);
     return kitaTag(S) && h >= ZEIT.auf && h < ZEIT.zu;
   }
+  // Ein Kind mit einem Zustand (Schnupfen) bleibt an diesem Tag daheim und wird dort umsorgt (hd-8): Wird es krank,
+  // bevor es in der Kita ist, merkt sich das Pack den Tag (kd.krank), auch wenn es mittags schon wieder gesund ist.
+  const krankHeute = (S, k) =>
+    (!!k.ext && isObj(k.ext.kita) && k.ext.kita.krank === heute(S)) || PS.Life.conditions(S, k).length > 0;
   /** Ist die Figur heute in der Kita (gebracht oder selbst hingegangen)? */
   function inKita(S, c) {
     return atKita(c) && !!c.ext && isObj(c.ext.kita) && c.ext.kita.tag === heute(S);
@@ -262,7 +267,7 @@
     const out = [];
     for (const k of S.chars) {
       if (k === a || isRolle(k) || KINDER.indexOf(stage(k)) < 0 || !free(k)) continue;
-      if (!sameHome(a, k) || !atHome(k)) continue;
+      if (!sameHome(a, k) || !atHome(k) || krankHeute(S, k)) continue;
       const e = k.ext && isObj(k.ext.kita) ? k.ext.kita : {};
       if (e.tag === heute(S) || e.weg === heute(S)) continue;
       out.push(k);
@@ -821,6 +826,10 @@
           kd(c).tag = heute(S);
           sfx(S, SND.bell, e.to, { volume: 0.6 });
         }
+      },
+      conditionStart(e) {
+        const S = e.S, c = e.c;
+        if (S && c && KINDER.indexOf(stage(c)) >= 0 && homeOf(c) && !isRolle(c) && !atKita(c)) kd(c).krank = heute(S);
       },
       hotspotTapped(e) {
         const h = e.hotspot, S = e.S;

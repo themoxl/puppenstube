@@ -464,7 +464,7 @@ test('Unsinnswerte werden begrenzt, nichts Brauchbares geht verloren, kein Proto
   Object.assign(m.needs, { hunger: -50, fun: 1e9, energy: 'voll' });
   m.look.outfit = -3;
   m.voice.pitch = 1e6;
-  for (let i = 0; i < 30; i++) d.chars.push(Object.assign(plain(d.chars[2]), { id: 'g' + i, x: 100 + i }));
+  for (let i = 0; i < 30; i++) d.chars.push(Object.assign(plain(d.chars[2]), { id: 'g' + i, x: 100 + i, home: null }));   // Gäste
   d.chars.push({ id: '__proto__' }, null, 'x', { id: 'mama', x: 3 }, { id: 7 });
   d.objects[0].x = 1e9;
   d.objects.push({ id: 'bla', type: 'gibtsnicht', x: 5 }, { id: 'sofa', type: 'sofa', x: 1 }, { id: 'b2', type: 'plant', loc: 'mond', level: 0, x: 5 },
@@ -472,7 +472,7 @@ test('Unsinnswerte werden begrenzt, nichts Brauchbares geht verloren, kein Proto
   d.pets[0].level = 3;
   d.pets[0].x = -100;
   d.away = [{ rec: { id: 'mama' } }, { rec: { id: 'c9' }, reason: 5, since: -3 }, 'quatsch', { rec: null }];
-  for (let i = 0; i < 30; i++) d.away.push({ rec: { id: 'w' + i }, reason: 'heimweg', since: 1 });
+  for (let i = 0; i < 30; i++) d.away.push({ rec: { id: 'w' + i, home: null }, reason: 'heimweg', since: 1 });   // Gäste auf dem Heimweg
   d.rel = { 'a|b': 500, kaputt: 3, 'a|b|c': 1, 'mama|papa': { f: -20, kind: 'paar' } };
   d.ext = { fremd: { x: 'y'.repeat(30000) }, ok: { n: 1 } };
   d.orphans = { objects: 'x', pets: [1, 2], chars: null, needs: { mama: 'x', papa: { 'fremd:durst': 12 } } };
@@ -496,8 +496,8 @@ test('Unsinnswerte werden begrenzt, nichts Brauchbares geht verloren, kein Proto
   assert.deepStrictEqual(plain(mama.fam), { partner: null, parents: [] });
   assert.deepStrictEqual(plain(mama.cond), {});
   assert.strictEqual(mama.born, S.day, 'Geburtstag nie in der Zukunft');
-  assert.strictEqual(S.chars.length, P.LIMITS.charsPerLoc, 'höchstens 8 je Ort');
-  assert.strictEqual(S.orphans.chars.filter((c) => /^g\d+$/.test(c.id)).length, 3 + 30 - P.LIMITS.charsPerLoc, 'der Rest wartet als Waise');
+  assert.strictEqual(S.chars.length, 3 + P.LIMITS.charsPerLoc, 'höchstens 8 Gäste je Ort (die Familie zählt daheim nicht, hd-8)');
+  assert.strictEqual(S.orphans.chars.filter((c) => /^g\d+$/.test(c.id)).length, 30 - P.LIMITS.charsPerLoc, 'der Rest wartet als Waise');
   assert.ok(S.orphans.chars.some((c) => c.id === 'w29'), 'zu volle Ablage: Waise statt weg');
   assert.ok(S.objects.every((o) => o.x >= 0 && o.x <= P.WORLD_W - P.TYPES[o.type].w));
   assert.deepStrictEqual(plain(S.orphans.objects.map((o) => o.id)).sort(), ['b2', 'bla']);

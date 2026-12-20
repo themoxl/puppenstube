@@ -298,7 +298,7 @@ test('Sichtbarkeit: Getragene sind dort zu sehen, wo ihr Halter ist (PS.Life.hol
   assert.ok(!PS.Loc.visibleIn(auto, 'zuhause') && !PS.Loc.visibleIn(auto, 'testort'));
 });
 
-test('Viele Reisen: 24 Figuren pendeln 20 min zwischen 12 Orten; nie mehr als 8 je Ort, schnell genug', () => {
+test('Viele Reisen: 24 Figuren pendeln 20 min zwischen 12 Orten; nie mehr als 8 Fremde je Ort, Bewohner immer heim, schnell genug', () => {
   const P = H.load({ activate: false, extra: [TESTORT], console: { log() {}, warn() {}, error: console.error } });
   const orte = [];
   for (let i = 1; i <= 8; i++) orte.push({ id: 'stress:o' + i, width: 300, levels: [{ floorY: 190, walk: [6, 290] }], entry: { level: 0, x: 10 + i } });
@@ -309,27 +309,32 @@ test('Viele Reisen: 24 Figuren pendeln 20 min zwischen 12 Orten; nie mehr als 8 
   P.Testort.place(S);
   const ids = P.Loc.list();
   assert.strictEqual(ids.length, 12);
+  // Gäste (home null) pendeln; die drei aus der Familie wohnen zuhause (hd-8: Bewohner kommen immer heim)
   for (let i = 3; i < 24; i++) {
-    const c = Object.assign(JSON.parse(JSON.stringify(S.chars[i % 3])), { id: 'f' + i, loc: ids[i % 12], level: 0, x: 60, route: [], mode: 'idle' });
+    const c = Object.assign(JSON.parse(JSON.stringify(S.chars[i % 3])), { id: 'f' + i, home: null, loc: ids[i % 12], level: 0, x: 60, route: [], mode: 'idle' });
     S.chars.push(c);
   }
+  // Bewohner, die für ihr Zuhause zählen (dort oder dorthin unterwegs)
+  const bewohner = (id) => S.chars.filter((c) => c.home === id && (P.Loc.locId(c) === id || (c.mode === 'travel' && c.travel.to === id))).length;
   const rnd = P.U.mulberry32(77);
-  let started = 0, refused = 0, worst = 0;
+  let started = 0, refused = 0, worst = 0, heimNein = 0;
   const t0 = process.hrtime.bigint();
   for (let tick = 0; tick < 12000; tick++) {
     if (tick % 5 === 0) {
       const c = S.chars[Math.floor(rnd() * S.chars.length)];
       if (c.mode !== 'travel') {
-        if (P.Sim.Cmd.travel(S, c, ids[Math.floor(rnd() * ids.length)], { fromUser: true })) started++;   // Befehle: ohne Ausflugs-Takt
-        else refused++;
+        const to = c.home && rnd() < 0.3 ? c.home : ids[Math.floor(rnd() * ids.length)];
+        if (P.Sim.Cmd.travel(S, c, to, { fromUser: true })) started++;   // Befehle: ohne Ausflugs-Takt
+        else { refused++; if (to === c.home && P.Loc.locId(c) !== to) heimNein++; }
       }
     }
     P.Sim.update(S, 0.1);
-    if (tick % 10 === 0) for (const id of ids) worst = Math.max(worst, P.Loc.present(S, id), P.Loc.count(S, id));
+    if (tick % 10 === 0) for (const id of ids) worst = Math.max(worst, P.Loc.present(S, id) - bewohner(id), P.Loc.count(S, id) - bewohner(id));
   }
   const s = Number(process.hrtime.bigint() - t0) / 1e9;
-  assert.ok(worst <= 8, 'höchstens 8 je Ort (sichtbar und mit Ankommenden), waren ' + worst);
+  assert.ok(worst <= 8, 'höchstens 8 Fremde je Ort (sichtbar und mit Ankommenden), waren ' + worst);
   assert.ok(started > 500 && refused > 0, started + ' Reisen, ' + refused + ' abgelehnt oder unnötig');
+  assert.strictEqual(heimNein, 0, 'Bewohner kommen immer heim');
   assert.ok(S.chars.every((c) => P.Loc.get(P.Loc.locId(c))), 'alle in bekannten Orten');
   // grobe Schranke (läuft parallel zu anderen Testdateien); das Tempo-Budget prüft Vertragstest 9
   assert.ok(s < 12, s.toFixed(2) + ' s');
@@ -386,20 +391,30 @@ test('Möbel fährt mit einer Gruppe weg (moveVia): wer hinläuft oder darauf si
   }
 });
 
-test('Getragenes Kleinkind zählt beim Heimreisen schon fürs Ziel: kein Platz für eine neunte Figur (Grenze je Ort)', () => {
+test('Getragenes Kleinkind zählt beim Reisen schon fürs Ziel: kein Platz für eine neunte Figur (Grenze je Ort, Gäste)', () => {
   const g = world();
   const { PS, S } = g;
   const max = PS.LIMITS.charsPerLoc;
   const mama = g.char('mama'), papa = g.char('papa');
-  const klein = PS.Life.spawn(S, { stage: 'kleinkind' }, { loc: 'testort', level: 0, x: 60 });
-  put(g, mama, 'testort', 0, 60);
+  // Gäste (home null): für sie gilt die Grenze je Ort auch zuhause
+  const klein = PS.Life.spawn(S, { stage: 'kleinkind', home: null }, { loc: 'testort', level: 0, x: 60 });
+  const tante = PS.Life.spawn(S, { stage: 'erwachsen', home: null }, { loc: 'testort', level: 0, x: 90 });
+  const onkel = PS.Life.spawn(S, { stage: 'erwachsen', home: null }, { loc: 'testort', level: 0, x: 150 });
   put(g, papa, 'testort', 0, 120);
-  assert.ok(klein && PS.Sim.attach(S, klein, mama, {}), 'Mama trägt das Kleinkind');
+  assert.ok(klein && PS.Sim.attach(S, klein, tante, {}), 'die Tante trägt das Kleinkind');
   // zuhause bis auf zwei Plätze füllen
   while (PS.Loc.count(S, 'zuhause', 'chars') < max - 2) assert.ok(PS.Life.spawn(S, { stage: 'kind' }, { loc: 'zuhause', level: 0, x: 200 }));
-  assert.ok(PS.Sim.Cmd.travel(S, mama, 'zuhause', { fromUser: true }), 'Mama mit Kleinkind passt genau');
+  assert.ok(PS.Sim.Cmd.travel(S, tante, 'zuhause', { fromUser: true }), 'Tante mit Kleinkind passt genau');
   assert.strictEqual(PS.Loc.count(S, 'zuhause', 'chars'), max, 'das Kleinkind auf dem Arm zählt schon');
-  assert.ok(!PS.Sim.Cmd.travel(S, papa, 'zuhause', { fromUser: true }), 'Papa wartet: zuhause ist voll');
-  g.until(() => mama.mode !== 'travel', 60);
+  assert.ok(!PS.Sim.Cmd.travel(S, onkel, 'zuhause', { fromUser: true }), 'der Onkel wartet: zuhause ist voll');
+  // hd-8: Bewohner kommen immer heim, auch ins volle Haus (und mit einem Kleinen der Familie auf dem Arm)
+  const eigenes = PS.Life.spawn(S, { stage: 'kleinkind' }, { loc: 'testort', level: 0, x: 130 });
+  assert.ok(eigenes && PS.Sim.attach(S, eigenes, papa, {}));
+  assert.ok(PS.Sim.Cmd.travel(S, papa, 'zuhause', { fromUser: true }), 'Papa kommt heim');
+  assert.strictEqual(PS.Loc.count(S, 'zuhause', 'chars'), max + 2);
+  assert.ok(!PS.Loc.canEnter(S, onkel, 'zuhause'), 'Gäste weiter nicht');
+  g.until(() => tante.mode !== 'travel' && papa.mode !== 'travel', 60);
+  assert.strictEqual(PS.Loc.locId(papa), 'zuhause');
   g.check();
+  g.roundtrip();
 });

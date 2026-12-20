@@ -62,14 +62,17 @@ test('Fuzz mit travel: ohne zweiten Ort dieselbe Folge wie ohne; Reisen gehen ü
   assert.ok(L0);
 });
 
-test('Invarianten je Ort: unbekannter Ort, zu viele Figuren in einem Ort', () => {
+test('Invarianten je Ort: unbekannter Ort, zu viele Figuren in einem Ort (Bewohner daheim zählen nicht)', () => {
   const g = H.game();
   const { PS, S } = g;
   assert.strictEqual(g.violations().length, 0);
   S.chars[0].loc = 'gibtsnicht';
   assert.ok(g.violations().some((m) => m.includes('unbekannter Ort: mama')));
   delete S.chars[0].loc;
-  for (let i = 0; i < 6; i++) S.chars.push(Object.assign(JSON.parse(JSON.stringify(S.chars[0])), { id: 'gast' + i }));
+  // hd-8: Bewohner kommen immer heim, auch über 8 (Familie mit 3 + 6)
+  for (let i = 0; i < 6; i++) S.chars.push(Object.assign(JSON.parse(JSON.stringify(S.chars[0])), { id: 'bew' + i }));
+  assert.strictEqual(g.violations().length, 0, JSON.stringify(g.violations()));
+  for (let i = 0; i < 9; i++) S.chars.push(Object.assign(JSON.parse(JSON.stringify(S.chars[0])), { id: 'gast' + i, home: null }));
   assert.ok(g.violations().some((m) => m.includes('zu viele Figuren in zuhause: 9 > 8')), JSON.stringify(g.violations()));
   assert.ok(PS.LIMITS.chars === 24);
 });

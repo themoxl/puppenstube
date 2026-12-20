@@ -466,3 +466,40 @@ test('HD: weicher Schein sitzt mittig auf den Lichtern und wird zur Mitte kleine
     S.objects.splice(S.objects.indexOf(o), 1);
   }
 });
+
+// hd-8: Kugel und Medaille (ohne Wirkung) bleiben nicht ewig in der Hand
+test('hd-8: Kugel kommt an den Baum oder zurück in die Kugelkiste, Medaille wird umgehängt; Figur mit Kugel auf die Kiste', () => {
+  const g = spiel(3);
+  const { PS, S } = g;
+  const kind = PS.Sim.findChar(S, 'kind'), mama = PS.Sim.findChar(S, 'mama'), papa = PS.Sim.findChar(S, 'papa');
+  const kiste = add(g, T.kugeln, kind.level, 300);
+  // Kugel ohne Baum: nach einer Weile zurück in die Kugelkiste
+  assert.ok(PS.Sim.give(S, kind, 'feste:kugel'));
+  assert.ok(PS.Sim.give(S, papa, 'feste:medaille'));
+  g.run(60);
+  assert.strictEqual(kind.item, 'feste:kugel', 'erst einmal behalten');
+  let t = 0;
+  for (; t < 400 && (kind.item === 'feste:kugel' || papa.item === 'feste:medaille'); t += 1) g.run(1);
+  assert.notStrictEqual(kind.item, 'feste:kugel', 'Kugel weggeräumt');
+  assert.notStrictEqual(papa.item, 'feste:medaille', 'Medaille nicht mehr in der Hand');
+  assert.strictEqual(papa.ext.feste.medaille, S.day || 0, 'hängt sich die Medaille um (bis morgen)');
+  g.check();
+  // mit geschmücktem Lichterbaum hier: eine Große hängt die Kugel daran
+  const baum = add(g, T.baum, mama.level, 120, { schmuck: 0 });
+  S.ext.feste.aktiv = 'lichterfest';
+  assert.ok(PS.Sim.give(S, mama, 'feste:kugel'));
+  const vorher = baum.state.schmuck | 0;
+  for (t = 0; t < 500 && mama.item === 'feste:kugel'; t += 1) g.run(1);
+  assert.notStrictEqual(mama.item, 'feste:kugel');
+  assert.ok((baum.state.schmuck | 0) > vorher, 'Kugel hängt am Baum');
+  g.check();
+  // das Kind zieht eine Figur mit Kugel auf die Kugelkiste: die Kugel kommt hinein
+  assert.ok(PS.Sim.give(S, kind, 'feste:kugel'));
+  const box = g.PS.Loc.of(kiste).objRect(kiste);
+  PS.Sim.Cmd.pickUp(S, kind);
+  PS.Sim.Cmd.hold(S, kind, box.x + box.w / 2, box.y + 2);
+  PS.Sim.Cmd.drop(S, kind, box.x + box.w / 2, box.y + 2);
+  assert.strictEqual(kind.item, null, 'Kugel zurück in der Kiste');
+  g.run(5).check();
+  g.roundtrip();
+});

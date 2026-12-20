@@ -22,7 +22,8 @@
 //   phase 'walk' (sichtbar zum Ausgang: entry, Portal oder via-Objekt) → 'wait' (nur Gruppen: bis alle da sind)
 //   → 'away' (unsichtbar, dur Sekunden Spielzeit) → Ankunft am Ziel bzw. nächster Ort des Wegs (Ortsgraph).
 //   Ereignisse: travelStart {S, e, from, to, via, fromUser, group}, locationLeave/locationEnter {S, e, from, to, via}.
-//   Filter travelAllowed {S, e, to}; volle Orte (PS.LIMITS.charsPerLoc/petsPerLoc) lehnen freundlich ab (winken).
+//   Filter travelAllowed {S, e, to}; volle Orte (PS.LIMITS.charsPerLoc/petsPerLoc) lehnen freundlich ab (winken),
+//   nur nicht Bewohner auf dem Weg in ihr Zuhause (home = Ziel): die kommen immer heim (hd-8).
 //   Ausflüge (Kernpflege K4/K13, Entscheidungen 6 und 15), nur für Wege ohne fromUser, vor travelAllowed:
 //   - Elternschalter kern.ausfluege („Figuren machen allein Ausflüge“) aus: keine Reise in eine andere Ortsgruppe als
 //     die des eigenen Zuhauses (c.home); heim geht immer.
@@ -390,6 +391,8 @@
     return n;
   }
 
+  // Bewohner (hd-8): Wer in sein eigenes Zuhause kommt, zählt nicht gegen die Grenze je Ort (Gäste schon).
+  const heimkehr = (S, e, to) => isChar(S, e) && ('home' in e ? e.home : Loc.home) === to;
   // Passen n Figuren und m Tiere noch hinein? Danach der Filter travelAllowed je Entität.
   // Optionaler Grund nur beim echten Reiseversuch (kein zweiter Pack-Filter-Aufruf).
   function denied(opts, reason) {
@@ -400,9 +403,9 @@
     let nc = 0, np = 0;
     for (const e of ents) {
       if (countsFor(e, to, S)) continue;
-      if (isChar(S, e)) nc++; else np++;
+      if (isChar(S, e)) { if (!heimkehr(S, e, to)) nc++; } else np++;
       // wer auf dem Arm getragen wird, kommt mit (Grenze je Ort)
-      for (const r of S.chars || EMPTY) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S)) nc++;
+      for (const r of S.chars || EMPTY) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S) && !heimkehr(S, r, to)) nc++;
       for (const r of petList(S)) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S)) np++;
     }
     const LIM = PS.LIMITS;

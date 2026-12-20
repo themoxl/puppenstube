@@ -247,9 +247,9 @@
     }
     return false;
   }
-  function zuB(S, c, b, fromUser) {
+  function zuB(S, c, b, fromUser, n) {
     const x = Math.round(b.x + (c.x <= b.x ? -10 : 10));
-    return PS.Sim.walkTo(S, c, { loc: locOf(b), level: b.level, x }, { action: A_BRINGEN, phase: 2, fuer: b.id, fromUser: !!fromUser });
+    return PS.Sim.walkTo(S, c, { loc: locOf(b), level: b.level, x }, { action: A_BRINGEN, phase: 2, fuer: b.id, fromUser: !!fromUser, n: n || 0 });
   }
 
   // ---------------------------------------------------------------------------
@@ -472,6 +472,9 @@
         const b = PS.Sim.findChar(S, goal.fuer);
         const nah = b && locOf(b) === locOf(c) && b.level === c.level && Math.abs(b.x - c.x) <= 30;
         if (nah && krank(S, b) && ansprechbar(b) && hatTee(c) && uebergeben(S, c, b, goal.fromUser)) return;
+        // weitergelaufen (oft ein Kind, das heute daheim bleibt): hinterher, höchstens dreimal (hd-8)
+        const n = (goal.n | 0) + 1;
+        if (b && n <= 3 && krank(S, b) && hatTee(c) && locOf(b) === locOf(c) && zuB(S, c, b, goal.fromUser, n)) return;
         selbstTrinken(S, c);
       },
       done(S, c, data, interrupted) {

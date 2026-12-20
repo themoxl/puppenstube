@@ -471,3 +471,47 @@ test('HD-Rückfall: ohne Bilddaten zeichnen Typen, Fenster und Partikel wie bish
   PS.R.particles['kita:klotz'](PS.Art, { seed: 0.3, x: 10, y: 10 }, 10, 10);
   assert.strictEqual(cc.counts.fillRect - f0, 1);
 });
+
+// hd-8: Ein Kind mit Schnupfen bleibt an diesem Tag daheim (auch wenn es mittags wieder gesund ist) und bekommt Tee
+// oder ruht sich aus; Erwachsene mit Schnupfen dürfen trotzdem arbeiten (sanft). Am nächsten Tag geht es wieder hin.
+test('hd-8 Schnupfen: krankes Kind bleibt heute daheim und wird umsorgt, schniefige Große gehen arbeiten', () => {
+  const g = H.game({ packs: ['kita', 'schnupfen', 'berufe'], seed: 3 });
+  const PS = g.PS, S = g.S;
+  const A = PS.R.actions;
+  const kind = PS.Sim.findChar(S, 'kind'), mama = PS.Sim.findChar(S, 'mama'), papa = PS.Sim.findChar(S, 'papa');
+  S.day = 2; um(PS, S, 7, 0);
+  const k2 = PS.Life.spawn(S, { stage: 'kind', look: {}, home: 'zuhause' }, { loc: 'zuhause', level: 0, x: 300 });
+  const schn = PS.Packs.api('schnupfen');
+  assert.ok(schn.anfangen(S, kind) && schn.anfangen(S, papa));
+  assert.strictEqual(kind.ext.kita.krank, S.day, 'die Kita merkt sich den Tag');
+  const p = A['kita:bringen'].plan(S, mama, ctxFor(S, []));
+  assert.ok(p && p.target === k2.id, 'gebracht wird nur das gesunde Kind');
+  // gleich gesund (Tee): bleibt trotzdem heute daheim
+  schn.heilen(S, kind);
+  assert.ok(A['kita:bringen'].plan(S, mama, ctxFor(S, [])).target === k2.id);
+  schn.anfangen(S, kind);
+  const arbeit = [];
+  PS.on('charAway', (e) => { if (e.reason === 'arbeit') arbeit.push({ id: e.rec.id, schniefig: !!(e.rec.cond && e.rec.cond['schnupfen:schniefig']) }); });
+  let tee = false, inKita = false;
+  for (let i = 0; i < 400 && PS.Cal.time(S).h < 12 && S.day === 2; i++) {
+    g.run(1);
+    const k = PS.Sim.findChar(S, 'kind');
+    if (PS.Life.groupOf(PS.Life.locOf(k)) === 'kita') inKita = true;
+    if (k.item === 'schnupfen:tee' || (k.busy && k.busy.data && k.busy.data.item === 'schnupfen:tee')) tee = true;
+  }
+  assert.ok(!inKita, 'das kranke Kind war heute nicht in der Kita');
+  assert.ok(tee || !PS.Life.conditions(S, kind).length, 'bekommt Tee oder ist schon wieder gesund');
+  assert.ok(PS.Life.groupOf(PS.Life.locOf(PS.Sim.findChar(S, k2.id) || k2)) === 'kita' || k2.ext.kita.tag === S.day, 'das andere Kind ist in der Kita');
+  assert.ok(arbeit.some((a) => a.id === 'papa' && a.schniefig), 'Papa geht auch schniefig arbeiten: ' + JSON.stringify(arbeit));
+  g.check();
+  assert.strictEqual(S.day, 2);
+  // nächster Tag ohne Schnupfen: wieder in die Kita
+  const g2 = H.game({ packs: ['kita', 'schnupfen'], seed: 3 });
+  const k = g2.PS.Sim.findChar(g2.S, 'kind'), m = g2.PS.Sim.findChar(g2.S, 'mama');
+  g2.S.day = 2; um(g2.PS, g2.S, 7, 0);
+  assert.ok(g2.PS.Packs.api('schnupfen').anfangen(g2.S, k));
+  assert.strictEqual(g2.PS.R.actions['kita:bringen'].plan(g2.S, m, ctxFor(g2.S, [])), null, 'heute nicht');
+  g2.PS.Packs.api('schnupfen').heilen(g2.S, k);
+  g2.S.day = 3;
+  assert.strictEqual(g2.PS.R.actions['kita:bringen'].plan(g2.S, m, ctxFor(g2.S, [])).target, 'kind', 'morgen wieder');
+});

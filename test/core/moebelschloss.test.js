@@ -394,8 +394,9 @@ test('Versteckte Posen (Schrank, Standuhr, Puppentheater, Kleidertruhe, Wohnstil
   }
 });
 
-test('Ausgewählte Figur woanders: Antippen eines Möbels mit use reagiert wie ohne Auswahl (nicht stumm)', () => {
+test('Ausgewählte Figur woanders: ohne Personenleiste reagiert ein Möbel mit use wie ohne Auswahl (nicht stumm)', () => {
   const { PS, S } = spiel({ packs: ['fahrzeuge', 'spielplatz'] });
+  PS.Settings.set('kern', 'personenleiste', false);   // hd-11: mit Leiste reist die Ausgewählte her (personenleiste.test.js)
   const auto = finde(S, 'fahrzeuge:auto'), mama = PS.Sim.findChar(S, 'mama');
   PS.World.removeObject(S, finde(S, 'fahrzeuge:garage').id);
   PS.Sim.Cmd.select(S, mama);

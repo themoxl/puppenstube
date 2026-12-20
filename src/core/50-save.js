@@ -498,11 +498,13 @@
       const out = [], perLoc = Object.create(null);
       eachRecord(d.chars, ctx.prev.chars, (rec) => {
         const where = placeOf(rec);
-        if (out.length >= LIM.chars || (perLoc[where.L.id] || 0) >= LIM.charsPerLoc) return false;
+        // Bewohner im eigenen Zuhause zählen nicht für die Grenze je Ort (hd-8, wie PS.Loc beim Heimkommen)
+        const bew = (rec.home === undefined ? homeId() : rec.home) === where.L.id;
+        if (out.length >= LIM.chars || (!bew && (perLoc[where.L.id] || 0) >= LIM.charsPerLoc)) return false;
         const c = byId[rec.id] || blankChar(S, rec, fresh[0]);
         if (!c) return false;
         applyChar(S, c, rec, where, ctx.prev.needs);
-        perLoc[where.L.id] = (perLoc[where.L.id] || 0) + 1;
+        if (!bew) perLoc[where.L.id] = (perLoc[where.L.id] || 0) + 1;
         out.push(c);
         return true;
       }, (rec) => adopt(S, 'chars', rec));

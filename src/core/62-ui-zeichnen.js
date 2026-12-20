@@ -87,6 +87,8 @@
     // Möbel-Schloss (Knopf unten links): zu = Möbel stehen fest, auf = verschiebbar (HD: ui.schloss(.auf), ui_unterwegs)
     schloss: ['..kkk..', '.k...k.', '.k...k.', 'kkkkkkk', 'kkk.kkk', 'kkk.kkk', 'kkkkkkk'],
     'schloss.auf': ['..kkk..', '.k...k.', '.k.....', 'kkkkkkk', 'kkk.kkk', 'kkk.kkk', 'kkkkkkk'],
+    // Personenleiste (hd-11): Aktentasche = arbeitet
+    arbeit: ['..kkk..', '.k...k.', 'kkkkkkk', 'k.....k', 'kkkkkkk', 'k.....k', 'kkkkkkk'],
   };
   // Ortssymbol für Orte ohne eigenes icon (Haus mit rotem Dach, 03 §5.15)
   const HOUSE_ICON = {
@@ -393,7 +395,43 @@
     }
   }
 
+  // Personenleiste (hd-11, 60-ui.js): runder Kopf in einem Platz 28×27: helle Scheibe, Kopf doppelt groß, darüber ein
+  // Ring (r 12, ausgewählt gelb und breiter, r 13), der die Ränder des Kopfes rund abdeckt; unten rechts ein Kästchen mit
+  // dem Tun (Symbolname oder null), unten links eines mit dem Ort (Ortssymbol oder null). dim: blass (nicht in der Welt,
+  // gerade gezogen). Nur Rechtecke, kein Text; Scheibe und Ringe einmal gezeichnet (PS.Render.sprite).
+  const RING = '#f2c230';
+  const halb = (r, dy) => Math.floor(Math.sqrt(r * r - dy * dy) + 0.35);
+  // Kreisring zwischen ri (innen frei; < 0 = volle Scheibe) und ro um (cx, cy)
+  function ring(cx, cy, ro, ri, col) {
+    for (let dy = -ro; dy <= ro; dy++) {
+      const ho = halb(ro, dy), hi = Math.abs(dy) <= ri ? halb(ri, dy) : -1;
+      if (hi < 0) R(cx - ho, cy + dy, ho * 2 + 1, 1, col);
+      else { R(cx - ho, cy + dy, ho - hi, 1, col); R(cx + hi + 1, cy + dy, ho - hi, 1, col); }
+    }
+  }
+  const kopfGrund = () => PS.Render.sprite('ui:kopfrund:grund', 27, 27, (x, y) => ring(x + 13, y + 13, 12, -1, CREAM));
+  const kopfRing = (sel) => PS.Render.sprite('ui:kopfrund:ring' + (sel ? 1 : 0), 27, 27, (x, y) => {
+    if (sel) { ring(x + 13, y + 13, 13, 12, C.ink); ring(x + 13, y + 13, 12, 9, RING); }
+    else { ring(x + 13, y + 13, 12, 11, C.ink); ring(x + 13, y + 13, 11, 10, CREAM); }
+  });
+  function kopfAbzeichen(x, y, ic) {
+    R(x, y, 9, 9, C.ink);
+    R(x + 1, y + 1, 7, 7, CREAM);
+    uiIcon(ic, x + 1, y + 1);
+  }
+  function kopfRund(x, y, c, chosen, dim, tun, ort) {
+    const g = A.g(), m = PS.Sim.metricsOf(c);
+    kopfGrund().draw(x, y);
+    if (dim) g.globalAlpha = 0.5;
+    g.save(); g.translate(x + 14 - m.hw, y + 14 - m.hh); g.scale(2, 2);
+    A.drawHead(c, 0, 0, m.hw, m.hh, A.faceFor(c, c.mode || 'idle'), c.look); g.restore();
+    g.globalAlpha = 1;
+    kopfRing(!!chosen).draw(x, y);
+    if (ort) kopfAbzeichen(x - 1, y + 18, ort);
+    if (tun) kopfAbzeichen(x + 19, y + 18, tun);
+  }
+
   Object.assign(A, { uiButton, uiIcon, needMeter, panelBox, tileBox, tabButton, pageDots, zoomButton, locButton, priceBadge, bigIcon,
     mapTile, mapButton, sendBadge, ortName, reiseText, reiseKachel, beschriftung, bildBreite, bildZeile, UI_ICONS, HOUSE_ICON, MAP_ICON,
-    uiFrame: iconFrame });
+    uiFrame: iconFrame, kopfRund });
 })(globalThis.PS = globalThis.PS || {});

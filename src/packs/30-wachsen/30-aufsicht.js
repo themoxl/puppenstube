@@ -5,10 +5,12 @@
 // - Arm (alltag-1): Vor dem Benutzen eines Möbels absetzen; nach ARM_S Spielsekunden am Ort in Laufgitter, Decke,
 //   Wagen, nachts Wiege tragen, sonst sanft absetzen (nicht unterwegs, nicht gleich nach einem Befehl des Kindes).
 // - Allein: nach RUF_S holt eine freie Große der Familie es heim (wachsen:abholen) bzw. kommt heim; niemand geht,
-//   wenn dort ein Kleines allein bliebe. Nach TUER_S fern von daheim: durch die Haustür heim (auch alte Stände).
+//   wenn dort ein Kleines allein bliebe. Nach TUER_S fern von daheim: durch die Haustür heim (auch alte Stände, auch
+//   bei vollem Haus: Bewohner kommen immer heim). Kann keine Große weg, ohne andere Kleine allein zu lassen, bringt
+//   es schon nach dem zweiten Ruf jemand vom Ort heim (hd-8; nicht gleich nach einem Befehl des Kindes).
 // - Nachts steht daheim je Baby eine Wiege (Grundbedarf, alltag-4).
 // - Regie (plan/10): Für Kleine der Familie ruhen Arm und Allein, die Uhren beginnen danach neu; Befehle gelten weiter.
-// Laufzeit: c._wArm, c._wAllein, c._wRuf, S._wWiegeT. Kern-Wunsch: PS.Loc.cancelTravel statt reiseAbbrechen.
+// Laufzeit: c._wArm, c._wAllein, c._wRuf, c._wFest, S._wWiegeT. Kern-Wunsch: PS.Loc.cancelTravel statt reiseAbbrechen.
 (function (PS) {
   'use strict';
   const ID = 'wachsen';
@@ -166,21 +168,26 @@
     PS.Sim.say(g, 'happy', 2);
     if (grp(locOf(b)) !== heimGrp(b)) heimholen(S, g, b);
   }
-  // Jemand aus der Familie kommt: fern von daheim zum Abholen, daheim einfach heim
+  // Jemand aus der Familie kommt: fern von daheim zum Abholen, daheim einfach heim. Sonst b._wFest: es gäbe eine
+  // freie Große, aber sie ließe andere Kleine allein (die Aufsicht hält sie fest)
   function rufen(S, b, daheim) {
     const liste = [];
+    let fest = false;
     for (const g of S.chars) {
       if (g === b || !familie(b, g) || g.cmdT < 8 || grp(locOf(g)) === grp(locOf(b))) continue;
       // heim darf auch, wer ein Kleines trägt (es kommt mit); abholen nur mit freien Armen und ohne jemanden allein zu lassen
-      if (daheim ? !(istGross(g) && !NICHT_FREI[g.mode] && !g._leave && !PS.Sim.isSleeping(g)) : !frei(S, g) || !darfWeg(S, g, null)) continue;
+      if (daheim ? !(istGross(g) && !NICHT_FREI[g.mode] && !g._leave && !PS.Sim.isSleeping(g)) : !frei(S, g)) continue;
+      if (!daheim && !darfWeg(S, g, null)) { fest = true; continue; }
       liste.push({ g, w: (grp(locOf(g)) === heimGrp(b) ? 1000 : 0) + (((b.fam && b.fam.parents) || []).indexOf(g.id) >= 0 ? 100 : 0) });
     }
     liste.sort((p, q) => q.w - p.w);
     // Abholen ist kein Ausflug: als Folge dessen, was das Kind getan hat (runAction mit fromUser, Kernpflege K4),
     // gelten Ausflugs-Schalter und -Takt nicht; wer dafür ein Kleines allein ließe, ist oben schon aussortiert
     for (const { g } of liste) {
-      if (daheim ? heimholen(S, g, b) : PS.Sim.Autonomy.runAction(S, g, A_ABHOLEN, b.id, { fromUser: true })) return true;
+      if (daheim ? heimholen(S, g, b) : PS.Sim.Autonomy.runAction(S, g, A_ABHOLEN, b.id, { fromUser: true })) { b._wFest = null; return true; }
     }
+    if (!fest) b._wFest = null;
+    else if (b._wFest == null) b._wFest = PS.Sim.gameNow(S);
     return false;
   }
   // Hinlaufen (auch in einen anderen Ort); angekommen: abholen
@@ -190,11 +197,10 @@
     const L = PS.Loc.of(b);
     return !!PS.Sim.walkTo(S, g, { loc: locOf(b), level: b.level, x: L.clampX(b.level, b.x + 8) }, { action: A_ABHOLEN, kind: b.id });
   }
-  // Netz: durch die Haustür heim (Ablage und gleich zurück), nur wenn daheim Platz ist
+  // Netz: durch die Haustür heim (Ablage und gleich zurück; die Grenze je Ort gilt für Bewohner daheim nicht)
   function tuerHeim(S, b) {
     const home = PS.Life.homeOf(b);
     if (home == null || !PS.Loc.get(home) || PS.Life.awayFull(S)) return false;
-    if (PS.Loc.count(S, home, 'chars') >= PS.LIMITS.charsPerLoc) return false;
     const id = b.id, loc = locOf(b);
     if (PS.Sim.isVisible(S, loc)) PS.Sim.puff(S, loc, 'sparkle', b.x, b.y - 8, 8, { spread: 6, vy: -14 });
     if (!PS.Life.remove(S, b, 'ausflug')) return false;
@@ -205,10 +211,11 @@
   }
   function alleinPruefen(S, b, t) {
     const sz = S.ext && S.ext[ID] && S.ext[ID].szene;
-    if (NICHT_FREI[b.mode] || b._leave || heimGrp(b) == null || sz || behuetet(S, grp(locOf(b)), b)) { b._wAllein = null; return; }
+    if (NICHT_FREI[b.mode] || b._leave || heimGrp(b) == null || sz || behuetet(S, grp(locOf(b)), b)) { b._wAllein = b._wFest = null; return; }
     if (b._wAllein == null || b._wAllein > t) { b._wAllein = t; return; }
     const daheim = grp(locOf(b)) === heimGrp(b);
-    if (!daheim && t - b._wAllein >= TUER_S && tuerHeim(S, b)) return;
+    const fest = b._wFest != null && t - b._wFest >= RUF_S && t >= b._wFest && b.cmdT >= TUER_S;
+    if (!daheim && (fest || t - b._wAllein >= TUER_S) && tuerHeim(S, b)) return;
     if (t - b._wAllein < (daheim ? RUF_DAHEIM_S : RUF_S) || (b._wRuf != null && t - b._wRuf < RUF_S && t >= b._wRuf)) return;
     b._wRuf = t;
     rufen(S, b, daheim);
@@ -242,7 +249,7 @@
     nachtsWiegen(S, t);
     for (const b of S.chars.slice()) {
       if (!istKlein(b) || S.chars.indexOf(b) < 0) continue;
-      if (inRegie(S, b)) { b._wArm = null; b._wAllein = null; b._wRuf = null; continue; }
+      if (inRegie(S, b)) { b._wArm = b._wAllein = b._wRuf = b._wFest = null; continue; }
       armPruefen(S, b, t);
       alleinPruefen(S, b, t);
     }

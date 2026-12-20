@@ -158,6 +158,29 @@ test('Mix: Radio und Titelmelodie, Umgebungsgeräusche und Stimmen haben drei ge
   assert.ok(f.nodes.slice(j).some((n) => n.to.includes(actions)), 'Stimmen gehören zu den Spielgeräuschen');
 });
 
+// hd-8: Bis hd-6 spielte das Radio mit 1 direkt in den Master. Auf dem Musik-Bus mit der Vorgabe „Leise“ (50 %) war es
+// in hd-7 6 dB leiser; der Ausgleich 2 (= 100 / Vorgabe) macht es bei der Vorgabe wieder genau so laut wie bis hd-6.
+// Die ruhige Musik bleibt, wie sie ist (fest auf dem Bus, Messung mit OfflineAudioContext im Commit hd-8).
+test('hd-8 Radio: bei der Vorgabe „Leise“ so laut wie bis hd-6 (Ausgleich auf dem Musik-Bus), Musik-Regler wirkt weiter', () => {
+  for (const [ton, bus] of [[undefined, 0.5], ['75', 0.75], ['100', 1], ['25', 0.25]]) {
+    const f = audioLive(ton ? { tonMusik: ton } : {}), A = f.A;
+    A.unlock();
+    const music = f.gains[1];
+    assert.strictEqual(music.gain.value, bus);
+    const i = f.gains.length;
+    A.radio(true);
+    const r = f.gains[i];
+    assert.strictEqual(r.to[0], music);
+    assert.strictEqual(A._radioGain, 2);
+    assert.deepStrictEqual(r.gain.calls.map((c) => c.slice(0, 2)), [['set', 0.0001], ['lin', 2]], 'blendet auf 2 ein');
+    if (!ton) assert.strictEqual(r.gain.value * music.gain.value, 1, 'Vorgabe: wie bis hd-6 (1 direkt in den Master)');
+  }
+  // die ruhige Musik spielt weiter fest mit laut (0,54) auf dem Bus: bei der Vorgabe 0,27 wie bis hd-6 „leise“ (0,3)
+  const P = H.load({ packs: ['musik-ruhig'] });
+  assert.strictEqual(P.Packs.def('musik-ruhig').tune.laut, 0.54);
+  assert.strictEqual(P.Packs.def('musik-ruhig').tune.leise, 0.3);
+});
+
 test('Regler blenden laufenden Ton weich aus/ein; global stumm hat immer Vorrang', () => {
   const values = { tonMusik: '75', tonUmgebung: '25', tonAktionen: '50' }, f = audioLive(values), A = f.A;
   A.unlock();

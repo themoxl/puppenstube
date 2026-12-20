@@ -16,6 +16,9 @@
 // Vollbild-Ebene (plan/06 §3, QA start-1): Liegt ein Modus mit vollbild: true auf dem Stapel (Familie gründen), bleiben
 // von der Spielleiste nur Ton und Zahnrad: keine Pack-Knöpfe, kein Tag/Nacht, kein „Häuser“, keine Anzeigen oben Mitte,
 // keine Ortsleiste, kein Kasten der Figur und kein Zurück-Pfeil des Kerns (der Modus bringt seinen eigenen mit).
+// Personenleiste (hd-11, Wunsch der Eltern): unten zwischen den Knopfgruppen runde Köpfe aller, die da sind, mit Tun und
+// Ort; antippen = auswählen, mit Auswahl ein Ding antippen (oder den Kopf darauf ziehen) = hingehen und benutzen, auch von
+// einem anderen Ort aus (erst herreisen). Eltern-Einstellung kern.personenleiste (Standard an).
 (function (PS) {
   'use strict';
   const U = PS.U, C = PS.C;
@@ -564,9 +567,9 @@
   const figurName = (c) => c && (c.name || ({mama:'Mama',papa:'Papa',kind:'Kind'})[c.id] || 'Figur');
   function reiseInfo(text, bild) { reiseHinweis = text; reiseBild = bild || null; reiseBis = uiT + 4; }
   // Reisegrund ohne Wörter (kern.beschriftung aus): ein Symbol je Grund (kein ✗, kein Ausrufezeichen, 03 §5)
-  const FEHLER_BILD = { voll:'family', gesperrt:'schloss', hier:'check', getragen:'down', unterwegs:'journey', fehlt:'guideHand', aufsicht:'family' };
+  const FEHLER_BILD = { voll:'family', gesperrt:'schloss', hier:'check', getragen:'down', unterwegs:'journey', fehlt:'guideHand', aufsicht:'family', baby:'family' };
   function reiseFehler(r) {
-    reiseInfo(({voll:'Hier ist kein Platz mehr',gesperrt:'Dieser Ort ist noch gesperrt',hier:'Schon am Ziel',weg:'Kein Weg zum Ziel',getragen:'Erst absetzen',unterwegs:'Schon unterwegs',fehlt:'Bitte eine Figur wählen',aufsicht:'Nicht allein lassen'})[r] || 'Reise gerade nicht möglich',
+    reiseInfo(({voll:'Hier ist kein Platz mehr',gesperrt:'Dieser Ort ist noch gesperrt',hier:'Schon am Ziel',weg:'Kein Weg zum Ziel',getragen:'Erst absetzen',unterwegs:'Schon unterwegs',fehlt:'Bitte eine Figur wählen',aufsicht:'Nicht allein lassen',baby:'Babys werden getragen'})[r] || 'Reise gerade nicht möglich',
       [FEHLER_BILD[r] || (PS.Art && PS.Art.MAP_ICON) || 'journey']);
     return false;
   }
@@ -730,6 +733,227 @@
     if (!st || !manyLocs()) return false;
     return panel.open(mapSpec(null, TAB_FAMILIE));
   }
+
+  // Personenleiste (hd-11, Wunsch der Eltern): unten zwischen der linken und der rechten Knopfgruppe große runde Köpfe
+  // aller, die da sind: die Familie (auch unterwegs oder bei der Arbeit, dann blass), wer zu Besuch im Zuhause ist und wer
+  // verwandt (Großeltern) oder befreundet (Pack freunde) mit der Familie an einem Ort ist; Fremde und Gäste anderswo nicht. Je Kopf ein Kästchen
+  // mit dem Tun (schläft, isst, badet, spielt, arbeitet, reist = Koffer; sonst keins) und, wenn sie woanders ist als der
+  // gezeigte Ort, eines mit dem Ortsbild. Ausgewählt: gelber Ring. Kein Text. Antippen = auswählen (wie die Figur in der
+  // Welt), noch einmal = Ansicht zu ihr (auch an ihren Ort). Mit Auswahl ein Ding antippen oder den Kopf auf ein Ding
+  // ziehen = hingehen und benutzen; von einem anderen Ort aus reist sie erst her (Cmd.travel fromUser mit then) und
+  // benutzt es bei der Ankunft (Aktion kern:leiste; ist es weg, wackelt ihr Kopf). Kopf auf den Knopf Landkarte = Schick-
+  // Modus. Passt nicht alles, blättert ein Pfeil rechts reihum. Plätze 28×27 unter dem Boden (≥ 48 CSS-px auch am Handy quer, scale 1,8).
+  // Nicht auf dem Startbildschirm, beim Gründen, mit offener Bildtafel, mit Modus oder Einführung; Eltern: kern.personenleiste.
+  const LEISTE_ACT = 'kern:leiste', LS = 28, LH = 27, LA = 27;
+  const leiste = { page: 0, sel: undefined, pages: 1, per: 1, arrow: null, items: [], wig: {} };
+  const leistePlaced = [];
+  const leisteOn = () => !(PS.Settings && PS.Settings.get('kern', 'personenleiste') === false);
+  const leisteShown = () => leisteOn() && !TI() && !SA() && !vollbild() && !modes.length && !pan.spec && guideStep < 0 && !V.portrait;
+  // Freundin (Pack freunde) zählt wie Verwandte; andere Gäste (Kita-Kinder, Leute im Zoo) nur im Zuhause
+  const freund = (st, c) => { const api = PS.Packs.api('freunde'); return !!(api && typeof api.istFreund === 'function' && safe('freunde', api.istFreund, api, st, c)); };
+  function verwandt(c, fam) {
+    const f = c.fam || {};
+    for (const p of fam) {
+      const g = p.fam || {};
+      if (f.partner === p.id || g.partner === c.id || (Array.isArray(f.parents) && f.parents.indexOf(p.id) >= 0) ||
+        (Array.isArray(g.parents) && g.parents.indexOf(c.id) >= 0)) return true;
+    }
+    return false;
+  }
+  /** Wer in der Leiste steht: [{ c, away }] (away: Grund, wenn die Figur gerade nicht in der Welt ist, z. B. 'arbeit') */
+  function leisteLeute(st) {
+    const out = [];
+    if (!st || !Array.isArray(st.chars)) return out;
+    const isFam = (c) => !!(PS.Regie && PS.Regie.isFamily && PS.Regie.isFamily(c, st));
+    const fam = st.chars.filter(isFam);
+    const homeG = PS.Life.groupOf(PS.Loc.home);
+    const famLocs = {};
+    for (const c of fam) if (c.mode !== 'travel') famLocs[locOf(c)] = true;
+    for (const c of fam) out.push({ c, away: null });
+    for (const c of st.chars) {
+      if (isFam(c)) continue;
+      const ziel = c.mode === 'travel' && c.travel && c.travel.to ? c.travel.to : locOf(c);
+      const daheim = PS.Life.groupOf(ziel) === homeG;
+      const mit = c.mode !== 'travel' && famLocs[locOf(c)] && (verwandt(c, fam) || freund(st, c));
+      if (daheim || mit) out.push({ c, away: null });
+    }
+    const weg = PS.Life.away ? PS.Life.away(st) : [];
+    for (let i = 0; i < weg.length; i++) {
+      const a = weg[i];
+      if (a && a.rec && a.rec.id != null && isFam(a.rec)) out.push({ c: a.rec, away: String(a.reason || 'weg') });
+    }
+    return out;
+  }
+  // Was sie gerade tut, als Symbol (null = nichts Besonderes)
+  const TUN_NEED = { hunger: 'hunger', hygiene: 'hygiene', energy: 'energy', fun: 'fun' };
+  const TUN_ARBEIT = /arbeit|beruf|produktion|schule|lernen|kita|buero/;
+  function leisteTun(st, it) {
+    const c = it.c;
+    if (it.away) return /arbeit|schule|kita/.test(it.away) ? 'arbeit' : 'journey';
+    if (c.mode === 'travel') return 'journey';
+    if (PS.Sim.isSleeping(c)) return 'energy';
+    let u = null;
+    if (c.mode === 'use' && c.use) { const o = PS.Sim.findObj(st, c.use.objId), t = o && typeOf(o); u = t && t.use; }
+    else if (c.mode === 'busy' && c.busy) {
+      const ding = PS.Sim._internal.usingItem ? PS.Sim._internal.usingItem(c) : null;
+      const a = String(c.busy.action || '');
+      if (ding && ding.use) u = ding.use;
+      else if (TUN_ARBEIT.test(a)) return 'arbeit';
+      else if (/koch|ess|back|trink/.test(a)) return 'hunger';
+      else if (/bad|dusch|wasch|zaehne/.test(a)) return 'hygiene';
+      else if (/schlaf|nicker/.test(a)) return 'energy';
+      else {
+        const o = c.busy.data && c.busy.data.obj != null ? PS.Sim.findObj(st, c.busy.data.obj) : null, t = o && typeOf(o);
+        if (t && t.use) u = t.use; else return 'fun';
+      }
+    } else if (c.goal && TUN_ARBEIT.test(String(c.goal.action || ''))) return 'arbeit';
+    if (!u) return null;
+    const p = PS.Sim.adsOf(u).primary;
+    return (p && TUN_NEED[p]) || p || 'fun';
+  }
+  // Ortsbild (wie im Familien-Reiter): Zuhause als Haus, sonst ui.ort.<Ort> bzw. das Ortssymbol
+  function ortBild(A, loc) {
+    const L = PS.Loc.get(loc), daheim = !L || groupKeyOf(L.id) === homeKey();
+    return daheim ? A.HOUSE_ICON || 'house'
+      : PS.Sprites && PS.Sprites.has && PS.Sprites.has('ui.ort.' + L.id) ? 'ui.ort.' + L.id : L.icon || 'house';
+  }
+  // Ort, wenn sie nicht am gezeigten Ort ist (unterwegs: Ziel), sonst null
+  function leisteOrt(it) {
+    const c = it.c;
+    if (it.away) return c.home != null && PS.Loc.get(c.home) ? c.home : PS.Loc.home;
+    const loc = c.mode === 'travel' && c.travel && c.travel.to ? c.travel.to : locOf(c);
+    return loc !== V.loc || c.mode === 'travel' ? loc : null;
+  }
+  /** Plätze der Leiste: [{ it, x, y, w, h }]; leiste.arrow = Blätterpfeil oder null */
+  function leisteLayout(st, view) {
+    view = view || V;
+    leistePlaced.length = 0;
+    leiste.arrow = null;
+    if (!st || !leisteShown()) { leiste.items = []; return leistePlaced; }
+    const W = view.viewW, H = view.H || PS.H;
+    let x0 = 4, x1 = W - 4;
+    const list = layout(st, view);
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (b.y < H - 30) continue;
+      const l = b.x - (b.b.big ? 3 : b.b.wide ? SCHLOSS_GAP + 1 : 2), r = b.x + (b.b.big ? MAP_W + 1 : b.b.wide ? 21 : 18);
+      if (b.x < W / 2) x0 = Math.max(x0, r + 2); else x1 = Math.min(x1, l - 2);
+    }
+    const items = (leiste.items = leisteLeute(st)), n = items.length, room = x1 - x0;
+    if (!n || room < LS) return leistePlaced;
+    let per = Math.floor(room / LS), pages = 1;
+    if (n > per) { per = Math.max(1, Math.floor((room - LA) / LS)); pages = Math.ceil(n / per); }
+    leiste.per = per; leiste.pages = pages;
+    // neue Auswahl (Welt, Karte): auf ihre Seite blättern
+    if (st.selectedId !== leiste.sel) {
+      leiste.sel = st.selectedId;
+      for (let i = 0; i < n; i++) if (!items[i].away && items[i].c.id === st.selectedId) { leiste.page = Math.floor(i / per); break; }
+    }
+    leiste.page = ((leiste.page % pages) + pages) % pages;
+    const from = leiste.page * per, shown = Math.min(per, n - from);
+    let x = x0;   // links bündig: kommt jemand dazu, bleiben die anderen Köpfe stehen (das Kind zielt nicht daneben)
+    const y = H - LH;   // unter dem Boden (y 190 bei H 216): Möbel und Füße bleiben antippbar
+    for (let i = 0; i < shown; i++) { leistePlaced.push({ it: items[from + i], x, y, w: LS, h: LH }); x += LS; }
+    if (pages > 1) leiste.arrow = { x, y, w: LA, h: LH };
+    return leistePlaced;
+  }
+  function hitLeiste(sx, sy) {
+    const P = leisteLayout(S());
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      if (sx >= p.x && sx < p.x + p.w && sy >= p.y && sy <= p.y + p.h) return p;
+    }
+    const a = leiste.arrow;
+    if (a && sx >= a.x && sx < a.x + a.w && sy >= a.y && sy <= a.y + a.h) return { arrow: true };
+    return null;
+  }
+  const leisteWackeln = (id) => { leiste.wig[id] = 0.5; };
+  // Antippen: auswählen; die Ausgewählte noch einmal = Ansicht zu ihr (an ihren Ort, unterwegs zum Ziel)
+  function leisteTap(st, it) {
+    const c = it.c;
+    if (it.away || !st.chars.includes(c)) { leisteWackeln(c.id); sfx('tap', { volume: 0.5 }); return; }
+    sfx('tap');
+    follow = null; reiseHinweis = '';
+    if (st.selectedId === c.id) { findFamily(st, c); return; }
+    PS.Sim.Cmd.select(st, c);
+  }
+  // Befehl: c soll o benutzen. Am selben Ort wie bisher (Cmd.use); von einem anderen Ort aus erst herreisen (fromUser,
+  // dieselben Regeln wie die Landkarte: Babys werden getragen, Getragene erst absetzen), dann benutzen. @returns {boolean}
+  function befehl(st, c, o) {
+    const t = typeOf(o), I = PS.Sim._internal;
+    if (!t || !t.use || o.held || o.travel || !st.chars.includes(c) || lift(c)) return false;
+    if (locOf(c) === locOf(o) && c.mode !== 'travel') {
+      if (!PS.Sim.Cmd.use(st, c, o)) return false;
+      manualPan = false; V.camV = 0;
+      return true;
+    }
+    if (!I.usable(o) || !I.stageMayUse(c, t.use)) return false;
+    if (c.mode === 'carried') return reiseFehler('getragen');
+    if (!PS.Sim.metricsOf(c).walk) return reiseFehler('baby');
+    const slot = I.freeSlotOf(o), L = PS.Loc.of(o);
+    const x = L.clampX(o.level, t.use.slots && t.use.slots.length ? o.x + t.use.slots[slot < 0 ? 0 : slot] : o.x + t.w / 2);
+    const then = { level: o.level, x, goal: { type: 'action', action: LEISTE_ACT, objId: o.id, fromUser: true } };
+    const alt = follow; follow = c.id; reiseHinweis = '';
+    // schon auf dem Weg hierher: nur das Ziel am Ende setzen
+    if (c.mode === 'travel' && c.travel && c.travel.to === locOf(o)) { c.travel.then = then; c.travel.fromUser = true; return true; }
+    if (PS.Sim.Cmd.travel(st, c, locOf(o), { fromUser: true, onDenied: reiseFehler, then })) return true;
+    follow = alt;
+    return false;
+  }
+  // Kopf losgelassen: auf dem Knopf Landkarte (Schick-Modus), einem Ortsknopf oder einem Ding (Befehl); sonst wackelt er
+  function leisteDrop(st, c, sx, sy, over) {
+    if (!st.chars.includes(c)) return;
+    if (over && over.kind === 'loc') {
+      sfx('tap');
+      if (over.key === MAP_KEY) { openMap({ send: c.id }); return; }
+      const gr = groups().find((x) => x.key === over.key);
+      if (gr && !reiseStart(st, gr, c.id)) wiggleLoc(gr.key);
+      return;
+    }
+    if (hitUI(st, sx, sy) || worldBlocked()) { leisteWackeln(c.id); return; }
+    const p = point(sx, sy);
+    const tg = boxWins(hitWorld(p.x, p.y), p);
+    if (tg.kind === 'obj') {
+      const t = typeOf(tg.e), portal = t && (t.portal || (t.use && t.use.travel));
+      if (!portal) {
+        if (st.selectedId !== c.id) PS.Sim.Cmd.select(st, c);
+        if (befehl(st, c, tg.e)) { sfx('tap'); return; }
+      }
+    }
+    leisteWackeln(c.id);
+    sfx('tap', { volume: 0.5 });
+  }
+  function drawLeiste(g, st, view) {
+    const P = leisteLayout(st, view);
+    if (!P.length) return;
+    const A = PS.Art;
+    const zieh = ptr && ptr.target && ptr.target.kind === 'leiste' && ptr.dragging ? ptr.target.it.c : null;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i], c = p.it.c, sel = !p.it.away && st.selectedId === c.id;
+      const w = leiste.wig[c.id] ? (Math.floor(leiste.wig[c.id] * 8) % 2 ? 1 : -1) : 0;
+      const ort = leisteOrt(p.it);
+      A.kopfRund(p.x + w, p.y, c, sel, !!p.it.away || c === zieh, leisteTun(st, p.it), ort ? ortBild(A, ort) : null);
+    }
+    const a = leiste.arrow;
+    if (a) A.uiButton(a.x + Math.floor((a.w - 16) / 2), a.y + 5, 'next', false);
+    if (zieh) {   // der Kopf hängt am Finger
+      const m = PS.Sim.metricsOf(zieh);
+      g.save(); g.translate(Math.round(ptr.sx - m.hw), Math.round(ptr.sy - m.hh * 2 - 4)); g.scale(2, 2);
+      A.drawHead(zieh, 0, 0, m.hw, m.hh, A.faceFor(zieh, zieh.mode), zieh.look); g.restore();
+    }
+  }
+  // Bei der Ankunft benutzen (Ziel der Reise aus der Leiste); ist das Ding weg oder geht es nicht: Kopf wackelt sanft
+  PS.Packs.addTo('kern', { actions: { [LEISTE_ACT]: {
+    band: 'wunsch',
+    plan() { return null; },
+    run() { return false; },
+    arrive(st, c, g) {
+      const o = g && g.objId != null ? PS.Sim.findObj(st, g.objId) : null;
+      if (o && locOf(o) === locOf(c) && PS.Sim.Cmd.use(st, c, o)) return;
+      leisteWackeln(c.id);
+      PS.Sim.say(c, 'neutral', 2);
+    },
+  } } });
 
   // Modus-Stapel (02 §4.16): der oberste bekommt Fingerereignisse zuerst; Zurück-Pfeil erscheint automatisch
   const modes = [];
@@ -1217,6 +1441,8 @@
     if (st.selectedId && !vollbild() && sx >= 3 && sx <= 3 + selW && sy >= 3 && sy <= 24) return { kind: 'sel' };
     const lb = hitBar(sx, sy);
     if (lb) return { kind: 'loc', key: lb.gr.key };
+    const pl = hitLeiste(sx, sy);
+    if (pl) return pl.arrow ? { kind: 'leistePfeil' } : { kind: 'leiste', it: pl.it };
     return null;
   }
 
@@ -1309,7 +1535,16 @@
     if (tg.kind === 'titel') { if (TI()) TI().input.move(sx, sy); return; }
     const moved = Math.hypot(sx - ptr.sx0, sy - ptr.sy0) * (V.scale || 1);
     if (tg.kind === 'mode') { const m = modeDef(tg.id); if (m) safe(ownerOf('modes', tg.id), m.move, m, point(sx, sy)); return; }
-    if (tg.kind === 'button' || tg.kind === 'hud' || tg.kind === 'sel' || tg.kind === 'none' || tg.kind === 'guide') return;
+    if (tg.kind === 'leiste') {   // Kopf aus der Personenleiste ziehen (nur Figuren in der Welt)
+      if (!ptr.dragging && moved > DRAG_PX && !tg.it.away && st.chars.includes(tg.it.c)) ptr.dragging = true;
+      if (ptr.dragging) {
+        const o = dropTargetAt(st, sx, sy, { kind: 'char', e: tg.it.c });
+        ptr.over = o && o.kind === 'loc' ? o : null;
+      }
+      return;
+    }
+    if (tg.kind === 'button' || tg.kind === 'hud' || tg.kind === 'sel' || tg.kind === 'none' || tg.kind === 'guide' ||
+      tg.kind === 'leistePfeil') return;
     if (tg.kind === 'loc' || tg.kind === 'spiele') {   // die Leiste blättert nicht (Entscheidung 3); Wischen ist kein Tippen
       if (!ptr.dragging && moved > DRAG_PX) ptr.dragging = true;
       return;
@@ -1438,6 +1673,17 @@
         if (!dragged) { const b = hitBar(sx, sy); if (b && b.gr.key === tg.key) tapLoc(b.gr); }
         return;
       }
+      case 'leiste': {
+        if (dragged) { leisteDrop(st, tg.it.c, sx, sy, cur.over); return; }
+        const h = hitLeiste(sx, sy);
+        if (h && !h.arrow && h.it.c === tg.it.c) leisteTap(st, tg.it);
+        return;
+      }
+      case 'leistePfeil': {
+        const h = !dragged && hitLeiste(sx, sy);
+        if (h && h.arrow) { leiste.page++; sfx('tap'); }
+        return;
+      }
       case 'mode': {
         const m = modeDef(tg.id);
         if (m) safe(ownerOf('modes', tg.id), m.up, m, p);
@@ -1556,6 +1802,8 @@
         manualPan = false; V.camV = 0;
         return;
       }
+      // Personenleiste (hd-11): Ausgewählte woanders oder auf dem Weg: herreisen und dann benutzen
+      if (sel && !selBusy && (!selHere || sel.mode === 'travel') && t && t.use && !portal && leisteOn() && befehl(st, sel, tg.e)) return;
       PS.Sim.Cmd.tapObj(st, tg.e, p && p.x, p && p.y);
       return;
     }
@@ -1621,6 +1869,7 @@
     pan.scroll = U.approach(pan.scroll, pan.page, dt * 6);
     if (!ptr || ptr.target.kind !== 'panel') pan.drag = U.approach(pan.drag, 0, dt * 400);
     for (const k in wig) { wig[k] -= dt; if (wig[k] <= 0) delete wig[k]; }
+    for (const k in leiste.wig) { leiste.wig[k] -= dt; if (leiste.wig[k] <= 0) delete leiste.wig[k]; }
     if (schlossFx && (schlossFx.t += dt) >= SCHLOSS_FX) schlossFx = null;
     // Elternknopf halten
     if (ptr && ptr.target && ptr.target.kind === 'button' && ptr.target.hold) {
@@ -1846,6 +2095,7 @@
       if (gr.map) { A.uiButton(b.x + w, b.y, A.MAP_ICON, hover); continue; }   // Landkarte
       A.locButton(b.x + w, b.y, gr.icon, gr.locs.indexOf(V.loc) >= 0, headsOf(st, gr, gr.dots), hover, b.h < BAR_STEP, gr.main);
     }
+    drawLeiste(g, st, view);
     if (pan.spec) drawPanel(g, st, view);
     if (manyLocs()) {
       const e = follow && (PS.Sim.findChar(st, follow) || PS.Pets.find(st, follow));
@@ -1986,6 +2236,8 @@
     while (modes.length) popMode();
     panel.close();
     recent.length = 0;
+    leiste.page = 0; leiste.sel = undefined;
+    for (const k in leiste.wig) delete leiste.wig[k];
     V.cams = {};
     V.fade = null;
     schlossFx = null;
@@ -2034,8 +2286,23 @@
         panel: pan.spec ? Object.assign({}, panelGeo(view)) : null,
         karte: karteLayout(st, view),
         schloss: schlossLayout(st, view),
+        leiste: leisteLayout(st, view).map((p) => ({ id: p.it.c.id, away: p.it.away, x: p.x, y: p.y, w: p.w, h: p.h })),
+        leistePfeil: leiste.arrow ? Object.assign({}, leiste.arrow) : null,
       };
     },
+    /**
+     * Personenleiste (hd-11, Tests und QA): sichtbar, an, Seite, Seiten und je Kopf Id, Tun-Symbol, Ort (wenn woanders),
+     * ausgewählt, nicht in der Welt (away), wackelt. befehl(c, o): wie Antippen von o mit c ausgewählt (notfalls nach Reise).
+     */
+    leiste(st) {
+      st = st || S();
+      const P = leisteLayout(st);
+      return { shown: P.length > 0, on: leisteOn(), page: leiste.page, pages: leiste.pages,
+        people: leiste.items.map((it) => ({ id: it.c.id, tun: leisteTun(st, it), ort: leisteOrt(it), away: it.away,
+          sel: !it.away && st.selectedId === it.c.id, wackelt: !!leiste.wig[it.c.id] })),
+        visible: P.map((p) => p.it.c.id) };
+    },
+    befehl: (c, o, st) => befehl(st || S(), c, o),
     /**
      * Möbel-Schloss (Wunsch der Eltern, je Spiel in S.ext.kern): ohne zu → ist es zu (Möbel fest)? Mit zu (true/false)
      * → setzen wie der Knopf (sendet moebelSchloss { S, zu }). Figuren, Tiere und Dinge (Tag 'ding', type.kiste) lassen

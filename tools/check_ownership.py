@@ -89,6 +89,7 @@ SPUREN = {
             "src/core/64-titel.js",          # Startbildschirm (plan/06, Spur T1)
             # HD-10 (plan/13): Reise-Bedienung der Landkarte in 60-ui.js (Entscheidungstafel, Hinweiszeile)
             "test/core/reise-bedienung.test.js",
+            "test/core/personenleiste.test.js",
         ],
         "tests": ["audio", "ton", "partikel", "render", "ui", "bedienung", "eltern", "debug", "smoke", "leistung",
                   "spielauswahl", "titel", "start",

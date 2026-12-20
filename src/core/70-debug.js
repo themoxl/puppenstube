@@ -264,8 +264,10 @@
       const L = e.loc == null ? PS.Loc.get() : PS.Loc.get(e.loc);
       if (!L) { add('unbekannter Ort: ' + e.id + ' loc=' + e.loc); continue; }
       const k = (S.chars.indexOf(e) < 0 ? 'p:' : 'c:') + L.id;
-      // unsichtbar unterwegs (Reise, Phase away, auch durch einen vollen Zwischenort): zählt nicht für die Grenze
-      if (!(e.mode === 'travel' && e.travel && e.travel.phase === 'away')) perLoc[k] = (perLoc[k] || 0) + 1;
+      // unsichtbar unterwegs (Reise, Phase away, auch durch einen vollen Zwischenort): zählt nicht für die Grenze,
+      // Bewohner im eigenen Zuhause auch nicht (sie kommen immer heim, hd-8)
+      const bew = k[0] === 'c' && PS.Life && PS.Life.homeOf(e) === L.id;
+      if (!bew && !(e.mode === 'travel' && e.travel && e.travel.phase === 'away')) perLoc[k] = (perLoc[k] || 0) + 1;
       const lv = L.levels && L.levels[e.level];
       const walk = lv && lv.walk ? lv.walk : W.WALK[e.level];
       if (!walk || !lv) { add('ungültige Ebene: ' + e.id + ' level=' + e.level); continue; }

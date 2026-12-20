@@ -510,7 +510,9 @@ test('9 Tempo 3 mit 24 Figuren auf 12 Orten: 60 min ≤ 6 s', () => {
       const ids = PS.Loc.list();
       assert.strictEqual(ids.length, 12);
       const stages = ['kind', 'erwachsen', 'teen', 'senior'];
-      for (let i = 3; i < 24; i++) assert.ok(PS.Life.spawn(S, { stage: stages[i % 4], look: {} }, { loc: ids[i % 12] }), 'Figur ' + i);
+      // je Ort zwei mit eigenem Zuhause dort (hd-8: Bewohner kommen immer heim; ohne home zögen alle 24 nach zuhause,
+      // das misst Test 9 Tempo 4)
+      for (let i = 3; i < 24; i++) assert.ok(PS.Life.spawn(S, { stage: stages[i % 4], look: {}, home: ids[i % 12] }, { loc: ids[i % 12] }), 'Figur ' + i);
       assert.ok(PS.Time.set(S, 3));
       S._viewLoc = 'zuhause';                     // grobe Simulation der anderen Orte (KW3), wie im Spiel
       return g;
@@ -518,6 +520,30 @@ test('9 Tempo 3 mit 24 Figuren auf 12 Orten: 60 min ≤ 6 s', () => {
     const s = seconds(make, 3600, 6);           // 60 min echte Zeit = 3 Spielstunden
     assert.ok(S.gameTime >= 3 * 3600 - 1, 'Spielzeit ' + S.gameTime);
     assert.ok(s <= 6, s.toFixed(2) + ' s');
+  } finally { o.done(); }
+});
+
+// hd-8: Eine Familie mit 24 Bewohnern ist abends ganz daheim (die Grenze je Ort gilt für Bewohner nicht), alle im
+// angezeigten Ort mit voller Simulation. Gemessen (Rechner unter Last): 6,3 s statt 4,9 s für 24 über 12 Orte verteilt.
+test('9 Tempo 4 (hd-8): 24 Bewohner eines Hauses, alle daheim: 60 min ≤ 8 s', () => {
+  const o = zwoelfOrte({ n: 11 });
+  try {
+    let S = null, daheim = 0;
+    const make = () => {
+      const g = H.game({ packs: [], extra: [o.file], seed: 6 });
+      const { PS } = g;
+      S = g.S;
+      const ids = PS.Loc.list();
+      const stages = ['kind', 'erwachsen', 'teen', 'senior'];
+      for (let i = 3; i < 24; i++) assert.ok(PS.Life.spawn(S, { stage: stages[i % 4], look: {} }, { loc: ids[i % 12] }), 'Figur ' + i);
+      assert.ok(PS.Time.set(S, 3));
+      S._viewLoc = 'zuhause';
+      return g;
+    };
+    const s = seconds(make, 3600, 8);
+    for (const c of S.chars) if ((c.loc || 'zuhause') === 'zuhause') daheim++;
+    assert.ok(daheim > 8, 'mehr als 8 daheim: ' + daheim);
+    assert.ok(s <= 8, s.toFixed(2) + ' s');
   } finally { o.done(); }
 });
 

@@ -483,7 +483,8 @@
     },
 
     /**
-     * Aus der Ablage zurückholen: kommt durch die Tür (entry) herein, Grenzen gelten. Sendet charSpawned
+     * Aus der Ablage zurückholen: kommt durch die Tür (entry) herein, Grenzen gelten (die je Ort nicht für Bewohner
+     * im eigenen Zuhause, hd-8). Sendet charSpawned
      * (Grund 'zurueck'). Ohne at: am Zuhause der Figur (Gäste: PS.Loc.home).
      * @param {{loc?: string, level?: number, x?: number}} [at]
      * @returns {object|null} die Figur
@@ -499,7 +500,7 @@
       const loc = at.loc != null ? at.loc : homeOf(rec) != null && PS.Loc.get(homeOf(rec)) ? homeOf(rec) : PS.Loc.home;
       const L = PS.Loc.get(loc);
       if (!L) return null;
-      if (S.chars.length >= LIM().chars || fullAt(S, loc)) return null;
+      if (S.chars.length >= LIM().chars || (fullAt(S, loc) && homeOf(rec) !== loc)) return null;
       const c = fromRecord(S, rec);
       c.loc = loc;
       c.level = levelOk(L, at.level) ? at.level : L.entry.level;

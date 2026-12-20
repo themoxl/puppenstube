@@ -29,9 +29,9 @@ test('Registrierung: aktiv ohne Fehler, Ort, Plätze, Klänge, Posen, Symbole vo
   const L = PS.R.locations.kita;
   assert.ok(L && L.width === 660 && L.levels.length === 1 && L.rooms.length === 4);
   const own = Object.keys(PS.R.types).filter((n) => PS.Packs.owner('types', n) === 'kita');
-  assert.strictEqual(own.length, 20);
+  assert.strictEqual(own.length, 24);
   const placed = PS.R.placements.filter((p) => p.pack === 'kita');
-  assert.ok(placed.length >= 20 && placed.every((p) => p.loc === 'kita' && PS.R.types[p.type]));
+  assert.ok(placed.length >= 40 && placed.every((p) => ['kita', 'kita:schule'].includes(p.loc) && PS.R.types[p.type]));
   const KERN_POSEN = ['wash', 'eat', 'lie', 'dig'];
   for (const n of own) {
     const t = PS.R.types[n];
@@ -98,7 +98,9 @@ test('Benutzen über Cmd.use in der Kita: Spaß steigt, Bild entsteht', () => {
   const { g, PS, S } = spiel();
   const kind = PS.Sim.findChar(S, 'kind');
   const o = PS.World.addObject(S, { type: 'kita:maltisch', loc: 'kita', level: 0, x: 218 });
-  PS.Sim.Cmd.travel(S, kind, 'kita');
+  // Das Ausflugsziel im freien Spiel ausdrücklich wählen. Ansonsten begleitet ein Elternteil
+  // das Schulkind morgens zur Schule und der Maltisch der Kita ist unerreichbar.
+  assert.ok(PS.Sim.Cmd.travel(S, kind, 'kita', { fromUser: true }));
   g.run(30);
   kind.needs.fun = 30;
   assert.ok(PS.Sim.Cmd.use(S, kind, o));
@@ -106,6 +108,79 @@ test('Benutzen über Cmd.use in der Kita: Spaß steigt, Bild entsteht', () => {
   assert.ok(kind.needs.fun > 30);
   assert.ok(S.ext.kita.bilder.length >= 1);
   g.check();
+});
+
+test('Schule hat eine Karte, zwei Etagen, Unterricht auf Glockentipp und einen spielbaren Hof', () => {
+  const { g, PS, S, K, def } = spiel();
+  S.day = 1; um(PS, S, 9);
+  def.tickSlow(S);
+  assert.ok(PS.Loc.isMain(K.SCHULE));
+  assert.ok(PS.Sprites.has('ui.ort.' + K.SCHULE));
+  assert.ok(PS.Sprites.has('ort.' + K.SCHULE));
+  assert.strictEqual(PS.Loc.get(K.SCHULE).levels.length, 2);
+  const c = K.findChar(S, 'kind'), lehrkraft = K.findChar(S, K.dat(S).leute.lehrkraft);
+  Object.assign(c, { loc: K.SCHULE, level: 0, x: 222, y: 190 });
+  const klingel = K.findObj(S, 'kita:schulglocke');
+  PS.Sim.Cmd.tapObj(S, klingel);
+  g.run(4);
+  assert.strictEqual(PS.Sim.poseName(c), 'kita:melden');
+  assert.strictEqual(PS.Sim.poseName(lehrkraft), 'kita:tafel');
+  const tafel = K.findObj(S, 'kita:kreidetafel');
+  assert.strictEqual(tafel.state.motiv, 1);
+  const m0 = H.missingNow(PS), cc = PS.Debug.countingContext({ sprites: true });
+  PS.Render.frame(cc, S, { loc: K.SCHULE, camX: 0, viewW: 480, H: 216, extra: 0 }, { maxZ: PS.Z.UI - 1 });
+  assert.deepStrictEqual(H.missingSince(PS, m0), []);
+  assert.strictEqual(cc.counts.nan, 0);
+  for (const n of ['ort.kita:schule', 'kita:schulbank.0', 'kita:lehrtafel.1', 'kita:huepffeld']) {
+    assert.ok(cc.sprites.includes(n), n);
+  }
+  const platz = K.findObj(S, 'kita:huepfen');
+  assert.ok(PS.Sim.Cmd.use(S, c, platz));
+  g.run(6);
+  assert.strictEqual(PS.Sim.poseName(c), 'kita:hopsen');
+  g.check();
+});
+
+test('Geschwister kommen mit Begleitung in die Kita und zur Schule und abends beide heim', () => {
+  const { g, PS, S, K } = spiel(2);
+  S.day = 1; um(PS, S, 7);
+  const k = PS.Life.spawn(S, { stage: 'kleinkind', look: {}, home: 'zuhause' }, { loc: 'zuhause', level: 0, x: 210 });
+  const kind = K.findChar(S, 'kind');
+  const ziele = [];
+  PS.on('travelStart', (e) => {
+    if (e.e !== kind && e.e !== k) return;
+    assert.ok(e.group, 'Kein Kind geht allein');
+    ziele.push([e.e.id, e.to]);
+  });
+  for (let i = 0; i < 130 && PS.Cal.time(S).h < 11; i++) g.run(1);
+  assert.strictEqual(K.locOf(k), 'kita');
+  assert.strictEqual(K.locOf(kind), K.SCHULE);
+  assert.ok(ziele.some(([id, ort]) => id === kind.id && ort === K.SCHULE));
+  for (let i = 0; i < 230 && PS.Cal.time(S).h < 18; i++) g.run(1);
+  assert.ok(PS.Life.atHome(S, k) && PS.Life.atHome(S, kind));
+  g.check();
+});
+
+test('V1-Spielstand erhält genau eine Schule, vorhandene Einrichtung bleibt unverändert', () => {
+  const { PS, S, K } = spiel();
+  S.day = 1; um(PS, S, 9);
+  const saved = JSON.parse(JSON.stringify(PS.Save.serialize(S)));
+  saved.packs.kita = 1;
+  saved.ext.kita.offen = K.heute(S);
+  delete saved.ext.kita.leute.lehrkraft;
+  saved.objects = saved.objects.filter((o) => o.loc !== K.SCHULE);
+  const g = H.game({ packs: ['kita'], save: saved });
+  g.PS.Packs.def('kita').tickSlow(g.S);
+  assert.ok(g.S.ext.kita.leute.lehrkraft);
+  const soll = S.objects.filter((o) => o.loc === K.SCHULE).length;
+  assert.ok(soll > 0);
+  assert.strictEqual(g.S.objects.filter((o) => o.loc === K.SCHULE).length, soll);
+  const o = g.PS.Sim.findObj(g.S, 'kita:versuch');
+  o.state.motiv = 2;
+  const geladen = g.reload();
+  assert.strictEqual(geladen.PS.Sim.findObj(geladen.S, o.id).state.motiv, 2);
+  assert.strictEqual(geladen.S.objects.filter((o) => o.loc === K.SCHULE).length, soll);
+  geladen.check();
 });
 
 test('Kita-Tage: Mo–Fr ja, Sa/So nein, Elternschalter „aus“ immer nein (Inhaltsregel)', () => {
@@ -179,14 +254,14 @@ test('Autonomie: Erwachsener wählt morgens „bringen“ (g.rank)', () => {
   assert.ok(g.rank(mama).some((p) => p.id === 'kita:bringen'));
 });
 
-test('Kita öffnet und schließt: Fachkraft und vier Kita-Kinder kommen und gehen', () => {
+test('Kita und Schule öffnen und schließen: je eine Betreuungsperson und zwei Kinder kommen und gehen', () => {
   const { PS, S, def } = spiel();
   S.day = 0; um(PS, S, 8, 0);
   def.tickSlow(S);
   assert.strictEqual(S.ext.kita.offen, 0);
   const ids = def.api.leute(S);
-  assert.strictEqual(ids.length, 5);
-  assert.ok(ids.every((id) => PS.Sim.findChar(S, id).loc === 'kita'));
+  assert.strictEqual(ids.length, 6);
+  for (const loc of ['kita', 'kita:schule']) assert.strictEqual(ids.filter((id) => PS.Sim.findChar(S, id).loc === loc).length, 3);
   um(PS, S, 17, 30);
   def.tickSlow(S);
   assert.strictEqual(S.ext.kita.zu, 0);
@@ -195,11 +270,11 @@ test('Kita öffnet und schließt: Fachkraft und vier Kita-Kinder kommen und gehe
 test('Spielstand: Unsinnsdaten werden gesäubert, hin und zurück, ohne Pack und wieder mit', () => {
   const { g, PS, def } = spiel();
   const s = def.save.sanitize;
-  const leer = { leute: { fachkraft: null, k1: null, k2: null, k3: null, k4: null }, offen: -1, zu: -1, bilder: [] };
+  const leer = { leute: { fachkraft: null, lehrkraft: null, k1: null, k2: null, k3: null, k4: null }, offen: -1, zu: -1, bilder: [] };
   assert.deepStrictEqual(JSON.parse(JSON.stringify(s(undefined))), leer);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(s('quatsch'))), leer);
   const d = JSON.parse(JSON.stringify(s({ leute: { fachkraft: 5, k1: 'c7', zz: 'x' }, offen: 'a', zu: 3.7, bilder: [1, 'x', 99, -3, 2, 3, 4] })));
-  assert.deepStrictEqual(d, { leute: { fachkraft: null, k1: 'c7', k2: null, k3: null, k4: null }, offen: -1, zu: 3, bilder: [1, 4, 0, 2] });
+  assert.deepStrictEqual(d, { leute: { fachkraft: null, lehrkraft: null, k1: 'c7', k2: null, k3: null, k4: null }, offen: -1, zu: 3, bilder: [1, 4, 0, 2] });
   g.S.ext.kita.bilder = [1, 2];
   g.roundtrip();
   const ohne = g.reload({ exclude: ['kita'] });
@@ -291,6 +366,9 @@ test('Zeichnen: Ort, Fenster, Leuchten, Hand-Dinge, Partikel ohne Fehler, NaN un
 // HD-Sprites (plan/04 §5.4, §9): jeder Typ über sprite, alle Zustände, Frames aus art/kita.json
 
 const STATES = {
+  'kita:schulbank': [1, 2].map((motiv) => ({ motiv })),
+  'kita:lehrtafel': [1, 2].map((motiv) => ({ motiv })),
+  'kita:farbenlabor': [1, 2].map((motiv) => ({ motiv })),
   'kita:garderobe': Array.from({ length: 16 }, (_, n) => ({ haken: n })),
   'kita:bauecke': [0, 1, 2, 3, 4, 7, -1].map((n) => ({ turm: n })),
   'kita:perlenrahmen': Array.from({ length: 17 }, (_, n) => ({ perlen: n })),
@@ -305,7 +383,7 @@ const TIMES = [0, 0.13, 0.26, 0.39, 1.1];
 test('HD: jeder Typ zeichnet sein Bild (sprite) in allen Zuständen, ohne fehlende Frames und ohne Rechtecke', () => {
   const { g, PS, S } = spiel();
   const own = Object.keys(PS.R.types).filter((n) => PS.Packs.owner('types', n) === 'kita');
-  assert.strictEqual(own.length, 20);
+  assert.strictEqual(own.length, 24);
   S.ext.kita.bilder = [0, 1, 2, 3, 4];
   const seen = new Set();
   for (const n of own) {

@@ -379,6 +379,16 @@
     PS.Art.g().fillText(text, cx, cy, maxW);
   }
   const TEXT = { waehlen: 'Spiel wählen', neu: 'Neue Familie', gleich: 'Gleich losspielen' };
+  // Nur im Start-/Gründungsablauf: kurze beschriftete Bildkarten zur Wahl der Spielweise.
+  const GRUENDEN_LABEL = { puppenstube: 'Puppenstube', lebensgeschichte: 'Lebensgeschichte', partner: 'Paar', eltern: 'Eltern' };
+  function gruendenLabel(key, r) {
+    if (!GRUENDEN_LABEL[key] || !r) return;
+    const g = PS.Art.g();
+    g.save();
+    label(GRUENDEN_LABEL[key], r.x + r.w / 2, r.y + r.h - 4, r.w - 6, C.ink);
+    g.restore();
+  }
+
 
   function knopf(b) {
     const A = PS.Art, g = A.g(), wig = st.wig === b.id && st.wigT > 0 ? Math.round(Math.sin(st.t * 40) * 2) : 0;
@@ -467,7 +477,7 @@
   }
 
   PS.Titel = {
-    open, close, layout, draw, frame, update, tap, weiter, gruenden, kannGruenden,
+    open, close, layout, draw, frame, update, tap, weiter, gruenden, kannGruenden, gruendenLabel,
     input: { down, move, up, cancel },
     isOpen: () => st.open,
     /** Zustand für Tests: { open, busy, leaving, hold, vorschau, unlocked, musik, lift } */

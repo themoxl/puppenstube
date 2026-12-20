@@ -23,6 +23,33 @@ const tippen = (g, o) => g.PS.Sim.Cmd.tapObj(g.S, o);
 const hin = (c, x) => { c.loc = 'strand'; c.level = 0; c.x = x || 250; };
 const api = (g) => g.PS.Packs.def('strand').api;
 
+test('Schatzkarte hält das Versteck frei und das große X lässt sich antippen', () => {
+  const g = spiel(), { PS, S } = g;
+  PS.view.loc = 'strand';
+  const flasche = ding(g, 'strand:flaschenpost'), tr = ding(g, 'strand:schatztruhe');
+  const spur = PS.R.render.find((o) => o.id === 'strand:schatzspur');
+  const cc = PS.Debug.countingContext();
+  for (let k = 0; k < 15; k++) {
+    flasche.state.da = 1;
+    tippen(g, flasche);
+    const r = PS.Loc.of(tr).objRect(tr);
+    assert.strictEqual(PS.UI.hitWorld(tr.x + 6, 162).e, tr);
+    assert.ok(S.objects.filter((o) => o.loc === 'strand' && o !== tr)
+      .map((o) => PS.Loc.of(o).objRect(o))
+      .every((a) => a.y + a.h < 176 || a.x + a.w <= r.x || a.x >= r.x + r.w));
+    S.time++;
+    PS.Art.begin(cc, H.VIEW);
+    spur.draw(PS.Art, S);
+    assert.ok(cc.counts.fillRect > 0 && !cc.counts.nan);
+    tippen(g, tr);
+    tippen(g, tr);
+    assert.strictEqual(tr.state.phase, 3);
+    cc.reset();
+    spur.draw(PS.Art, S);
+    assert.strictEqual(cc.counts.fillRect, 0);
+  }
+});
+
 // Kleines Pack-Gerüst als Datei (Geld-Anbieter, Fahrzeug-API)
 function mitPack(code, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-strand-'));

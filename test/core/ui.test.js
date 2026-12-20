@@ -679,6 +679,95 @@ test('Nahansicht: 2×-Projektion trifft Figur korrekt und erlaubt vertikales Sch
   assert.strictEqual(PS.view.zoom, 1, 'neuer Ort als Übersicht');
 });
 
+test('Lupe wechselt zwischen Übersicht, Spielansicht und Details, pro Ort mit eigenem Ausschnitt', () => {
+  const { PS } = spiel(); orte(PS);
+  const v = PS.view;
+  const lupe = () => {
+    const b = PS.UI.layout().buttons.find((e) => e.id === 'kern:nahansicht');
+    tap(PS, b.x + 8, b.y + 8);
+  };
+  lupe(); assert.strictEqual(v.zoom, 1.5);
+  PS.UI.centerWorld(322, 106);
+  const saved = [v.camX, v.zoomTop];
+  PS.UI.showLocation('probe:park'); assert.strictEqual(v.zoom, 1);
+  PS.UI.showLocation('zuhause');
+  assert.deepStrictEqual([v.zoom, v.camX, v.zoomTop], [1.5, ...saved]);
+  lupe(); assert.strictEqual(v.zoom, 2);
+  lupe(); assert.strictEqual(v.zoom, 1);
+  assert.ok(PS.UI.setZoom(1.5));
+  assert.ok(!PS.UI.setZoom(1.1));
+  PS.UI.reset();
+  assert.strictEqual(v.zoom, 1);
+});
+
+test('Flache Orte: Figur auswählen holt sie näher, 1,5× trifft, Schwenk und eigene Zoomwahl bleiben stehen', () => {
+  const { PS, S } = spiel(); orte(PS);
+  const park = PS.Loc.get('probe:park');
+  park.levels = [park.levels[0]];
+  const c = S.chars[0], v = PS.view;
+  Object.assign(c, { loc: park.id, x: 180, y: 190 });
+  PS.UI.showLocation(park.id);
+  assert.strictEqual(v.zoom, 1);
+  const touch = () => tap(PS, (c.x - Math.round(v.camX)) * v.zoom, (c.y - 10 - Math.round(v.zoomTop)) * v.zoom);
+  touch(); assert.strictEqual(v.zoom, 1.5);
+  S.selectedId = null; touch(); assert.strictEqual(S.selectedId, c.id);
+  drag(PS, [280, 50], [70, 50]);
+  const held = v.camX;
+  for (let i = 0; i < 80; i++) PS.UI.update(0.1);
+  assert.strictEqual(v.camX, held);
+  PS.UI.setZoom(1);
+  touch(); assert.strictEqual(v.zoom, 1);
+  PS.UI.showLocation('zuhause');
+  const child = S.chars[1];
+  PS.UI._tap({ kind: 'char', e: child }, child);
+  assert.strictEqual(v.zoom, 1, 'beide Etagen sichtbar');
+});
+
+test('Kamera zeigt die ganze Aktion und respektiert einen späteren eigenen Ausschnitt und Bedienmodi', () => {
+  const { PS, S } = spiel([pack('miteinander', { ui: { modes: { 'miteinander:rad': { blocksWorld: true } } } })]);
+  const v = PS.view, c = S.chars[0], o = S.objects.find((a) => a.id === 'radio');
+  S.selectedId = c.id;
+  PS.UI.setZoom(true);
+  const r = PS.Loc.of(o).objRect(o);
+  c.x = r.x + 5;
+  v.camX = r.x + 3;
+  PS.emit('objectUseStart', { S, c, o, fromUser: true });
+  assert.ok(v.camX <= r.x && v.camX + v.viewW / 2 >= r.x + r.w);
+  PS.UI.centerWorld(400, 90);
+  const saved = [v.camX, v.zoomTop];
+  assert.ok(PS.UI.pushMode('miteinander:rad'));
+  assert.strictEqual(v.zoom, 1);
+  PS.UI.popMode();
+  assert.strictEqual(v.zoom, 2);
+  PS.emit('objectUseStart', { S, c, o, fromUser: true });
+  PS.UI.update(5);
+  assert.deepStrictEqual([v.camX, v.zoomTop], saved);
+});
+
+test('Zwei Finger zoomen am Motiv, ohne Tipp oder versehentliches Ablegen', () => {
+  const { PS, S } = spiel();
+  const input = PS.UI.input, v = PS.view;
+  const before = v.camX + 185;
+  assert.ok(input.down(150, 90, 11)); assert.ok(input.down(220, 90, 12));
+  input.move(260, 90, 12);
+  assert.strictEqual(v.zoom, 1.5);
+  assert.ok(Math.abs((before - v.camX) * 1.5 - 205) < 1);
+  input.move(110, 90, 11);
+  assert.strictEqual(v.zoom, 2);
+  input.move(200, 90, 11);
+  assert.strictEqual(v.zoom, 1);
+  input.up(200, 90); input.up(260, 90);
+  assert.strictEqual(S.selectedId, null);
+  assert.strictEqual(PS.UI.carried(), null);
+  const c = S.chars[0]; PS.UI.centerWorld(c.x, c.y);
+  const x = c.x - v.camX, y = c.y - 10;
+  input.down(x, y, 1); input.move(x + 24, y, 1);
+  assert.strictEqual(PS.UI.carried().e, c);
+  assert.strictEqual(input.down(x + 80, y, 2), false);
+  input.cancel();
+  assert.strictEqual(PS.UI.carried(), null);
+});
+
 test('Kachel-Ecke löst unabhängige Aktion aus: kein Kauf und Bildtafel bleibt offen', () => {
   const { PS } = spiel(); let corner = 0, normal = 0;
   PS.UI.panel.open({ id: 'probe:herz', tabs: [{ icon: 'house', items: [{ id: 'zeichen', draw() {}, cornerTap() { corner++; }, tap() { normal++; } }] }] });

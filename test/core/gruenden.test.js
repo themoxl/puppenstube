@@ -263,3 +263,26 @@ test('Elternmenü vom Startbildschirm ohne Spiel: nur Spiele, Sicherung und Eins
   assert.ok(m.settings.length > 0, 'Einstellungen bleiben');
   assert.ok(m.spiele && !m.spiele.neu.off, 'Neues Spiel geht');
 });
+
+
+test('Titel: neue Lebensgeschichte neben gespeichert vorhandener Puppenstube, Modus pro Speicherstand', async () => {
+  const { PS } = await geraet({ extra: ['src/packs/51-familien-editor.js'] });
+  const altId = PS.Spiele.activeId();
+  assert.strictEqual(PS.Haushalt.modus(PS.state), 'puppenstube');
+  assert.ok(PS.Titel.open());
+  const p = PS.Titel.gruenden({ von: 'titel' });
+  await bis(() => PS.UI.mode() === 'familien-editor:gruenden');
+  const api = PS.Packs.api('familien-editor'), st = api.gruendenSchritte;
+  assert.strictEqual(api.gruendenStand().modus, 'puppenstube');
+  assert.strictEqual(PS.Eltern.model().items.some((x) => x.id === 'kern:spielweise'), false, 'Wechsel nur im fertigen Spiel');
+  assert.strictEqual(st.modusWahl('lebensgeschichte'), true);
+  assert.strictEqual(st.zufallsDazu(PS.state), true);
+  assert.strictEqual(st.einzug(PS.state), true);
+  const S = await p, neuId = PS.Spiele.activeId();
+  assert.ok(S && neuId !== altId);
+  assert.strictEqual(PS.Spiele.list().length, 2);
+  assert.strictEqual(PS.Haushalt.modus(S), 'lebensgeschichte');
+  assert.strictEqual(S.chars.length, 1);
+  assert.strictEqual(PS.Haushalt.modus(await PS.Spiele.play(altId)), 'puppenstube');
+  assert.strictEqual(PS.Haushalt.modus(await PS.Spiele.play(neuId)), 'lebensgeschichte');
+});

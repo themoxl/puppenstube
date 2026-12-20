@@ -78,6 +78,7 @@
   // icon.bahnhof:ort), ohne Ortssymbol das Haus der Ortsleiste (ui.ort.haus). '' = kein Bild (dann Pixelkarte).
   const zielIcons = {};
   function zielIconName(id) {
+    if (id && id !== PS.Loc.home && bild('ui.ort.' + id)) return 'ui.ort.' + id;   // HD-Ortssymbol der Landkarte (hd-8)
     const d = id ? PS.R.locations[id] : null;
     const ic = d && d.icon;
     const hit = zielIcons[id];

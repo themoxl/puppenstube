@@ -50,6 +50,7 @@ const UI_ICONS = {
   prev: ['....k..', '...kk..', '..kkk..', '.kkkk..', '..kkk..', '...kk..', '....k..'],
   next: ['..k....', '..kk...', '..kkk..', '..kkkk.', '..kkk..', '..kk...', '..k....'],
   family: ['.kk.kk.', 'kkkkkkk', 'kkkkkkk', '.kk.kk.', '..k.k..', '.kkkkk.', 'kk.k.kk'],
+  eye: ['.......', '..kkk..', '.k...k.', 'k.kkk.k', '.k...k.', '..kkk..', '.......'],
   journey: ['.kkk...', 'kk.kk..', 'k...k..', '.kkk...', '..k.k..', '...kkk.', '..kkkkk'],
   director: ['kkkkkkk', 'k.k.k.k', 'kkkkkkk', 'k.....k', 'k..k..k', 'k.kkk.k', 'kkkkkkk'],
   check: ['......k', '.....kk', '....kk.', 'k..kk..', 'kkkk...', '.kk....', '.......'],
@@ -60,7 +61,7 @@ const UI_ICONS = {
   guideHand: ['..kk...', '..kk...', '..kk...', 'k.kkkk.', 'kkkkkkk', '.kkkkk.', '..kkk..'],
   down: ['.......', 'kkkkkkk', '.kkkkk.', '..kkk..', '...k...', '.......', '.......'],
 };
-// Sonne, Mond und Lautsprecher fein nachgezeichnet (die verdoppelte 7×7-Karte ist zu grob)
+// Sonne, Mond, Lautsprecher, Familie, Reise, Regie und Auge fein nachgezeichnet (die verdoppelte 7×7-Karte ist zu grob)
 const FEIN = {
   sound: [
     '..............', '......k.......', '.....kk...k...', '....kkk....k..', 'kkkkkkk.k...k.', 'kkkkkkk..k..k.',
@@ -86,6 +87,11 @@ const FEIN = {
     '..kkk.........', '.kkkkk........', 'kk...kk.......', 'kk...kk.......', '.kkkkk........',
     '..kkk.........', '...k.....kk...', '........kkkk..', '...kk...k..k..', '.....kk.k..k..',
     '.......kk..k..', '..........kk..', '.........kkkk.', '........kkkkkk'],
+  // Auge (hd-10, Reise-Kachel ANSCHAUEN): mandelförmiges Lid, runde Iris mit Lichtpunkt
+  eye: [
+    '..............', '..............', '..............', '....kkkkkk....', '..kk.kkkk.kk..',
+    '.k..kkkkkk..k.', 'k...kk.kkk...k', 'k...kkkkkk...k', '.k..kkkkkk..k.', '..kk.kkkk.kk..',
+    '....kkkkkk....', '..............', '..............', '..............'],
   director: [
     '..............', '..kkkkkkkkkk..', '.k..kk..kk..k.', '.kkkkkkkkkkkk.', '.kkkkkkkkkkkk.',
     '.k..........k.', '.k..........k.', '.k....kk....k.', '.k....kkkk..k.', '.k....kkkk..k.',

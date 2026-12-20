@@ -8,6 +8,36 @@ const ID = 'zoo';
 const T = (n) => ID + ':' + n;
 const spiel = (seed) => H.game({ packs: [ID], seed: seed || 1 });
 const probe = spiel();
+
+test('Tierkarte: acht Bildziele, nur die Kamera springt zum Tier', () => {
+  const g = spiel(), { PS, S } = g;
+  PS.view.loc = ID;
+  const o = PS.Sim.findObj(S, T('karte')), c = PS.Sim.findChar(S, 'papa');
+  const vorher = [c.loc, c.x];
+  const panel = PS.UI.panel, open = panel.open;
+  let tafel;
+  panel.open = (spec) => { tafel = spec; return open.call(panel, spec); };
+  PS.Sim.Cmd.tapObj(S, o, 47, 171);
+  assert.ok(panel.isOpen(T('tierkarte')));
+  const items = tafel.tabs[0].items;
+  assert.strictEqual(items.length, 8);
+  for (const it of items) {
+    const cc = PS.Debug.countingContext({ sprites: true });
+    PS.Art.begin(cc, H.VIEW);
+    it.draw(PS.Art, 0, 0, 48, 44);
+    assert.ok(cc.counts.drawImage > 0, it.id);
+  }
+  assert.strictEqual(items[3].tap(S), true);
+  assert.strictEqual(o.state.bild, 3);
+  assert.ok(PS.view.camX > 400 && PS.view.zoom >= 1.5);
+  assert.ok(PS.Sim.findObj(S, T('pinguine')).state.trick > 0);
+  assert.deepStrictEqual([c.loc, c.x], vorher);
+  assert.ok(!panel.isOpen());
+  PS.Sim._internal.beginUse(S, c, o.id, 0, false);
+  assert.ok(!panel.isOpen(), 'kein Öffnen im autonomen Spiel');
+  PS.emit('objectUseStart', { S, c, o, fromUser: true });
+  assert.ok(panel.isOpen(T('tierkarte')));
+});
 const def = (g) => g.PS.Packs.def(ID);
 const typ = (g, n) => g.PS.R.types[n];
 const figur = (g, id) => g.PS.Sim.findChar(g.S, id);

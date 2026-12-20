@@ -1,18 +1,5 @@
 // Pack „Bahnhof“, Teil 4: die Zugfahrt als ruhiges Zwischenspiel (UI-Modus 'bahnhof:reise', blocksWorld).
-// Läuft, wenn das Kind Figuren mit dem Zug geschickt hat, tune.fahrt s in echter Zeit (auch in der Pause):
-// Der Zug steht in der Bildmitte, die Landschaft zieht in Ebenen vorbei (Wolken, Hügel, Felder mit Kühen, Masten),
-// über eine Brücke mit Fluss, durch einen Tunnel mit Lichtern (Schnittbild wie im Puppenhaus, nie schwarz), dann
-// bremst er sanft am Ziel-Bahnsteig mit Ortsschild. Nahe Ebene höchstens 55 px/s (03 §2.8), keine Blitze,
-// Hell-Dunkel nur als wandernde Kante (03 §3.4). Antippen: Zug winkt und hupt; Kuh muht, Fluss plätschert,
-// Tunnel bekommt ein warmes Funkeln. Jede Landschaftsreaktion hängt am getippten Ort.
-// Der Zurück-Pfeil des Kerns beendet das Zwischenspiel früher; danach zeigt die Ansicht das Ziel, und zwar dort, wo die
-// Fahrgäste angekommen sind (zug-4: Kamera auf die erste angekommene Figur; wer noch unterwegs ist, kommt gleich an).
-// HD (plan/04 §5): Zug (API.zeichneZug), Kühe, Bauernhof und Ortsschild als Frames (art/bahnhof.*); nachts färbt
-// der Kern Kühe und Hof einmal um (wie heute n(): 45 % Richtung Nachthimmel). Die Landschaft (bahnhof:reise.land.*)
-// besteht aus nahtlosen Kacheln (Hügel, Felder, Zaun, Wiese, Gleis, Fluss, Brücke, Tunnel, Berg) und Teilen
-// (Widerlager, Masten, Bergflanken, Gipfel, Portale); Ebenen mit wechselnder Breite schneidet band() per
-// PS.Sprites.part zu. Wolken, Mond und Sterne sind die Himmelsbilder des Kerns (sky.*). Code bleibt für den
-// Himmelsverlauf, den Schatten im Tunnel, den Fahrdraht und den Ziel-Bahnsteig; ohne Bilder alles wie bisher.
+// Außenansicht und Abteile. Die Kamera folgt am Ziel dem ersten Fahrgast.
 (function (PS) {
   'use strict';
   const U = PS.U, C = PS.C;
@@ -198,7 +185,16 @@
       else if ((((info.nr | 0) + i * 3) % 4) === 0) koepfe.push({ an: true, skin: '#e2a982', hair: '#8a4b2a' });
       else koepfe.push({ an: false, skin: '', hair: '' });
     }
+    const gaeste = [];
+    for (const id of ids.slice(0, 8)) {
+      const e = K.einer(S, id);
+      if (!e) continue;
+      const platz = gaeste.length;
+      gaeste.push({ figur: Object.assign({}, e, { x: 0, y: 0, travel: null, route: [], busy: { pose: 'sit' } }),
+        tier: !K.findChar(S, id), platz, von: platz, los: -5, dauer: 1 });
+    }
     szene = { t: 0, ziel: typeof info.ziel === 'string' ? info.ziel : '', koepfe, ids: ids.slice(0, 8), tipp: -9, gruss: -9,
+      gaeste, innen: false, auswahl: 0,
       klack: 0.8, muh: false, tunnel: false, bremse: false, gong: false };
     if (!PS.UI.pushMode(MODUS)) { szene = null; return false; }
     return true;
@@ -250,7 +246,7 @@
     if (!V || !PS.UI || typeof x !== 'number' || !isFinite(x)) return;
     const want = Math.round(x - (V.viewW || 320) / 2);
     V.cams[loc] = want;
-    if (PS.UI.loc() === loc) { V.camX = want; V.camV = 0; PS.UI.clampCam(); }
+    if (PS.UI.loc() === loc) { PS.UI.setZoom(false); V.camX = want; V.camV = 0; PS.UI.clampCam(); }
   }
   function ankunftZeigen(S, z) {
     let x = null;
@@ -263,7 +259,7 @@
     }
     if (x != null) kameraAuf(z.ziel, x);
     else kameraNach = { ziel: z.ziel, ids: (z.ids || []).slice(), bis: (S.time || 0) + 15 };
-    PS.UI.showLocation(z.ziel);
+    PS.UI.showLocation(z.ziel, x == null ? undefined : { target: { x, arrival: true } });
   }
   function angekommen(e) {
     const k = kameraNach;
@@ -451,7 +447,7 @@
     OPTS.winken = t - z.gruss < 2.5 || (t > 1.2 && t < 3.4) || t > D - 1.6;
     OPTS.ziel = z.ziel;
     OPTS.tuer = t > D - 0.5 ? (t - D + 0.5) * 2 : 0;
-    if (API.zeichneZug) API.zeichneZug(zx, zy, OPTS, z.koepfe);
+    if (!z.innen && API.zeichneZug) API.zeichneZug(zx, zy, OPTS, z.koepfe);
     // Tunnel vorne: Schatten über dem Zugteil im Berg, Lampen, Berg darüber, Portale
     if (imTunnel) {
       const a = Math.max(tx0, zx), b = Math.min(tx1, zx + 150);
@@ -534,6 +530,99 @@
     }
   }
 
+  // Zwei Abteile mit je vier Plätzen. Die Ansicht trägt nur Kopien der Figuren.
+  // Beim Platzwechsel läuft der Gast vor den Sitzreihen durch den Gang.
+  const sitzX = (w, i) => Math.round(8 + (w - 16) * (i + 0.5) / 8);
+  const sitzY = (h) => Math.round(h * 0.74);
+  function abteilTippen(z, p) {
+    if (!p || !z.w || !z.gaeste.length) return false;
+    if (Math.abs(p.sx - z.w + 23) < 17 && Math.abs(p.sy - 45) < 16) {
+      z.innen = !z.innen;
+      sfx(SND.tuer, { volume: 0.45 });
+      return true;
+    }
+    if (!z.innen) return false;
+    const y = sitzY(z.h);
+    if (p.sy < y - 51) { z.innen = false; sfx('tap'); return true; }
+    const platz = U.clamp(Math.floor((p.sx - 8) * 8 / (z.w - 16)), 0, 7);
+    const gast = z.gaeste.findIndex((a) => a.platz === platz);
+    if (gast >= 0) {
+      z.auswahl = gast; z.gruss = z.t;
+      sfx('happy', { volume: 0.5 });
+    } else {
+      const a = z.gaeste[z.auswahl];
+      if (z.t - a.los < a.dauer) return true;
+      a.von = a.platz; a.platz = platz; a.los = z.t;
+      a.dauer = 0.42 + Math.abs(a.platz - a.von) * 0.16;
+      sfx(SND.knips, { volume: 0.45 });
+    }
+    return true;
+  }
+  function abteilZeigen(A, S, z) {
+    const w = z.w, h = z.h, y = sitzY(h), R = A.R, B = A.box, g = A.g();
+    const ink = '#4c3241', rot = '#b7424c', holz = '#d59a70', wand = '#ffe5ba', licht = '#fff8d5';
+    const sitz = Math.min(42, Math.floor((w - 16) / 8) - 5);
+    const holm = (i) => Math.round(8 + i * (w - 16) / 4);
+    // Die vorbeiziehende Landschaft wird durch die vier Fenster sichtbar.
+    R(0, 0, w, 52, wand); R(0, y - 26, w, h - y + 26, wand);
+    R(0, 0, w, 29, rot); R(0, 28, w, 2, ink);
+    R(0, y, w, h - y, '#ac6859'); R(0, y + 2, w, h - y - 2, holz);
+    for (let k = y + 8; k < h; k += 9) R(0, k, w, 1, '#b6745e');
+    R(0, y + 18, w, 16, '#964352'); R(0, y + 20, w, 1, '#fab471'); R(0, y + 31, w, 1, '#fab471');
+    R(0, 51, w, 3, ink); R(0, y - 27, w, 3, ink);
+    for (let j = 0; j < 5; j++) {
+      const x = holm(j);
+      B(x - 7, 51, 14, y - 75, wand, ink);
+      R(x - 5, 52, 4, y - 77, licht); R(x + 4, 52, 2, y - 77, holz);
+      if (j === 4) continue;
+      const mitte = Math.round((x + holm(j + 1)) / 2);
+      B(mitte - 18, 30, 36, 6, licht, holz); R(mitte - 14, 31, 26, 2, C.white);
+      const kx = x + 11, farbe = [C.teal, C.pink, C.orange, C.blue][j];
+      B(kx + 7, 35, 7, 5, wand, ink); B(kx, 38, 21, 12, farbe, ink);
+      R(kx + 2, 39, 17, 1, licht); R(kx + 4, 39, 2, 10, ink); R(kx + 15, 39, 2, 10, ink);
+      B(kx + 24, 42, 13, 8, j % 2 ? C.yellow : C.red, ink);
+    }
+    B(0, 48, w, 5, holz, ink); B(0, y - 26, w, 5, holz, ink);
+    R(w / 2 - 7, 53, 14, y - 53, rot); R(w / 2 - 4, 54, 2, y - 54, '#ee806f');
+    for (let i = 0; i < 8; i++) {
+      const x = sitzX(w, i), l = x - Math.floor(sitz / 2);
+      const aktiv = z.gaeste[z.auswahl].platz === i;
+      const polster = i < 4 ? '#438087' : '#635985', rand = aktiv ? C.yellow : ink;
+      B(l + 1, y - 40, sitz - 2, 35, polster, rand);
+      R(l + 3, y - 38, sitz - 6, 2, i < 4 ? '#83c3be' : '#938ac4');
+      B(l + 5, y - 39, sitz - 10, 9, licht, holz);
+      R(l + 4, y - 8, 3, 10, ink); R(l + sitz - 7, y - 8, 3, 10, ink);
+      B(l, y - 14, sitz, 8, polster, rand);
+      R(l + 2, y - 13, sitz - 4, 2, i < 4 ? '#83c3be' : '#938ac4');
+      if (aktiv) A.uiIcon('heart', x - 3, y - 65);
+    }
+    // Erst Sitzende zeichnen, dann Laufende. Keine Position in der Spielwelt ändert sich.
+    for (const gang of [false, true]) for (const a of z.gaeste) {
+      const u = U.clamp((z.t - a.los) / a.dauer, 0, 1);
+      if ((u < 1) !== gang) continue;
+      const c = a.figur, v = U.clamp((u - 0.15) / 0.7, 0, 1);
+      const x = Math.round(sitzX(w, a.von) * (1 - v) + sitzX(w, a.platz) * v);
+      const fuss = y - (a.tier ? 13 : 4) + Math.round(Math.min(1, u * 6, (1 - u) * 6) * (a.tier ? 35 : 26));
+      c.mode = gang ? 'walk' : a.tier ? 'sit' : 'busy';
+      c.dir = gang ? Math.sign(a.platz - a.von) : a.platz % 2 ? -1 : 1;
+      c.anim = z.t * (gang ? 1.6 : 1);
+      c.emote = !gang && z.t - z.gruss < 1.5 && Math.floor(z.t * 5) % 2 ? { kind: 'wave', t: z.t - z.gruss } : null;
+      g.save();
+      try {
+        g.translate(x, fuss); g.scale(2, 2);
+        if (a.tier) PS.Pets.draw(S, c);
+        else A.drawChar(S, c);
+      } finally { g.restore(); }
+    }
+  }
+  function reiseBild(A, S, V, z) {
+    zeichneSzene(A, S, V, z);
+    if (!z.gaeste.length) return;
+    if (z.innen) abteilZeigen(A, S, z);
+    A.box(z.w - 35, 33, 24, 24, C.white);
+    A.uiIcon(z.innen ? 'zoomOut' : 'zoomIn', z.w - 26, 42);
+  }
+
   PS.Packs.addTo(ID, {
     // Zeit des Zwischenspiels in echter Zeit (läuft auch in der Pause weiter)
     tick(S, dt, realDt) { if (szene) szeneTick(realDt > 0 ? realDt : dt); },
@@ -549,12 +638,17 @@
             if (z && z.ziel) ankunftZeigen(S || PS.state, z);
           },
           down(p) {
+            if (szene && abteilTippen(szene, p)) return true;
             if (szene && szene.t - szene.tipp >= 0.6) {
               szene.tipp = szene.t;
               if (!p || !Number.isFinite(p.sx) || !Number.isFinite(p.sy)) return true;
               const e = reiseTreffer(szene, p);
               e.t = szene.t; szene.reaktion = e;
-              if (e.art === 'zug') { szene.gruss = szene.t; sfx(SND.horn, { volume: 0.7, pitch: U.rand(0.97, 1.03) }); }
+              if (e.art === 'zug') {
+                szene.gruss = szene.t;
+                sfx(SND.horn, { volume: 0.7, pitch: U.rand(0.97, 1.03) });
+                if (szene.gaeste.length && p.sx >= szene.w / 2 - 29) szene.innen = true;
+              }
               else if (e.art === 'kuh') sfx(SND.muh, { volume: 0.6 });
               else if (e.art === 'fluss') sfx('splash', { volume: 0.35 });
               else if (e.art === 'tunnel') sfx(SND.gong, { volume: 0.35 });
@@ -564,7 +658,7 @@
           },
           move() {},
           up() {},
-          draw(g, S, V) { if (szene) zeichneSzene(PS.Art, S, V, szene); },
+          draw(g, S, V) { if (szene) reiseBild(PS.Art, S, V, szene); },
         },
       },
     },

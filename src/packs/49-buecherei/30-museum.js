@@ -371,6 +371,10 @@
     puff(S, o, 'sparkle', r.x + 14, r.y, 3, { spread: 4 });
     const d = API.daten(S);
     d.funde = Math.min(1e6, d.funde + 1);
+    if (o.loc === ORT) {
+      d.vitrine = (d.vitrine | 0) | (1 << s.fund);
+      S._museumFund = { x: r.cx, y: r.y, ab: S.time, wert: s.fund };
+    }
     PS.emit(N('fund'), { S, c, o, fund: s.fund });
     return s.fund;
   }
@@ -394,5 +398,28 @@
 
   API.globusSchwung = globusSchwung;
   API.fund = fund;
-  PS.Packs.addTo(ID, { types, placements });
+  // Über der Ausgrabung füllt sich eine Vitrine, ohne Bodenfläche zu belegen.
+  const fundBilder = [
+    ['..ooo..', '.ooooo.', 'ooaoaoo', 'ooaoaoo', '.oaoao.', '..ooo..'],
+    ['..oooo.', '.oaaooo', '.oaooao', '.ooaaoo', 'aoooooa', 'aaaaaaa'],
+    ['.....gg', '...ggag', '..ggagg', '.ggagg.', '.gagg..', '.a.....'],
+    ['...b...', '..bbb..', '.pbbb.r', '.ppbbrr', '.ppbbrr', '.ppbbrr'],
+  ];
+  const fundFarben = { o: '#f8d6a1', a: '#8a6345', g: '#639c67', b: TUERKIS, p: LILA, r: ROSA };
+  function vitrine(a, S) {
+    const maske = S.ext[ID] && S.ext[ID].vitrine || 0;
+    const f = S._museumFund, t = f ? (S.time - f.ab) / 0.9 : 1;
+    a.box(426, 116, 48, 16, HOLZ);
+    a.R(427, 117, 46, 13, '#52687d');
+    a.R(426, 130, 48, 1, GOLD_H);
+    for (let i = 0; i < 4; i++) {
+      const x = 429 + 11 * i;
+      a.R(x - 1, 128, 9, 1, '#e1c387');
+      if (!(maske & (1 << i))) { a.R(x + 2, 123, 3, 2, '#8296a6'); continue; }
+      if (f && i === f.wert && t >= 0 && t < 1) {
+        a.map(Math.round(f.x + (x - f.x) * t), Math.round(f.y + (122 - f.y) * t - 10 * Math.sin(t * Math.PI)), fundBilder[i], fundFarben);
+      } else a.map(x, 122, fundBilder[i], fundFarben);
+    }
+  }
+  PS.Packs.addTo(ID, { types, placements, render: [{ id: N('vitrine'), loc: ORT, z: 55, draw: vitrine }] });
 })(globalThis.PS = globalThis.PS || {});

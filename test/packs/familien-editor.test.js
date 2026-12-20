@@ -656,3 +656,71 @@ test('Gründen (QA start-1): Hase mit allen Packs (Garten voll) kommt trotzdem, 
   assert.strictEqual(g.S.pets.filter((p) => p.species === 'haustiere:hase').length, 1);
   assert.deepStrictEqual(plain(g.PS.Packs.errors()), []);
 });
+
+
+test('Gründen: Lebensgeschichte durch Moduskarte wählen, Wechsel nur im Entwurf, keine automatischen Familienbande', () => {
+  const g = gruendenSpiel(), P = g.PS;
+  const V = Object.assign({}, H.VIEW, { viewW: 400, H: 216, scale: 2 });
+  P.UI.draw(P.Debug.countingContext(), g.S, V);
+  const karte = g.st.layout(V).modi[1];
+  P.UI.input.down(karte.x + karte.w / 2, karte.y + karte.h / 2);
+  P.UI.input.up(karte.x + karte.w / 2, karte.y + karte.h / 2);
+  assert.strictEqual(g.stand().modus, 'lebensgeschichte');
+  assert.strictEqual(P.Haushalt.modus(g.S), 'puppenstube', 'Moduswahl bis zum Einzug ist Entwurf');
+  for (const stage of ['erwachsen', 'erwachsen', 'kind']) g.st.dazu({ stage, look: LOOK, voice: { pitch: 235 } });
+  assert.strictEqual(g.st.weiter(g.S), true);
+  assert.strictEqual(g.st.weiter(g.S), true);
+  assert.strictEqual(g.st.weiter(g.S), true);
+  assert.strictEqual(g.stand().schritt, 3);
+  assert.strictEqual(g.st.weiter(g.S), true);
+  assert.strictEqual(P.Haushalt.modus(g.S), 'lebensgeschichte');
+  assert.strictEqual(g.S.chars.length, 3);
+  assert.ok(g.S.chars.every((c) => !c.fam.partner && c.fam.parents.length === 0));
+});
+
+test('Gründen: explizite Eltern und erwachsene Partner, unzulässige Kombinationen und entfernte Figur werden verworfen', () => {
+  const g = gruendenSpiel(), P = g.PS;
+  g.st.modusWahl('lebensgeschichte');
+  for (const stage of ['erwachsen', 'senior', 'erwachsen', 'kind']) g.st.dazu({ stage, look: LOOK, voice: { pitch: 235 } });
+  g.st.schritt(3);
+  assert.strictEqual(g.st.rolle('partner', 0, 3), false);
+  assert.strictEqual(g.st.rolle('partner', 0, 0), false);
+  assert.strictEqual(g.st.rolle('eltern', 0, 1), false);
+  assert.strictEqual(g.st.rolle('partner', 0, 1), true);
+  assert.strictEqual(g.st.rolle('partner', 0, 2), false);
+  assert.strictEqual(g.st.rolle('eltern', 3, 0), true);
+  assert.strictEqual(g.st.rolle('eltern', 2, 3), true);
+  assert.strictEqual(g.st.entfernen(2), true);
+  assert.deepStrictEqual(g.stand().rollen, { partner: [[0, 1]], eltern: [[2, 0]] });
+  const V = Object.assign({}, H.VIEW, { viewW: 400, H: 216, scale: 2 });
+  const tippe = (r) => {
+    P.UI.input.down(r.x + r.w / 2, r.y + r.h / 2);
+    P.UI.input.up(r.x + r.w / 2, r.y + r.h / 2);
+  };
+  P.UI.draw(P.Debug.countingContext(), g.S, V);
+  const L = g.st.layout(V);
+  tippe(L.roleSlots[0]); tippe(L.roleSlots[1]); tippe(L.roleButtons[0]);
+  assert.deepStrictEqual(g.stand().rollen.partner, [], 'erneut tippen löscht das Paar');
+  tippe(L.roleButtons[0]);
+  assert.deepStrictEqual(g.stand().rollen.partner, [[0, 1]], 'nur explizit wieder anlegen');
+  assert.deepStrictEqual(plain(P.Packs.errors()), []);
+  assert.strictEqual(g.st.einzug(g.S), true);
+  const [a, b, k] = g.S.chars;
+  assert.strictEqual(a.fam.partner, b.id);
+  assert.strictEqual(b.fam.partner, a.id);
+  assert.deepStrictEqual(plain(k.fam.parents), [a.id]);
+  const ladung = P.Save.apply(plain(P.Save.serialize(g.S)));
+  assert.strictEqual(P.Haushalt.modus(ladung), 'lebensgeschichte');
+  assert.strictEqual(ladung.chars[0].fam.partner, b.id);
+  assert.deepStrictEqual(plain(ladung.chars[2].fam.parents), [a.id]);
+});
+
+test('Gründen: Abbrechen nach Moduswahl und Rollen legt keinen Modus oder Figuren im Zustand an', () => {
+  const g = gruendenSpiel(), P = g.PS;
+  g.st.modusWahl('lebensgeschichte');
+  g.st.zufallsDazu(g.S);
+  g.st.abbrechen();
+  assert.strictEqual(P.Haushalt.modus(g.S), 'puppenstube');
+  assert.strictEqual(g.S.chars.length, 0);
+  assert.strictEqual(g.log.cancel, 1);
+});

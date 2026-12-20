@@ -362,11 +362,16 @@
 
   // Freies Bett für c (wie v0.1: Weg + Rauschen 0–60, +400 für ein Bett, das andere Phasen bevorzugen) oder null
   function freeBed(S, c, ctx) {
+    const wohnraum = PS.Haushalt.erweitert(S) && PS.Packs.api('wohnraum');
+    const wunsch = wohnraum && wohnraum.bett && PS.Packs.call('wohnraum', wohnraum.bett, S, c);
+    if (wunsch && ctx.objects.includes(wunsch) && canUse(S, c, wunsch)) return wunsch;
+    if (wunsch && wunsch.loc !== ctx.loc) return null;
     let bed = null, cost = Infinity;
     for (const o of ctx.objects) {
       if (!canUse(S, c, o)) continue;
       const u = T()[o.type].use;
       if (!isBed(o, u)) continue;
+      if (wohnraum && wohnraum.reserviert && PS.Packs.call('wohnraum', wohnraum.reserviert, S, c, o)) continue;
       if (bedReserved(S, c, o, u, ctx)) continue;
       let d = ctx.L.distance(c.level, c.x, o.level, o.x) + U.rand(0, 60);
       if (!prefers(c, u)) d += 400;
@@ -482,9 +487,13 @@
       plan(S, c, ctx) {
         // Dringlichkeit je Objekt: 2 = füllt ein Bedürfnis unter 20 auf (notfall), 1 = eins unter low (routine)
         let best = null, bestS = 0, bestLvl = 0;
+        const wohnraum = PS.Haushalt.erweitert(S) && PS.Packs.api('wohnraum');
+        const wunsch = wohnraum && wohnraum.bett && PS.Packs.call('wohnraum', wohnraum.bett, S, c);
         for (const o of ctx.objects) {
           if (!canUse(S, c, o)) continue;
           const u = T()[o.type].use, ads = Sim.adsOf(u);
+          if (wohnraum && isBed(o, u) && ((wunsch && wunsch !== o) ||
+              (wohnraum.reserviert && PS.Packs.call('wohnraum', wohnraum.reserviert, S, c, o)))) continue;
           let s = 0, lvl = 0;
           for (let k = 0; k < ads.names.length; k++) {
             const n = ads.names[k], g = ctx.urgency(c, n);

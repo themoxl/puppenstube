@@ -87,6 +87,8 @@ SPUREN = {
             "src/boot/main.js", "src/boot/zugang.js", "src/shell.html", "tools/audio-test.html", "tools/smoke/*",
             "src/core/63-spielauswahl.js",   # Spielauswahl (plan/05, Spur S2)
             "src/core/64-titel.js",          # Startbildschirm (plan/06, Spur T1)
+            # HD-10 (plan/13): Reise-Bedienung der Landkarte in 60-ui.js (Entscheidungstafel, Hinweiszeile)
+            "test/core/reise-bedienung.test.js",
         ],
         "tests": ["audio", "ton", "partikel", "render", "ui", "bedienung", "eltern", "debug", "smoke", "leistung",
                   "spielauswahl", "titel", "start",
@@ -97,12 +99,14 @@ SPUREN = {
         "name": "Orte und Reisen",
         "files": ["src/core/10-orte.js", "src/core/43-himmel.js", "src/packs/00-grundhaus/30-haus.js",
                   "test/fixtures/testort.js",
-                  "src/packs/00-grundhaus/50-hausfarbe.js"],   # Hausfarbe (plan/06, Spur T2)
+                  "src/packs/00-grundhaus/50-hausfarbe.js",    # Hausfarbe (plan/06, Spur T2)
+                  # HD-10 (plan/13): Reisegründe für die Rückmeldung (onDenied in PS.Loc.travel/travelGroup, 10-orte.js)
+                  "test/core/reise-feedback.test.js"],
         "tests": ["orte", "reisen", "himmel", "haus", "theme"],
     },
     "e": {
         "name": "Zeit, Leben und Tiere",
-        "files": ["src/core/11-kalender.js", "src/core/22-leben.js", "src/core/23-tiere.js", "src/packs/01-katze.js"],
+        "files": ["src/core/11-kalender.js", "src/core/22-leben.js", "src/core/22-haushalt.js", "src/core/23-tiere.js", "src/packs/01-katze.js"],
         "tests": ["kalender", "zeit", "leben", "tiere", "katze", "umwelt"],
     },
     # HD-Sprites (plan/04): neue Kerndateien aus H0/H1, nach hd-kern gepflegt vom Integrator

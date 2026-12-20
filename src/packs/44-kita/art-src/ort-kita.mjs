@@ -289,6 +289,53 @@ function ortKita() {
     }
   }
 
+  // --- Weiche Spielecken, Lichterkette, Regenbogen und Sterne über den Schlafmatten.
+  const stoff = [RAMPS.pink, RAMPS.orange, RAMPS.yellow, RAMPS.teal, RAMPS.blue, RAMPS.lilac];
+  for (let i=0; i<18; i++) {
+    const x = X(110 + 10*i), y = Y(129) + Math.round(8*Math.abs(Math.sin(i*Math.PI/9)));
+    const y2 = Y(129) + Math.round(8*Math.abs(Math.sin((i+1)*Math.PI/9)));
+    s.line(x,y,x+20,y2,BIRCH[1]);
+    for (let j=0; j<10; j++) s.rect(x+3+Math.floor(j/2),y+1+j,12-j,1,stoff[i%6][j<2?3:2]);
+  }
+  for (let i=0; i<6; i++) {
+    const r = 30-i*4;
+    for (let j=0; j<=r; j++) {
+      const dx = Math.round(Math.sqrt(r*r-j*j));
+      s.rect(X(157)-dx,Y(163)-j,dx*2+1,1,stoff[i][3]);
+    }
+  }
+  for (const x of [140,167]) {
+    s.ellipse(X(x),Y(164),8,4,CREAM[4]).ellipse(X(x+4),Y(162),6,5,CREAM[4]).ellipse(X(x+7),Y(164),6,3,CREAM[4]);
+  }
+  // Regenbogenteppich mit kurzen Fransen und Sitzkissen im Morgenkreis.
+  s.ellipse(X(132),gy-3,46,9,'pink1').ellipse(X(132),gy-5,46,8,'pink3').ellipse(X(132),gy-5,41,6,'orange4');
+  for (let i = 0; i < 8; i++) s.rect(X(118+i*4),gy+2,3,2,stoff[i%6][2]);
+  for (let i=0; i<3; i++) s.box(X(113+i*14),gy-17,21,11,stoff[3+i],{r:4});
+  // Setzkasten mit vielen kleinen Büchern über der Puppenecke.
+  s.box(X(192),Y(153),44,23,BIRCH,{r:2}).rect(X(193),Y(154),40,19,WOOD[1]);
+  for (let i=0; i<7; i++) {
+    const x=X(194)+i*5, y=Y(155)+i%3*3;
+    s.rect(x,y,5,16-i%3*3,stoff[i%6][2]).rect(x,y,1,16-i%3*3,stoff[i%6][3]).rect(x+1,y+3,3,2,CREAM[3]);
+  }
+  // Ein kleiner Halbmond, geraffte Vorhänge und ein Sternenmobile.
+  s.ellipse(X(306),Y(144),13,13,'yellow3').ellipse(X(309),Y(142),11,11,'lavender3');
+  s.box(X(314),Y(148),52,4,BIRCH,{r:1});
+  for(const x of [X(314),X(336)]) {
+    for (let i=0; i<40; i++) {
+      const w=4+Math.floor(Math.abs(20-i)/5);
+      s.rect(x+Math.floor((8-w)/2),Y(150)+i,w,1,'lilac2').rect(x+3,Y(150)+i,2,1,'lilac3');
+    }
+    s.rect(x+1,Y(160),6,3,'yellow3');
+  }
+  for (let j=0; j<3; j++) {
+    const x=X(345+j*5), y=Y(145+j%2*8);
+    s.line(x,Y(126),x,y,'cream3'); s.ascii(STAR_W,{x:'yellow2'},x-3,y);
+  }
+  for (let j=0; j<4; j++) {
+    const x=X(402+j*7), y=Y(152+(j%2)*3);
+    s.box(x,y,11,13,CREAM,{r:1}).rect(x+1,y+1,9,10,CREAM[4]);
+    s.ascii(ICON[['tri','ball','diamond','heart'][j]],{x:stoff[j][2]},x+2,y+3);
+  }
   // --- Grashalme und Blümchen draußen (vor Zaun und Stamm)
   for (let x = 2; x < W; x += 9) {
     if (x + 4 > BL - 4 && x < BR + 2) continue;               // innen deckt die Tapete die Halme

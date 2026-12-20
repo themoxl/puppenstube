@@ -1,0 +1,26 @@
+{
+ "frames": {
+  "ort.freizeitorte:markt": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:markt.eingang": {"frame":{"x":663,"y":626,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:markt.obst.p0": {"frame":{"x":669,"y":529,"w":134,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":134,"h":92},"sourceSize":{"w":134,"h":92},"duration":100},
+  "ort.freizeitorte:markt.obst.p1": {"frame":{"x":0,"y":626,"w":134,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":134,"h":92},"sourceSize":{"w":134,"h":92},"duration":100},
+  "ort.freizeitorte:markt.obst.p2": {"frame":{"x":135,"y":626,"w":134,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":134,"h":92},"sourceSize":{"w":134,"h":92},"duration":100},
+  "ort.freizeitorte:markt.blumen.p0": {"frame":{"x":270,"y":626,"w":130,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":92},"sourceSize":{"w":130,"h":92},"duration":100},
+  "ort.freizeitorte:markt.blumen.p1": {"frame":{"x":401,"y":626,"w":130,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":92},"sourceSize":{"w":130,"h":92},"duration":100},
+  "ort.freizeitorte:markt.blumen.p2": {"frame":{"x":532,"y":626,"w":130,"h":92},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":92},"sourceSize":{"w":130,"h":92},"duration":100},
+  "ort.freizeitorte:markt.verkaufsstand.p0": {"frame":{"x":0,"y":529,"w":222,"h":96},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":222,"h":96},"sourceSize":{"w":222,"h":96},"duration":100},
+  "ort.freizeitorte:markt.verkaufsstand.p1": {"frame":{"x":223,"y":529,"w":222,"h":96},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":222,"h":96},"sourceSize":{"w":222,"h":96},"duration":100},
+  "ort.freizeitorte:markt.verkaufsstand.p2": {"frame":{"x":446,"y":529,"w":222,"h":96},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":222,"h":96},"sourceSize":{"w":222,"h":96},"duration":100},
+  "ui.ort.freizeitorte:markt": {"frame":{"x":704,"y":626,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-markt.png",
+  "format": "RGBA8888",
+  "size": {"w":803,"h":718},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

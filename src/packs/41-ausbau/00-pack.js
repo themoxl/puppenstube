@@ -156,7 +156,9 @@
     const alt = [];
     for (const x of S.objects) if (x.type === BAUSTELLE && x.loc === st.loc) alt.push(x);
     for (const x of alt) { effekt(S, x, 'sparkle', 8, { spread: 12 }); weg(S, x); }
-    for (const m of st.moebel) {
+    const wohnraum = PS.Packs.api('wohnraum');
+    const moebel = wohnraum ? wohnraum.grundausstattung(S, n, st.moebel) : st.moebel;
+    for (const m of moebel) {
       if (objById(S, m.id)) continue;
       const neuO = neu(S, { id: m.id, type: m.type, loc: st.loc, level: 0, x: m.x });
       if (neuO) { neuO.state.wiggle = 0.6; effekt(S, neuO, 'sparkle', 5, { spread: 8 }); }

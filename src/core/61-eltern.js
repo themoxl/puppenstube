@@ -202,6 +202,15 @@
     // Spielzeugkiste (plan/07 §1.3 Nr. 4): räumt sofort alles Kram ein (52-kiste.js), lose Postkarten kommen ins
     // Album (weich über post.aufraeumen mit alle: true); die Antwort sagt, was diesmal geräumt wurde
     { id: 'kern:kiste', label: 'Kram in die Spielzeugkiste', order: 11, when: () => !!PS.Kiste, run: kramWeg },
+    { id: 'kern:spielweise', order: 30, when: () => !!PS.Haushalt && !!PS.state && !entwurf() && !gruendet(),
+      get label() { return PS.Haushalt.erweitert(PS.state) ? 'Lebensgeschichte → Puppenstube' : 'Puppenstube → Lebensgeschichte'; },
+      confirm: 'Spielweise wechseln? Figuren, Haus und Beziehungen bleiben erhalten. Noch einmal tippen.',
+      run(S) {
+        const m = PS.Haushalt.erweitert(S) ? 'puppenstube' : 'lebensgeschichte';
+        PS.Haushalt.setModus(S, m);
+        if (PS.Save) PS.Save.store(S);
+        return m === 'puppenstube' ? 'Puppenstube: einfach spielen.' : 'Lebensgeschichte: Beziehungen und eigene Lebenswege entdecken.';
+      } },
     { id: 'kern:vollbild', label: 'Vollbild an/aus', order: 40, run: fullscreen, when: fsSupported },
   ];   // Neues Spiel, Sichern und Laden stehen im Abschnitt „Spiele“
 
@@ -510,7 +519,7 @@
     };
     for (const sec of m.sections) {
       if (sec.pack !== 'kern') { einordnen(sec, find(sec.pack)); continue; }
-      const komfort = (s) => /^(ton|sparmodus|reduziert|bewegung|kontrast|lautstaerke|ruhi)/i.test(s.key);
+      const komfort = (s) => /^(ton|sparmodus|reduziert|bewegung|kontrast|lautstaerke|ruhi|beschriftung)/i.test(s.key);
       einordnen(Object.assign({}, sec, { settings: sec.settings.filter((s) => !komfort(s)) }), find('kern'));
       einordnen(Object.assign({}, sec, { settings: sec.settings.filter(komfort) }), groups.find((g) => g.id === 'komfort'));
     }

@@ -1,0 +1,29 @@
+{
+ "frames": {
+  "icon.beziehungen:buch": {"frame":{"x":0,"y":0,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:vorstellen": {"frame":{"x":15,"y":0,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:freundschaft": {"frame":{"x":30,"y":0,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:einladen": {"frame":{"x":45,"y":0,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:blumen": {"frame":{"x":0,"y":15,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:haendchen": {"frame":{"x":15,"y":15,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:paar": {"frame":{"x":30,"y":15,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:verloben": {"frame":{"x":45,"y":15,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:heiraten": {"frame":{"x":0,"y":30,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:trennen": {"frame":{"x":15,"y":30,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:zusammenziehen": {"frame":{"x":30,"y":30,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:adoptieren": {"frame":{"x":45,"y":30,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:date": {"frame":{"x":0,"y":45,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:zurueck": {"frame":{"x":15,"y":45,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100},
+  "icon.beziehungen:reise": {"frame":{"x":30,"y":45,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "beziehungen.png",
+  "format": "RGBA8888",
+  "size": {"w":59,"h":59},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

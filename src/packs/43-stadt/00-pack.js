@@ -699,6 +699,7 @@
       worldTapped(e) {
         if (!e || e.handled || e.loc !== LOC) return;
         const S = e.S;
+        if (api.strasseTippen(e)) { e.handled = true; return; }
         for (const o of S.objects) {
           if (locOf(o) !== LOC || (o.type !== T.kasse && o.type !== T.vitrine) || !(o.state.kz > 0 || o.state.open > 0)) continue;
           const s = o.state, r = rectOf(o), i = kundeIndex(s), k = s.kunde || 0;
@@ -728,6 +729,7 @@
     },
 
     loaded(S) {
+      api.erneuern(S);
       // Sticker der Praxis beim Album anmelden (weich, nur wenn es das Album gibt)
       const al = PS.Packs.api('album');
       if (al && typeof al.registriere === 'function') {

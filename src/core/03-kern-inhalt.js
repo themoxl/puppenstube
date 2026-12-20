@@ -37,6 +37,9 @@
     sparmodus: { label: 'Sparmodus (weniger Funkeln und Wolken, für ältere Tablets)', type: 'toggle', default: false },
     // plan/09: Standard ist der Knopf Landkarte unten links; an = zusätzlich die alte Ortsleiste (mit kleinen Köpfen)
     ortsleiste: { label: 'Ortsleiste links zeigen', type: 'toggle', default: false },
+    // hd-10 (plan/13, Kinderregel 03 §5: das Kind muss nie lesen): Wörter in Landkarte und Reise-Tafeln (HIERHIN …, Ortsnamen,
+    // „Mama → Zoo“) nur für Erwachsene; aus = nur Bilder und Köpfe (62-ui-zeichnen.js reiseText, bildZeile)
+    beschriftung: { label: 'Beschriftungen für Erwachsene (Ortsnamen und Wörter in Landkarte und Reise-Hinweisen)', type: 'toggle', default: false },
     // Möbel-Schloss (Wunsch der Eltern, plan/10 „einfacher Möbel-Schutz“): derselbe Zustand wie der Schloss-Knopf unten
     // links, je Spiel im Spielstand (S.ext.kern.moebelFrei); 61-eltern.js liest und setzt ihn über PS.UI.schloss
     moebelSchloss: { label: 'Möbel-Schloss zu (Möbel stehen fest; Spielzeug, Figuren und Tiere bleiben beweglich)', type: 'toggle', default: true },
@@ -138,7 +141,13 @@
     ui: { settings },
     // Möbel-Schloss (Wunsch der Eltern, Knopf unten links, 60-ui.js): je Spiel S.ext.kern = { moebelFrei: true }, solange
     // Möbel verschiebbar sind. Fehlt es (neue Spiele, alte Stände), stehen sie fest.
-    save: { sanitize: (d) => (d && d.moebelFrei === true ? { moebelFrei: true } : undefined) },
+    save: { sanitize(d) {
+      const out = {};
+      if (d && d.moebelFrei === true) out.moebelFrei = true;
+      if (d && (d.lebensmodus === 'puppenstube' || d.lebensmodus === 'lebensgeschichte')) out.lebensmodus = d.lebensmodus;
+      if (d && d.lebensgeschichteInit === true) out.lebensgeschichteInit = true;
+      return Object.keys(out).length ? out : undefined;
+    } },
     // Kernpflege (Entscheidung 15): Abstand zwischen zwei autonomen Ausflügen (Spielsekunden), 99-abstimmung stimmt ab
     tune: { ausflugAbstand: 90 },
   });

@@ -1,0 +1,36 @@
+{
+ "frames": {
+  "freizeitorte:vase": {"frame":{"x":117,"y":183,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "item.freizeitorte:vase": {"frame":{"x":142,"y":183,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "freizeitorte:vase.voll": {"frame":{"x":167,"y":183,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "item.freizeitorte:vase.voll": {"frame":{"x":192,"y":183,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "freizeitorte:strauss": {"frame":{"x":0,"y":226,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "item.freizeitorte:strauss": {"frame":{"x":25,"y":226,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "freizeitorte:holzzug": {"frame":{"x":50,"y":226,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "item.freizeitorte:holzzug": {"frame":{"x":75,"y":226,"w":24,"h":24},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":24},"sourceSize":{"w":24,"h":24},"duration":100},
+  "freizeitorte:feuer.0": {"frame":{"x":180,"y":122,"w":38,"h":42},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":42},"sourceSize":{"w":38,"h":42},"duration":100},
+  "freizeitorte:feuer.1": {"frame":{"x":0,"y":183,"w":38,"h":42},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":42},"sourceSize":{"w":38,"h":42},"duration":100},
+  "freizeitorte:feuer.2": {"frame":{"x":39,"y":183,"w":38,"h":42},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":42},"sourceSize":{"w":38,"h":42},"duration":100},
+  "freizeitorte:feuer.3": {"frame":{"x":78,"y":183,"w":38,"h":42},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":38,"h":42},"sourceSize":{"w":38,"h":42},"duration":100},
+  "freizeitorte:feuer.schein": {"frame":{"x":115,"y":122,"w":64,"h":54},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":54},"sourceSize":{"w":64,"h":54},"duration":100},
+  "freizeitorte:sterne.0": {"frame":{"x":0,"y":0,"w":114,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":114,"h":60},"sourceSize":{"w":114,"h":60},"duration":100},
+  "freizeitorte:sterne.1": {"frame":{"x":0,"y":61,"w":114,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":114,"h":60},"sourceSize":{"w":114,"h":60},"duration":100},
+  "freizeitorte:sterne.2": {"frame":{"x":0,"y":122,"w":114,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":114,"h":60},"sourceSize":{"w":114,"h":60},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "mitbringsel.png",
+  "format": "RGBA8888",
+  "size": {"w":218,"h":250},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"item.freizeitorte:vase","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":24,"h":24},"pivot":{"x":10,"y":17}}]},
+   {"name":"item.freizeitorte:vase.voll","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":24,"h":24},"pivot":{"x":10,"y":17}}]},
+   {"name":"item.freizeitorte:strauss","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":24,"h":24},"pivot":{"x":10,"y":17}}]},
+   {"name":"item.freizeitorte:holzzug","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":24,"h":24},"pivot":{"x":10,"y":17}}]},
+   {"name":"freizeitorte:feuer.schein","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":64,"h":54},"pivot":{"x":32,"y":54}}]}
+  ]
+ }
+}

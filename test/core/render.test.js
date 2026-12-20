@@ -28,6 +28,10 @@ test('Nahansicht vergrößert die Welt, nicht UI-Hooks oder Bedienoberfläche', 
   assert.deepStrictEqual(seen, [['welt', 176, 108, -32], ['ui', 352, 216]]);
   assert.ok(cc.log.some((v) => v.includes([56 * k, 20 * k, 6 * k, 6 * k, '#ff00ff'].join(','))));
   assert.ok(cc.log.some((v) => v.includes([38 * k, 42 * k, 3 * k, 3 * k, '#00ff88'].join(','))));
+  seen.length = 0;
+  PS.Render.frame(cc, S, { camX: 10, extra: 0, viewW: 352, H: 216, zoom: 1.5, zoomTop: 32 });
+  assert.deepStrictEqual(seen, [['welt', 235, 144, -32], ['ui', 352, 216]]);
+  assert.ok(cc.log.some((v) => v.includes([42 * k, 15 * k, 4.5 * k, 4.5 * k, '#ff00ff'].join(','))));
 });
 
 test('Standardnacht spart Innenräume aus dem Außenschleier aus', () => {

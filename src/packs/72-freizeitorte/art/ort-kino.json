@@ -1,0 +1,52 @@
+{
+ "frames": {
+  "ort.freizeitorte:kino": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:kino.eingang": {"frame":{"x":226,"y":684,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:kino.leinwand.wiese": {"frame":{"x":0,"y":529,"w":230,"h":154},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":230,"h":154},"sourceSize":{"w":230,"h":154},"duration":100},
+  "ort.freizeitorte:kino.leinwand.weltall": {"frame":{"x":231,"y":529,"w":230,"h":154},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":230,"h":154},"sourceSize":{"w":230,"h":154},"duration":100},
+  "ort.freizeitorte:kino.leinwand.meer": {"frame":{"x":462,"y":529,"w":230,"h":154},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":230,"h":154},"sourceSize":{"w":230,"h":154},"duration":100},
+  "ort.freizeitorte:kino.hase.0": {"frame":{"x":520,"y":684,"w":30,"h":30},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":30,"h":30},"sourceSize":{"w":30,"h":30},"duration":250},
+  "ort.freizeitorte:kino.hase.1": {"frame":{"x":551,"y":684,"w":30,"h":30},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":30,"h":30},"sourceSize":{"w":30,"h":30},"duration":250},
+  "ort.freizeitorte:kino.rakete.0": {"frame":{"x":470,"y":684,"w":24,"h":44},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":44},"sourceSize":{"w":24,"h":44},"duration":140},
+  "ort.freizeitorte:kino.rakete.1": {"frame":{"x":495,"y":684,"w":24,"h":44},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":44},"sourceSize":{"w":24,"h":44},"duration":140},
+  "ort.freizeitorte:kino.fisch.rosa.0": {"frame":{"x":582,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.fisch.rosa.1": {"frame":{"x":609,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.fisch.tuerkis.0": {"frame":{"x":636,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.fisch.tuerkis.1": {"frame":{"x":663,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.fisch.gelb.0": {"frame":{"x":690,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.fisch.gelb.1": {"frame":{"x":717,"y":684,"w":26,"h":18},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":26,"h":18},"sourceSize":{"w":26,"h":18},"duration":220},
+  "ort.freizeitorte:kino.sessel": {"frame":{"x":267,"y":684,"w":202,"h":54},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":202,"h":54},"sourceSize":{"w":202,"h":54},"duration":100},
+  "ort.freizeitorte:kino.popcorn.0": {"frame":{"x":693,"y":529,"w":112,"h":98},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":112,"h":98},"sourceSize":{"w":112,"h":98},"duration":260},
+  "ort.freizeitorte:kino.popcorn.1": {"frame":{"x":0,"y":684,"w":112,"h":98},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":112,"h":98},"sourceSize":{"w":112,"h":98},"duration":260},
+  "ort.freizeitorte:kino.popcorn.2": {"frame":{"x":113,"y":684,"w":112,"h":98},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":112,"h":98},"sourceSize":{"w":112,"h":98},"duration":260},
+  "ui.ort.freizeitorte:kino": {"frame":{"x":744,"y":684,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-kino.png",
+  "format": "RGBA8888",
+  "size": {"w":805,"h":782},
+  "scale": "1",
+  "frameTags": [
+   {"name":"ort.freizeitorte:kino.hase","from":5,"to":6,"direction":"forward"},
+   {"name":"ort.freizeitorte:kino.rakete","from":7,"to":8,"direction":"forward"},
+   {"name":"ort.freizeitorte:kino.fisch.rosa","from":9,"to":10,"direction":"forward"},
+   {"name":"ort.freizeitorte:kino.fisch.tuerkis","from":11,"to":12,"direction":"forward"},
+   {"name":"ort.freizeitorte:kino.fisch.gelb","from":13,"to":14,"direction":"forward"},
+   {"name":"ort.freizeitorte:kino.popcorn","from":16,"to":18,"direction":"forward"}
+  ],
+  "slices": [
+   {"name":"ort.freizeitorte:kino.hase.0","color":"#0000ffff","keys":[{"frame":5,"bounds":{"x":0,"y":0,"w":30,"h":30},"pivot":{"x":15,"y":29}}]},
+   {"name":"ort.freizeitorte:kino.hase.1","color":"#0000ffff","keys":[{"frame":6,"bounds":{"x":0,"y":0,"w":30,"h":30},"pivot":{"x":15,"y":29}}]},
+   {"name":"ort.freizeitorte:kino.rakete.0","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":24,"h":44},"pivot":{"x":12,"y":22}}]},
+   {"name":"ort.freizeitorte:kino.rakete.1","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":24,"h":44},"pivot":{"x":12,"y":22}}]},
+   {"name":"ort.freizeitorte:kino.fisch.rosa.0","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]},
+   {"name":"ort.freizeitorte:kino.fisch.rosa.1","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]},
+   {"name":"ort.freizeitorte:kino.fisch.tuerkis.0","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]},
+   {"name":"ort.freizeitorte:kino.fisch.tuerkis.1","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]},
+   {"name":"ort.freizeitorte:kino.fisch.gelb.0","color":"#0000ffff","keys":[{"frame":13,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]},
+   {"name":"ort.freizeitorte:kino.fisch.gelb.1","color":"#0000ffff","keys":[{"frame":14,"bounds":{"x":0,"y":0,"w":26,"h":18},"pivot":{"x":13,"y":9}}]}
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 // Puppenstube – Oberfläche zeichnen: Knöpfe, Bedürfnisse, Symbole, Bildtafel, Ortsknöpfe (PS.Art.uiButton, uiIcon,
 // needMeter, panelBox, tileBox, tabButton, pageDots, locButton, bigIcon, mapTile, mapButton, sendBadge, MAP_ICON).
 // Spur C. Maße nach 03 §5: Knöpfe 16×17, Knopf Landkarte 24×23 (plan/09), Symbole 7×7, Kacheln 48×44,
-// Seitenpunkte 2×2, aktiv gelb. Nur Rechtecke, kein Text.
+// Seitenpunkte 2×2, aktiv gelb. Nur Rechtecke; Text nur für Erwachsene hinter kern.beschriftung (reiseText, hd-10).
 // HD (plan/04 §8): Gibt es die Frames aus src/core-art/art/ui.* und symbole.* (PS.Sprites.has, Phase 1 fertig), zeichnet
 // die Oberfläche nur über A.spr bzw. PS.Sprites.draw/nine; Plätze, Maße und Trefferflächen bleiben logisch. Fehlen
 // sie (Node ohne Bilddaten, H1-B noch nicht da), zeichnen die Rechtecke wie bisher (Rückfall).
@@ -74,6 +74,7 @@
     prev: ['....k..', '...kk..', '..kkk..', '.kkkk..', '..kkk..', '...kk..', '....k..'],
     next: ['..k....', '..kk...', '..kkk..', '..kkkk.', '..kkk..', '..kk...', '..k....'],
     family: ['.kk.kk.', 'kkkkkkk', 'kkkkkkk', '.kk.kk.', '..k.k..', '.kkkkk.', 'kk.k.kk'],
+    eye: ['.......', '..kkk..', '.k...k.', 'k.kkk.k', '.k...k.', '..kkk..', '.......'],
     journey: ['.kkk...', 'kk.kk..', 'k...k..', '.kkk...', '..k.k..', '...kkk.', '..kkkkk'],
     director: ['kkkkkkk', 'k.k.k.k', 'kkkkkkk', 'k.....k', 'k..k..k', 'k.kkk.k', 'kkkkkkk'],
     check: ['......k', '.....kk', '....kk.', 'k..kk..', 'kkkk...', '.kk....', '.......'],
@@ -172,6 +173,12 @@
     uiButton(x, ty, name, active);
   }
 
+  // Das Vorzeichen zeigt die nächste Richtung, die drei Punkte zeigen die aktuelle Vergrößerung.
+  function zoomButton(x, y, zoom) {
+    uiButton(x, y, zoom === 2 ? 'zoomOut' : 'zoomIn', zoom > 1);
+    pageDots(x + 8, y + 12, 3, (zoom - 1) * 2);
+  }
+
   // Seitenpunkte 2×2 mit 2 px Abstand, mittig um cx; aktive Seite ink
   function pageDots(cx, y, n, cur) {
     if (n < 2) return;
@@ -257,6 +264,52 @@
     }
   }
 
+  const ortName = L => {
+    const k = (typeof L === 'string' ? L : L && L.id || '').split(':').pop();
+    return ({ kita: 'Kindergarten', buecherei: 'Bücherei', omahaus: 'Großeltern' })[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+  };
+  // Wörter nur für Erwachsene (plan/03 §5: das Kind muss nie lesen). Ortsnamen, Beschriftungen der Reise-Tafeln, Titel und
+  // Hinweiszeile (60-ui.js, hd-10) zeichnet reiseText nur mit der Eltern-Einstellung kern.beschriftung („Beschriftungen
+  // für Erwachsene“, Standard aus) – die einzige Textstelle dieser Datei. Ohne sie: Kacheln nur mit Symbol (mittig), statt
+  // Titel und Hinweis eine Bildzeile aus Köpfen, Ortsbildern und Symbolen (bildZeile).
+  const beschriftung = () => !!(PS.Settings && PS.Settings.get && PS.Settings.get('kern', 'beschriftung') === true);
+  function reiseText(t, x, y, w, size = 7) {
+    if (!t || !beschriftung()) return;
+    const g = A.g(); g.save();
+    Object.assign(g, { fillStyle: C.ink, font: '600 ' + size + 'px system-ui, sans-serif', textAlign: 'center', textBaseline: 'middle' });
+    g.fillText(t, x + w / 2, y, w); g.restore();
+  }
+  function reiseKachel(x, y, w, h, ic, t, u) {
+    const text = !!t && beschriftung();
+    bigIcon(ic, x + Math.round((w - 21) / 2), text ? y + 3 : y + Math.round((h - 21) / 2), 3);
+    if (!text) return;
+    reiseText(t, x + 2, y + h - (u ? 16 : 9), w - 4);
+    if (u) reiseText(u, x + 2, y + h - 7, w - 4, 6);
+  }
+  // Ortsbild eines Ortes für die Bildzeile: ui.ort.<Ort> bzw. icon.<Ort>, sonst das seiner Gruppe, sonst sein Symbol, sonst Haus
+  function ortBild(locId) {
+    const L = PS.Loc && PS.Loc.get(locId), M = L && L.group && L.group !== L.id ? PS.Loc.get(L.group) : null;
+    return locFrame(locId, L && L.icon) || (M && locFrame(M.id, M.icon)) || (L && L.icon) || (M && M.icon) || HOUSE_ICON;
+  }
+  // Bildzeile statt Wörtern: Teile { c } (Kopf einer Figur, Tier: Pfötchen), { ort } (Ortsbild) oder ein Symbol (Name aus
+  // UI_ICONS/icon.*, { rows, pal }), 2 px Abstand. bildBreite: Breite in logischen px; bildZeile: mittig in (x, y, w, h).
+  const teilBreite = (t) => (t && typeof t === 'object' && t.c ? (t.c.look ? PS.Sim.metricsOf(t.c).hw : 7) : 7);
+  function bildBreite(parts) {
+    let w = -2;
+    for (const t of parts || []) if (t) w += teilBreite(t) + 2;
+    return Math.max(0, w);
+  }
+  function bildZeile(parts, x, y, w, h) {
+    let px = x + Math.round((w - bildBreite(parts)) / 2);
+    const iy = y + Math.round((h - 7) / 2);
+    for (const t of parts || []) {
+      if (!t) continue;
+      if (typeof t === 'object' && t.c) { if (t.c.look) head(t.c, px, iy + 7); else paw(px, iy); }
+      else uiIcon(typeof t === 'object' && t.ort ? ortBild(t.ort) : t, px, iy);
+      px += teilBreite(t) + 2;
+    }
+  }
+
   // Kachel der Landkarte (48×44): Himmel oder fester Grund des Ortes, Boden, Ortssymbol 4-fach (ohne icon: Haus; roof:
   // Dach in der Hausfarbe des Spiels). Das Bild ist unbewegt (PS.Render.sprite); darüber der gelbe Rahmen des angezeigten
   // Ortes und wer dort ist (plan/09): bis 4 kleine Köpfe unten, bei mehr Plus und Perlen oben rechts, Tiere als Pfötchen
@@ -265,11 +318,14 @@
   function mapTile(x, y, w, h, key, ic, L, here, heads, pets, roof) {
     const sky = !L || L.sky !== false;
     const lf = locFrame(L && L.id, ic);                // Ortssymbol ui.ort.<locId> bzw. icon.<name> (plan/04 §8), sonst ic
-    const hd = (hasSpr('ui.ort.haus') ? ':hd' + (lf ? ':o' : '') : '') + (roof || '');   // Sprites erst nach dem Laden: eigener Zwischenspeicher
+    // Sprites erst nach dem Laden und Ortsname nur mit kern.beschriftung: je eigener Zwischenspeicher
+    const hd = (hasSpr('ui.ort.haus') ? ':hd' + (lf ? ':o' : '') : '') + (roof || '') + (beschriftung() ? ':t' : '');
     const sp = tiles[key + hd] || (tiles[key + hd] = PS.Render.sprite('karte:' + key + hd, w, h, (sx, sy) => {
-      R(sx + 2, sy + 2, w - 4, h - 12, sky ? C.skyDayBot : (L && L.bg) || C.slabDark);
-      R(sx + 2, sy + h - 12, w - 4, 8, sky ? C.grass : U.mix((L && L.bg) || C.slabDark, C.ink, 0.3));
-      bigIcon(lf || ic || HOUSE_ICON, sx + Math.round((w - 28) / 2), sy + 4, 4, roof);
+      R(sx + 2, sy + 2, w - 4, h - 19, sky ? C.skyDayBot : (L && L.bg) || C.slabDark);
+      R(sx + 2, sy + h - 17, w - 4, 6, sky ? C.grass : U.mix((L && L.bg) || C.slabDark, C.ink, 0.3));
+      R(sx + 2, sy + h - 11, w - 4, 8, CREAM);
+      bigIcon(lf || ic || HOUSE_ICON, sx + Math.round((w - 21) / 2), sy + 3, 3, roof);
+      reiseText(ortName(L || key), sx + 2, sy + h - 7, w - 4);
     }));
     sp.draw(x, y);
     if (here) { R(x, y, w, 2, C.yellow); R(x, y + h - 3, w, 2, C.yellow); R(x, y, 2, h - 1, C.yellow); R(x + w - 2, y, 2, h - 1, C.yellow); }
@@ -277,7 +333,7 @@
     let hw = -1;
     for (let i = 0; i < k; i++) hw += PS.Sim.metricsOf(heads[i]).hw + 1;
     let hx = x + Math.round((w - hw) / 2);
-    for (let i = 0; i < k; i++) hx += head(heads[i], hx, y + h - 4) + 1;
+    for (let i = 0; i < k; i++) hx += head(heads[i], hx, y + h - 12) + 1;
     if (n > 4) plusBeads(x + w - 3, y + 3, n - 4);
     if (pets > 0) paw(x + 3, y + 3);
   }
@@ -337,6 +393,7 @@
     }
   }
 
-  Object.assign(A, { uiButton, uiIcon, needMeter, panelBox, tileBox, tabButton, pageDots, locButton, priceBadge, bigIcon,
-    mapTile, mapButton, sendBadge, UI_ICONS, HOUSE_ICON, MAP_ICON, uiFrame: iconFrame });
+  Object.assign(A, { uiButton, uiIcon, needMeter, panelBox, tileBox, tabButton, pageDots, zoomButton, locButton, priceBadge, bigIcon,
+    mapTile, mapButton, sendBadge, ortName, reiseText, reiseKachel, beschriftung, bildBreite, bildZeile, UI_ICONS, HOUSE_ICON, MAP_ICON,
+    uiFrame: iconFrame });
 })(globalThis.PS = globalThis.PS || {});

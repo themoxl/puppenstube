@@ -1392,7 +1392,7 @@
         visible() { return true; },
         active(S) { const a = S && S._album; return !!(a && a.knips && !a.knips.auto && S.time - a.knips.t < 0.6); },
         press(S, V) {
-          const zoom = V.zoom === 2 ? 2 : 1, w = V.viewW / zoom, h = (V.H || PS.H) / zoom;
+          const zoom = V.zoom || 1, w = V.viewW / zoom, h = (V.H || PS.H) / zoom;
           const L = PS.Loc.get(V.loc);
           const level = zoom > 1 && L && L.levels.length > 1
             ? L.landing(V.camX + w / 2, (V.zoomTop || 0) + h / 2).level : undefined;

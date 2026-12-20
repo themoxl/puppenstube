@@ -1,0 +1,15 @@
+{
+ "frames": {
+  "ort.kita:schule": {"frame":{"x":0,"y":0,"w":960,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":960,"h":528},"sourceSize":{"w":960,"h":528},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-schule.png",
+  "format": "RGBA8888",
+  "size": {"w":960,"h":528},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

@@ -160,6 +160,17 @@
     return it && ZUTATEN.indexOf(it.zutat) >= 0 ? it.zutat : null;
   }
   const istZutat = (x) => zutatVon(x) !== null;
+  // Typen und Items der aktivierten Registry ändern ihre Zutaten-Tags nicht im Spiel.
+  // Nur die Sekundensuche benutzt den Index; die öffentliche API bleibt dynamisch.
+  let zutatIndex = null;
+  function zutatImIndex(o) {
+    if (!zutatIndex) {
+      zutatIndex = Object.create(null);
+      for (const id of Object.keys(PS.R.types)) zutatIndex[id] = zutatVon(id);
+    }
+    const z = zutatIndex[o.type];
+    return z === undefined ? zutatVon(o) : z;
+  }
 
   // Belegte Plätze (o.occ, Laufzeitfeld des Kerns)
   function besetzt(o) {
@@ -358,14 +369,14 @@
   }
 
   // Zutat-Ding auf einer Arbeitsplatte losgelassen? Dann kommt es in die Schüssel.
-  function pruefeAbgelegt(S, z) {
-    if (z.held || z.fallY != null || !istZutat(z)) return false;
+  function pruefeAbgelegt(S, z, zutat = zutatVon(z)) {
+    if (z.held || z.fallY != null || !zutat) return false;
     const rz = rectOf(z), cx = rz.x + rz.w / 2;
     for (const o of S.objects) {
       if (o.type !== T_PLATTE || o.held || !sameLoc(o, z) || o.level !== z.level) continue;
       if (cx < o.x - 2 || cx > o.x + typeOf(o).w + 2) continue;
       if (schuessel(o).length >= 3) { o.state.wiggle = 1; return false; }
-      if (inDieSchuessel(S, o, zutatVon(z))) { PS.World.removeObject(S, z.id); return true; }
+      if (inDieSchuessel(S, o, zutat)) { PS.World.removeObject(S, z.id); return true; }
     }
     return false;
   }
@@ -1548,7 +1559,10 @@
       }
       for (let i = S.objects.length - 1; i >= 0; i--) {
         const o = S.objects[i];
-        if (o) pruefeAbgelegt(S, o);
+        if (o && !o.held && o.fallY == null) {
+          const z = zutatImIndex(o);
+          if (z) pruefeAbgelegt(S, o, z);
+        }
       }
     },
 

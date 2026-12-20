@@ -1,48 +1,5 @@
 // Pack „Bahnhof & Zugfahrt“ (bahnhof, Welle 5, L, neuer Ort). Ordner-Pack; diese Datei registriert das Pack.
-// ENTWURF (01 hat für Welle 5 keinen Block; Stil wie #10 spielplatz und #16 fahrzeuge):
-// *Kleiner Bahnhof mit Fahrkartenautomat, freundlichem Schaffner, Bänken und Uhr. Ein roter Zug fährt ein, Türen
-//  auf, Figuren steigen ein, der Schaffner pfeift, los geht's: Felder mit Kühen, Brücke, Tunnel mit Lichtern, Ankunft
-//  am Ziel (zu Hause, Strand, Oma und Opa, Zoo … was es gibt).*
-// Ort 'bahnhof' 520 px, eine Ebene (Bahnsteig, Boden 190), draußen; links Gebäude mit Vordach (Ankunft), Gleis mit
-// Oberleitung, rechts Signal. Hin: Ortsleiste oder von selbst; zurück: Zug, Tür (Portal), Ortsleiste, kern:heimweh.
-// Ding (B×H) | Tippen (ohne Figur) | Mit Figur | Bed.
-// zug 150×34 fest | hupt, Fahrgäste winken; fehlt er: wird gerufen | Zieltafel, dann einsteigen (ziehen/antippen) | S
-// automat 16×28 | Fahrkarte springt heraus | Fahrkarte (1 Münze, fehlt sie: geschenkt) | S
-// schaffner 12×26 | pfeift, Kelle hoch: Zug fährt ab bzw. kommt | plaudern, bekommt Kelle | S
-// bank 26×10 ×2 | wackelt | sitzen | E
-// uhr 12×36 (zeigt die Spielzeit) | Gong | – ;  signal 10×34 fest | Klick, ruft den Zug | –
-// anzeiger 30×14 Wand (Bild des Ziels) | Bildtafel der Ziele, sonst nächstes Ziel | –
-// laterne 10×30 ×2 | Licht (nachts von selbst) | – ;  gepaeckwagen 22×14 | Koffer hüpfen | Kofferreiten | S
-// ausgang 22×34 fest (Tür des Gebäudes, Portal nach Hause) | Tür wackelt | geht nach Hause | –
-// Hand-Dinge: fahrkarte (zeigen; der Schaffner knipst sie beim Einsteigen), kelle (pfeifen: Zug fährt ab oder
-// kommt; dazu Schaffnermütze über charLayers).
-// Zug: alle ≈ 45 Spielsekunden (gerufen sofort), steht ≈ 22 s, fährt ab. Einsteigen = Reise mit dem Zug als
-// via-Objekt (Cmd.travel/travelGroup, 02 §4.12): zur Tür, Kopf im Fenster, Abfahrt, Ankunft am Ziel. Hat das Kind
-// jemanden geschickt, folgt das Zwischenspiel (UI-Modus 'bahnhof:reise', tune.fahrt s). Ziele: Hauptorte außer dem
-// Bahnhof (PS.Loc.list), zu Hause zuerst; das Kind wählt an der Anzeigetafel, sonst wechselt das Ziel je Zug. Steht kein Zug
-// da, wird er gerufen und die Figur steigt ein, sobald er hält. Fahren ist immer gratis. Kein Scheitern.
-// Welle B (zug-1 … 11): Das Ziel gehört dem Zug (gilt bei der Abfahrt). Ziehen auf den Zug öffnet die Zieltafel
-// (40-tafel), solange sie offen ist, wartet er. Reiseuhr ab der Abfahrt. Wartende stehen winkend neben der Tür (busy
-// bahnhof:warten). Tiere wie Figuren. Nach einer Fahrt des Kindes zeigt der Zug „nach Hause“ (Rückfahrkarte).
-// Aktionen: bahnhof:hinfahren (Kinder nur mit Erwachsenen), bahnhof:mitfahren (Erwachsene, Kinder kommen mit); beide
-// nach der Ausflugsregel des Kerns (PS.Loc.excursionOk: Schalter kern.ausfluege, heim geht immer). bahnhof:winken,
-// bahnhof:tschutschu (Eisenbahn spielen; im Miteinander-Rad nur für zwei Kinder am selben Ort).
-// Töne (bahnhof:…): train_horn train_roll train_brake door_chime announce_chime whistle ticket_print ticket_punch
-// clock_gong signal_click cow_moo cart_roll pigeon_coo. Partikel: karte, pfiff.
-// Systeme: gef (aufgeregt, verspielt, stolz), geld (Fahrkarte), ring. Elternmenü: Fahrkarte (Ausflüge: Kern-Schalter).
-// Dateien: 00-pack (Logik, Fahrplan, Einsteigen, Aktionen, Töne, Symbole, Spielstand, api), 10-ort (Ort, Kulisse,
-// Nachtlichter), 20-dinge (Dinge, Hand-Dinge, Posen, Mütze, Aufstellung), 30-reise (Zugfahrt, Kamera am Ziel),
-// 40-tafel (Zieltafel, Ablage-Hinweis beim Tragen).
-// Bietet: Ereignisse bahnhof:einfahrt {S, o}, bahnhof:abfahrt {S, o, ziel, ids, tiere}, bahnhof:angekommen {S, c, ziel};
-//   api: ORT, T, TAFEL, ziele, ziel, zielJetzt, zielSetzen, zielWeiter, zug, zugRufen, einsteigen(S, c, {vomKind, zug}),
-//   tierEinsteigen(S, pet, {zug}), abfahren, fahrkartePreis, karteGeben, reiseZeigen(S, {ziel, ids}),
-//   zielTafel(S, {zug, fahrer, tier, beiWahl}), zeichneZug, ortsBild, daten.
-// Nutzt: PS.Loc, PS.Sim (Cmd.travel travelGroup walkTo busy give take puff sfx later say isVisible), PS.UI (panel,
-//   pushMode, popMode, mode, showLocation), PS.Cal, PS.Env, PS.Wallet, PS.Feelings, PS.Life, PS.Settings;
-//   Ereignisse locationEnter (mit via), itemUsed, petDropped, dayStart, nightStart.
-// Optional (nur Dienste bzw. PS.Loc): geld gefuehle miteinander wetter strand grosseltern zoo bauernhof stadt.
-// Kern-Wünsche: Portal mit pick als Rückfrage ans Pack (heute: use + receive); Ziel-Auswahl der Bildtafel bei
-//   ausgewählter Figur. „Im Zug“ = Reise-Phase nach 'walk' (c.travel.phase, core-v2).
+// Fahrplan, Einsteigen und Aktionen. Bedienung und API in README.md.
 (function (PS) {
   'use strict';
   const U = PS.U, C = PS.C;

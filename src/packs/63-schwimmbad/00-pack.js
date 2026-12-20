@@ -4,7 +4,7 @@
 // *Hallenbad mit hellen Fliesen: Planschbecken mit kleiner Elefantenrutsche, große blaue Rutsche (Wusch und
 //  Platsch), sanftes Wellenbecken, Schwimmen mit Schwimmflügeln, Ringe tauchen, Umkleidekabinen, warme Dusche,
 //  Kiosk mit Handtuch und Snacks, Bademeisterstuhl.*
-// Ort 'schwimmbad': 640 px, eine Ebene (Boden 190, Decke 64), drinnen (kein Himmel, Fenster oben). Hin über
+// Ort 'schwimmbad': 640 px, eine Ebene (Boden 158, Decke 64), drinnen (kein Himmel, Fenster oben). Hin über
 // Ortsleiste bzw. Landkarte oder von selbst (Ausflug nach der Kern-Regel PS.Loc.excursionOk); zurück durch die
 // Glastür, nach einer Weile mit schwimmbad:heimgehen oder abends mit kern:heimweg. Die Becken liegen im Boden:
 // Figuren im Wasser zeigen Kopf und Schultern (Pose behind, anchor), das Wasser bleibt flach, alle stehen sicher
@@ -74,10 +74,10 @@
   const T = {
     eingang: N('eingang'), kiosk: N('kiosk'), kabine: N('kabine'), dusche: N('dusche'), elefant: N('elefant'),
     planschbecken: N('planschbecken'), rutsche: N('rutsche'), becken: N('becken'), hochstuhl: N('hochstuhl'),
-    wellenbecken: N('wellenbecken'), liege: N('liege'), lampe: N('lampe'), wegweiser: N('wegweiser'),
+    wellenbecken: N('wellenbecken'), sprungbrett: N('sprungbrett'), liege: N('liege'), lampe: N('lampe'), wegweiser: N('wegweiser'),
   };
   // Wasser, in dem man schwimmt (Badezeug nötig)
-  const WASSER = { [T.becken]: 1, [T.wellenbecken]: 1, [T.planschbecken]: 1, [T.rutsche]: 1, [T.elefant]: 1 };
+  const WASSER = { [T.becken]: 1, [T.wellenbecken]: 1, [T.planschbecken]: 1, [T.rutsche]: 1, [T.elefant]: 1, [T.sprungbrett]: 1 };
 
   // Badezeug-Farben (Reihenfolge = Durchwechseln an der Kabine; nur hinten anhängen)
   const BADEZEUG = [C.red, C.blue, C.yellow, C.pink, C.teal, C.purple];

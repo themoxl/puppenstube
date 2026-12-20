@@ -171,7 +171,7 @@
     locations: [{
       id: ORT, order: 47, group: null,
       icon: PS.Packs.def(ID).icons[N('giraffe')],
-      width: BREITE, fitW: 352,
+      width: BREITE, fitW: 352, focusX: 100,   // Tor, Tierkarte und Streichelhof zuerst
       levels: [{ floorY: BODEN, ceilY: null, walk: [6, BREITE - 6] }],
       stairs: [], rooms: [], hotspots: [],
       entry: { level: 0, x: 22 },

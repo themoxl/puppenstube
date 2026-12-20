@@ -7,7 +7,7 @@
   const U = PS.U, C = PS.C;
   const ID = 'schwimmbad', ORT = 'schwimmbad';
   const N = (k) => ID + ':' + k;
-  const BREITE = 640, BODEN = 190, DECKE = 64;
+  const BREITE = 640, BODEN = 158, DECKE = 64;
   const LAMPE = N('lampe');
   const BECKEN = { [N('becken')]: 1, [N('wellenbecken')]: 1, [N('planschbecken')]: 1 };
 
@@ -64,10 +64,10 @@
     fisch(A, 236, 124, 0); fisch(A, 252, 130, 1); fisch(A, 360, 120, 2); fisch(A, 470, 128, 0); fisch(A, 598, 118, 1);
     palme(A, 604); palme(A, 628);
     // Boden: Fliesen
-    A.R(0, BODEN, BREITE, 40, BODEN_COL);
+    A.R(0, BODEN, BREITE, PS.H - BODEN, BODEN_COL);
     A.R(0, BODEN, BREITE, 1, BODEN_D);
-    for (let x = 6; x < BREITE; x += 12) A.R(x, BODEN + 1, 1, 30, BODEN_FUGE);
-    A.R(0, BODEN + 10, BREITE, 1, BODEN_FUGE); A.R(0, BODEN + 21, BREITE, 1, BODEN_FUGE);
+    for (let x = 6; x < BREITE; x += 12) A.R(x, BODEN + 1, 1, PS.H - BODEN, BODEN_FUGE);
+    for (let y = BODEN + 10; y < PS.H; y += 11) A.R(0, y, BREITE, 1, BODEN_FUGE);
   }
 
   // HD-Ortsbild (plan/04 §7, Blatt art/ort-schwimmbad.json): ort.schwimmbad enthält die Kulisse samt Oberlichtern und
@@ -188,6 +188,7 @@
     P('becken', 'becken', 262),
     P('hochstuhl', 'hochstuhl', 394),
     P('wellenbecken', 'wellenbecken', 416),
+    P('sprungbrett', 'sprungbrett', 416),
     P('liege1', 'liege', 530),
     P('liege2', 'liege', 566),
     P('lampe1', 'lampe', 60),

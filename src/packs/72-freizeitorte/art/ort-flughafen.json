@@ -1,0 +1,49 @@
+{
+ "frames": {
+  "ort.freizeitorte:flughafen": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:flughafen.eingang": {"frame":{"x":486,"y":833,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:flughafen.gepaeck.rosa": {"frame":{"x":0,"y":833,"w":128,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":128,"h":68},"sourceSize":{"w":128,"h":68},"duration":100},
+  "ort.freizeitorte:flughafen.gepaeck.blau": {"frame":{"x":129,"y":833,"w":128,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":128,"h":68},"sourceSize":{"w":128,"h":68},"duration":100},
+  "ort.freizeitorte:flughafen.gepaeck.tuerkis": {"frame":{"x":258,"y":833,"w":128,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":128,"h":68},"sourceSize":{"w":128,"h":68},"duration":100},
+  "ort.freizeitorte:flughafen.flugtafel.camping": {"frame":{"x":259,"y":714,"w":122,"h":108},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":108},"sourceSize":{"w":122,"h":108},"duration":100},
+  "ort.freizeitorte:flughafen.flugtafel.hotel": {"frame":{"x":382,"y":714,"w":122,"h":108},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":108},"sourceSize":{"w":122,"h":108},"duration":100},
+  "ort.freizeitorte:flughafen.flugtafel.markt": {"frame":{"x":505,"y":714,"w":122,"h":108},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":108},"sourceSize":{"w":122,"h":108},"duration":100},
+  "ort.freizeitorte:flughafen.flugtafel.atelier": {"frame":{"x":628,"y":714,"w":122,"h":108},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":108},"sourceSize":{"w":122,"h":108},"duration":100},
+  "ort.freizeitorte:flughafen.flugzeug": {"frame":{"x":481,"y":529,"w":258,"h":118},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":258,"h":118},"sourceSize":{"w":258,"h":118},"duration":100},
+  "ort.freizeitorte:flughafen.flugzeug.nacht": {"frame":{"x":0,"y":714,"w":258,"h":118},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":258,"h":118},"sourceSize":{"w":258,"h":118},"duration":100},
+  "ort.freizeitorte:flughafen.jet": {"frame":{"x":527,"y":833,"w":172,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":172,"h":60},"sourceSize":{"w":172,"h":60},"duration":100},
+  "ort.freizeitorte:flughafen.jet.nacht": {"frame":{"x":700,"y":833,"w":172,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":172,"h":60},"sourceSize":{"w":172,"h":60},"duration":100},
+  "ort.freizeitorte:flughafen.treppe": {"frame":{"x":293,"y":902,"w":36,"h":28},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":36,"h":28},"sourceSize":{"w":36,"h":28},"duration":100},
+  "ort.freizeitorte:flughafen.schalter": {"frame":{"x":387,"y":833,"w":98,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":98,"h":68},"sourceSize":{"w":98,"h":68},"duration":100},
+  "ort.freizeitorte:flughafen.kontrolle": {"frame":{"x":751,"y":714,"w":32,"h":72},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":32,"h":72},"sourceSize":{"w":32,"h":72},"duration":100},
+  "ort.freizeitorte:flughafen.kontrolle.gruen": {"frame":{"x":784,"y":714,"w":32,"h":72},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":32,"h":72},"sourceSize":{"w":32,"h":72},"duration":100},
+  "ort.freizeitorte:flughafen.reise": {"frame":{"x":0,"y":529,"w":480,"h":184},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":480,"h":184},"sourceSize":{"w":480,"h":184},"duration":100},
+  "ort.freizeitorte:flughafen.wolke": {"frame":{"x":0,"y":902,"w":128,"h":48},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":128,"h":48},"sourceSize":{"w":128,"h":48},"duration":100},
+  "ort.freizeitorte:flughafen.ziel.camping": {"frame":{"x":129,"y":902,"w":40,"h":28},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":28},"sourceSize":{"w":40,"h":28},"duration":100},
+  "ort.freizeitorte:flughafen.ziel.hotel": {"frame":{"x":170,"y":902,"w":40,"h":28},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":28},"sourceSize":{"w":40,"h":28},"duration":100},
+  "ort.freizeitorte:flughafen.ziel.markt": {"frame":{"x":211,"y":902,"w":40,"h":28},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":28},"sourceSize":{"w":40,"h":28},"duration":100},
+  "ort.freizeitorte:flughafen.ziel.atelier": {"frame":{"x":252,"y":902,"w":40,"h":28},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":28},"sourceSize":{"w":40,"h":28},"duration":100},
+  "ui.ort.freizeitorte:flughafen": {"frame":{"x":330,"y":902,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-flughafen.png",
+  "format": "RGBA8888",
+  "size": {"w":872,"h":950},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.freizeitorte:flughafen.jet","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":172,"h":60},"pivot":{"x":86,"y":60}}]},
+   {"name":"ort.freizeitorte:flughafen.jet.nacht","color":"#0000ffff","keys":[{"frame":12,"bounds":{"x":0,"y":0,"w":172,"h":60},"pivot":{"x":86,"y":60}}]},
+   {"name":"ort.freizeitorte:flughafen.treppe","color":"#0000ffff","keys":[{"frame":13,"bounds":{"x":0,"y":0,"w":36,"h":28},"pivot":{"x":0,"y":28}}]},
+   {"name":"ort.freizeitorte:flughafen.schalter","color":"#0000ffff","keys":[{"frame":14,"bounds":{"x":0,"y":0,"w":98,"h":68},"pivot":{"x":0,"y":68}}]},
+   {"name":"ort.freizeitorte:flughafen.reise","color":"#0000ffff","keys":[{"frame":17,"bounds":{"x":0,"y":0,"w":480,"h":184},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:flughafen.wolke","color":"#0000ffff","keys":[{"frame":18,"bounds":{"x":0,"y":0,"w":128,"h":48},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:flughafen.ziel.camping","color":"#0000ffff","keys":[{"frame":19,"bounds":{"x":0,"y":0,"w":40,"h":28},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:flughafen.ziel.hotel","color":"#0000ffff","keys":[{"frame":20,"bounds":{"x":0,"y":0,"w":40,"h":28},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:flughafen.ziel.markt","color":"#0000ffff","keys":[{"frame":21,"bounds":{"x":0,"y":0,"w":40,"h":28},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:flughafen.ziel.atelier","color":"#0000ffff","keys":[{"frame":22,"bounds":{"x":0,"y":0,"w":40,"h":28},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "frames": {
+  "ort.freizeitorte:hotel": {"frame":{"x":0,"y":0,"w":1240,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":1240,"h":528},"sourceSize":{"w":1240,"h":528},"duration":100},
+  "ort.freizeitorte:hotel.anbau.nacht": {"frame":{"x":605,"y":529,"w":74,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":74,"h":106},"sourceSize":{"w":74,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.pool": {"frame":{"x":262,"y":636,"w":202,"h":68},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":202,"h":68},"sourceSize":{"w":202,"h":68},"duration":100},
+  "ort.freizeitorte:hotel.ball": {"frame":{"x":742,"y":709,"w":16,"h":16},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":16,"h":16},"sourceSize":{"w":16,"h":16},"duration":100},
+  "ort.freizeitorte:hotel.fruehstueck.0": {"frame":{"x":506,"y":636,"w":176,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":176,"h":60},"sourceSize":{"w":176,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.fruehstueck.1": {"frame":{"x":683,"y":636,"w":176,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":176,"h":60},"sourceSize":{"w":176,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.fruehstueck.2": {"frame":{"x":860,"y":636,"w":176,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":176,"h":60},"sourceSize":{"w":176,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.fenster1.nacht": {"frame":{"x":680,"y":529,"w":74,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":74,"h":106},"sourceSize":{"w":74,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.fenster2.nacht": {"frame":{"x":755,"y":529,"w":74,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":74,"h":106},"sourceSize":{"w":74,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.fenster3.nacht": {"frame":{"x":830,"y":529,"w":74,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":74,"h":106},"sourceSize":{"w":74,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.fenster4.nacht": {"frame":{"x":905,"y":529,"w":74,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":74,"h":106},"sourceSize":{"w":74,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.gaube.nacht": {"frame":{"x":721,"y":709,"w":20,"h":20},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":20,"h":20},"sourceSize":{"w":20,"h":20},"duration":100},
+  "ort.freizeitorte:hotel.eingang": {"frame":{"x":465,"y":636,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:hotel.koffer.rosa": {"frame":{"x":580,"y":709,"w":46,"h":46},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":46,"h":46},"sourceSize":{"w":46,"h":46},"duration":100},
+  "ort.freizeitorte:hotel.koffer.blau": {"frame":{"x":627,"y":709,"w":46,"h":46},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":46,"h":46},"sourceSize":{"w":46,"h":46},"duration":100},
+  "ort.freizeitorte:hotel.koffer.tuerkis": {"frame":{"x":674,"y":709,"w":46,"h":46},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":46,"h":46},"sourceSize":{"w":46,"h":46},"duration":100},
+  "ort.freizeitorte:hotel.rezeption.rosa": {"frame":{"x":980,"y":529,"w":130,"h":72},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":72},"sourceSize":{"w":130,"h":72},"duration":100},
+  "ort.freizeitorte:hotel.rezeption.tuerkis": {"frame":{"x":0,"y":636,"w":130,"h":72},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":72},"sourceSize":{"w":130,"h":72},"duration":100},
+  "ort.freizeitorte:hotel.rezeption.gelb": {"frame":{"x":131,"y":636,"w":130,"h":72},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":130,"h":72},"sourceSize":{"w":130,"h":72},"duration":100},
+  "ort.freizeitorte:hotel.zimmer.rosa": {"frame":{"x":0,"y":529,"w":120,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":106},"sourceSize":{"w":120,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.zimmer.tuerkis": {"frame":{"x":121,"y":529,"w":120,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":106},"sourceSize":{"w":120,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.zimmer.gelb": {"frame":{"x":242,"y":529,"w":120,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":106},"sourceSize":{"w":120,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.zimmer.blau": {"frame":{"x":363,"y":529,"w":120,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":106},"sourceSize":{"w":120,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.zimmer.lila": {"frame":{"x":484,"y":529,"w":120,"h":106},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":106},"sourceSize":{"w":120,"h":106},"duration":100},
+  "ort.freizeitorte:hotel.bett.rosa": {"frame":{"x":1037,"y":636,"w":144,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":144,"h":60},"sourceSize":{"w":144,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.bett.tuerkis": {"frame":{"x":0,"y":709,"w":144,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":144,"h":60},"sourceSize":{"w":144,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.bett.gelb": {"frame":{"x":145,"y":709,"w":144,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":144,"h":60},"sourceSize":{"w":144,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.bett.blau": {"frame":{"x":290,"y":709,"w":144,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":144,"h":60},"sourceSize":{"w":144,"h":60},"duration":100},
+  "ort.freizeitorte:hotel.bett.lila": {"frame":{"x":435,"y":709,"w":144,"h":60},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":144,"h":60},"sourceSize":{"w":144,"h":60},"duration":100},
+  "ui.ort.freizeitorte:hotel": {"frame":{"x":759,"y":709,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-hotel.png",
+  "format": "RGBA8888",
+  "size": {"w":1240,"h":769},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.freizeitorte:hotel.anbau.nacht","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":74,"h":106},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:hotel.fenster1.nacht","color":"#0000ffff","keys":[{"frame":7,"bounds":{"x":0,"y":0,"w":74,"h":106},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:hotel.fenster2.nacht","color":"#0000ffff","keys":[{"frame":8,"bounds":{"x":0,"y":0,"w":74,"h":106},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:hotel.fenster3.nacht","color":"#0000ffff","keys":[{"frame":9,"bounds":{"x":0,"y":0,"w":74,"h":106},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:hotel.fenster4.nacht","color":"#0000ffff","keys":[{"frame":10,"bounds":{"x":0,"y":0,"w":74,"h":106},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:hotel.gaube.nacht","color":"#0000ffff","keys":[{"frame":11,"bounds":{"x":0,"y":0,"w":20,"h":20},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

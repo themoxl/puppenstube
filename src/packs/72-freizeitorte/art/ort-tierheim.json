@@ -1,0 +1,43 @@
+{
+ "frames": {
+  "ort.freizeitorte:tierheim": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:tierheim.fenster.nacht": {"frame":{"x":301,"y":652,"w":122,"h":58},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":58},"sourceSize":{"w":122,"h":58},"duration":100},
+  "ort.freizeitorte:tierheim.fenster.mond": {"frame":{"x":424,"y":652,"w":122,"h":58},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":122,"h":58},"sourceSize":{"w":122,"h":58},"duration":100},
+  "ort.freizeitorte:tierheim.eingang": {"frame":{"x":260,"y":652,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:tierheim.box.katze": {"frame":{"x":701,"y":0,"w":116,"h":122},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":116,"h":122},"sourceSize":{"w":116,"h":122},"duration":100},
+  "ort.freizeitorte:tierheim.box.hund": {"frame":{"x":0,"y":529,"w":116,"h":122},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":116,"h":122},"sourceSize":{"w":116,"h":122},"duration":100},
+  "ort.freizeitorte:tierheim.box.hase": {"frame":{"x":117,"y":529,"w":116,"h":122},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":116,"h":122},"sourceSize":{"w":116,"h":122},"duration":100},
+  "ort.freizeitorte:tierheim.auswahl": {"frame":{"x":234,"y":529,"w":116,"h":122},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":116,"h":122},"sourceSize":{"w":116,"h":122},"duration":100},
+  "ort.freizeitorte:tierheim.katze.wach": {"frame":{"x":486,"y":529,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.katze.froh": {"frame":{"x":551,"y":529,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.katze.schlaf": {"frame":{"x":616,"y":529,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hund.wach": {"frame":{"x":681,"y":529,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hund.froh": {"frame":{"x":746,"y":529,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hund.schlaf": {"frame":{"x":0,"y":652,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hase.wach": {"frame":{"x":65,"y":652,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hase.froh": {"frame":{"x":130,"y":652,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.hase.schlaf": {"frame":{"x":195,"y":652,"w":64,"h":76},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":64,"h":76},"sourceSize":{"w":64,"h":76},"duration":100},
+  "ort.freizeitorte:tierheim.futter.katze": {"frame":{"x":762,"y":652,"w":24,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":10},"sourceSize":{"w":24,"h":10},"duration":100},
+  "ort.freizeitorte:tierheim.futter.hund": {"frame":{"x":787,"y":652,"w":24,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":10},"sourceSize":{"w":24,"h":10},"duration":100},
+  "ort.freizeitorte:tierheim.futter.hase": {"frame":{"x":0,"y":729,"w":24,"h":10},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":24,"h":10},"sourceSize":{"w":24,"h":10},"duration":100},
+  "ort.freizeitorte:tierheim.zuhause": {"frame":{"x":694,"y":652,"w":52,"h":44},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":52,"h":44},"sourceSize":{"w":52,"h":44},"duration":100},
+  "ort.freizeitorte:tierheim.tafel": {"frame":{"x":351,"y":529,"w":134,"h":90},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":134,"h":90},"sourceSize":{"w":134,"h":90},"duration":100},
+  "ort.freizeitorte:tierheim.bild.katze": {"frame":{"x":547,"y":652,"w":48,"h":52},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":52},"sourceSize":{"w":48,"h":52},"duration":100},
+  "ort.freizeitorte:tierheim.bild.hund": {"frame":{"x":596,"y":652,"w":48,"h":52},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":52},"sourceSize":{"w":48,"h":52},"duration":100},
+  "ort.freizeitorte:tierheim.bild.hase": {"frame":{"x":645,"y":652,"w":48,"h":52},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":52},"sourceSize":{"w":48,"h":52},"duration":100},
+  "ui.ort.freizeitorte:tierheim": {"frame":{"x":747,"y":652,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-tierheim.png",
+  "format": "RGBA8888",
+  "size": {"w":817,"h":739},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.freizeitorte:tierheim.fenster.nacht","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":122,"h":58},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:tierheim.fenster.mond","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":122,"h":58},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

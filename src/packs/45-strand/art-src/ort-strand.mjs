@@ -57,7 +57,7 @@ const HAFER = [[108, 172], [126, 164], [140, 160], [156, 157], [170, 160], [186,
 
 // ---------------------------------------------------------------------------------------- Meer
 function meer(s) {
-  const y0 = Y(134), y1 = Y(176);                 // 364 … 448
+  const y0 = Y(107), y1 = Y(176);
   s.rect(0, y0, SW, y1 - y0, SKY[2]);
   s.rect(0, y0, SW, 2, SKY[0]);                    // Horizontlinie
   s.rect(0, y0 + 2, SW, 5, GLAS[1]);               // dunkleres Band am Horizont (heute MEER_F2)
@@ -70,8 +70,8 @@ function meer(s) {
   }
   s.rect(0, y1 - 3, SW, 1, TEAL[4]);
   // Wellenstriche wie heute (16 Stück), dazu feinere in HD
-  for (let i = 0; i < 16; i++) {
-    const x = X((i * 61 + 13) % BREITE), y = Y(141 + ((i * 7) % 30)), w = 2 * (4 + (i % 3));
+  for (let i = 0; i < 32; i++) {
+    const x = X((i * 61 + 13) % BREITE), y = Y(114 + ((i * 7) % 54)), w = 2 * (4 + (i % 3));
     s.rect(x + 1, y, w - 2, 1, SKY[3]);
     s.rect(x, y + 1, w, 1, GLAS[1]);
   }
@@ -80,6 +80,23 @@ function meer(s) {
     s.rect(x, y, 3 + (i % 3), 1, i % 2 ? GLAS[1] : SKY[3]);
   }
   segelboot(s, X(306), y0 + 2);
+  // Zwei kleine Inseln hinter den springenden Delfinen.
+  for (const [lx, ly, breit] of [[172, 115, 44], [455, 119, 62]]) {
+    const x = X(lx), y = Y(ly);
+    s.ellipse(x, y, breit + 8, 5, TEAL[4]).ellipse(x, y - 3, breit, 6, SAND[3]);
+    s.ellipse(x, y - 5, breit - 5, 6, SAND[4]);
+    for (let i = -2; i < 3; i++) s.ellipse(x + i * 10, y - 10, 12, 9 - Math.abs(i) * 2, GRAS[3]);
+    for (const dir of [-1, 1]) {
+      const tx = x + dir * 22, ty = y - (dir > 0 ? 41 : 31);
+      for (let k = 0; k < 4; k++) s.line(tx + k, ty, x + k + dir * 11, y - 6, WOOD[k === 0 ? 1 : 2]);
+      for (const side of [-1, 1]) for (const [len, rise] of [[9, 12], [18, 7], [15, -3]]) {
+        s.poly([[tx, ty], [tx + side * Math.round(len * 0.6), ty - rise - 3],
+          [tx + side * len, ty - rise + 4], [tx + side * Math.round(len * 0.6), ty - rise + 2]],
+        GRAS[rise < 0 ? 1 : 2]);
+      }
+    }
+    s.rect(x - breit + 3, y + 4, breit * 2 - 5, 1, 'white');
+  }
 }
 
 /** Kleines Segelboot ganz hinten auf dem Horizont (Kulisse: hell, ohne Umriss). Fuß bei (x, y). */
@@ -499,7 +516,7 @@ function maske(src, cover, x0, y0, w, h) {
 const bild = ortsbild();
 const schicht = wasserSchicht();
 const vorn = wasserVorn(schicht);
-const MASKE_Y = 126;                               // Oberkante der Meer-Maske (logisch; Mast des Segelboots)
+const MASKE_Y = 84;                                // Palmspitzen der Inseln
 const sheet = new SheetBuilder('ort-strand');
 sheet.add('ort.strand', bild, { logical: [BREITE, MAX_H] });
 sheet.add('ort.strand.wasser', vorn, { logical: [BREITE - WASSER_X, 30], pivot: { x: 0, y: 0 } });
@@ -520,7 +537,7 @@ function vorschau() {
   const himmel = (nacht) => {
     const h = new Sprite(SW, SH);
     for (let y = 0; y < SH; y++) {
-      const t = Math.min(1, y / Y(134));
+      const t = Math.min(1, y / Y(107));
       h.rect(0, y, SW, 1, nacht ? mix('skyNightTop', 'skyNightBot', t) : mix('skyDayTop', 'skyDayBot', t));
     }
     return h;

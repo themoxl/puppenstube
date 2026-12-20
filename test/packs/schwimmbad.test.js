@@ -8,6 +8,32 @@ const ID = 'schwimmbad';
 const T = (n) => ID + ':' + n;
 const spiel = (seed) => H.game({ packs: [ID], seed: seed || 1 });
 const probe = spiel();
+
+test('Sprungbrett am Wellenbecken: Anlauf, Sprungbogen, Platsch und Schwimmflügel', () => {
+  const g = spiel(42), { PS, S } = g;
+  PS.view.loc = ID;
+  const o = PS.Sim.findObj(S, T('sprungbrett')), c = PS.Sim.findChar(S, 'kind');
+  const fy = PS.Loc.of(o).floorY(0);
+  assert.ok(fy < 170);
+  assert.strictEqual(PS.UI.hitWorld(o.x + 23, fy - 18).e, o);
+  assert.strictEqual(PS.UI.hitWorld(o.x + 23, fy + 25).e.type, T('wellenbecken'));
+  c.loc = ID;
+  PS.Sim._internal.beginUse(S, c, o.id, 0, true);
+  assert.ok(PS.Packs.api(ID).braucht(c) && c.ext.schwimmbad.an);
+  const schritt = (t) => {
+    c.use.t = t;
+    PS.R.types[o.type].use.tick(S, c, o, 0);
+  };
+  schritt(1.55);
+  assert.ok(o.state.wiggle > 0 && c.x > o.x + 20);
+  schritt(2.07);
+  assert.ok(c.y < fy - 30 && c.x > o.x + 28);
+  schritt(2.8);
+  assert.ok(c.use.gelandet && c.y > fy);
+  g.run(1.6);
+  assert.strictEqual(c.y, fy);
+  g.check();
+});
 const def = (g) => g.PS.Packs.def(ID);
 const api = (g) => g.PS.Packs.api(ID);
 const typ = (g, n) => g.PS.R.types[n];

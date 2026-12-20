@@ -22,7 +22,7 @@
   // ---------------------------------------------------------------------------
   // Tageslicht: 0 = Nacht, 1 = Tag
   function daylight(clock) {
-    const c = ((clock % 1) + 1) % 1;
+    const c = clock >= 0 && clock < 1 ? (clock + 1) % 1 : ((clock % 1) + 1) % 1;
     if (c < 0.70) return 1;
     if (c < 0.75) return 1 - (c - 0.70) / 0.05;
     if (c < 0.95) return 0;
@@ -46,18 +46,18 @@
   // der Kalender steht. Nur Bewohner des eigenen Zuhauses warten dabei auf die Regie des Kindes.
   const Regie = (PS.Regie = {
     active(S) { return !!PS.Settings && PS.Settings.get('kern', 'regie') === true; },
-    isFamily(c) {
+    isFamily(c, S) {
       if (!c || !PS.Life || !PS.Loc) return false;
       const h = PS.Life.homeOf(c);
-      return h != null && PS.Life.groupOf(h) === PS.Life.groupOf(PS.Loc.home);
+      return h != null && (PS.Haushalt ? PS.Haushalt.istEigen(S || PS.state, h) : PS.Life.groupOf(h) === PS.Life.groupOf(PS.Loc.home));
     },
-    controls(S, c) { return Regie.active(S) && Regie.isFamily(c); },
+    controls(S, c) { return Regie.active(S) && Regie.isFamily(c, S); },
     // Wer unsichtbar zur Arbeit geschickt wurde, waere bei stehender Uhr bis zum Umschalten weg.
     // Genau dieselbe Rueckkehr-Nachricht senden wie der normale Ablauf, keine Pack-Daten aendern.
     recallWorking(S) {
       if (!S || !PS.Life || !PS.Life.away || !PS.Life.recall) return 0;
       let n = 0;
-      for (const r of PS.Life.away(S).filter((a) => a.reason === 'arbeit' && Regie.isFamily(a.rec))) {
+      for (const r of PS.Life.away(S).filter((a) => a.reason === 'arbeit' && Regie.isFamily(a.rec, S))) {
         const c = PS.Life.recall(S, r.rec.id);
         if (c) { PS.emit('charReturned', { S, rec: r.rec, c, reason: r.reason }); n++; }
       }
@@ -207,7 +207,10 @@
         S._regieRecallT = S.gameTime;
         Regie.recallWorking(S);
       }
-      sync(S);
+      // Der vorige Teilschritt hat den Kalender bereits abgeglichen. Nur externe
+      // Uhr-/Tages-/Jahreszeitwechsel brauchen vor dem nächsten Schritt einen Abgleich.
+      const k = S._cal;
+      if (!k || k.clock !== S.clock || k.day !== Cal.day(S) || k.off !== int(S.seasonOffset)) sync(S);
       const game = dt * Time.speed(S);
       const n = game > MAX_SUB ? Math.ceil(game / MAX_SUB - 1e-9) : 1;
       const gd = game / n, rd = dt / n;

@@ -103,6 +103,44 @@
   // sie beim Laden nicht auf die Platzierung zurückstellt (00-pack.js loaded)
   function verschieben(o, x) { o.x = x; o.state.px = x; }
   const daten = (S) => api.daten(S);
+  api._suchende = new WeakSet();
+
+  // Das X bekommt einen freien Platz zwischen den Strandkörben, der Burg und den Muscheln.
+  // Ein Zufallswert wie bisher, die Suche nach Platz bleibt deterministisch.
+  function schatzplatz(S, loc) {
+    const start = U.randi(170, 392);
+    const dinge = S.objects.filter((o) => ortVon(o) === loc && !o.held && o.type !== T_TRUHE)
+      .map((o) => PS.Loc.of(o).objRect(o)).filter((r) => r.y + r.h >= 176);
+    for (const rand of [4, 0]) for (let k = 0; k < 223; k++) {
+      const x = 170 + (start - 170 + k * 17) % 223;
+      if (dinge.every((r) => x + 12 + rand <= r.x || x >= r.x + r.w + rand)) return x;
+    }
+    return start;
+  }
+  // Eine gepunktete Spur führt von der Flaschenpost zur Markierung. Das Fähnchen
+  // gehört zur Trefferfläche der Truhe und bleibt bis zum Ausgraben sichtbar.
+  function schatzspur(A, S) {
+    const tr = truheIn(S, ORT);
+    if (!tr || tr.state.phase !== 1) return;
+    const x = Math.round(tr.x + 6), t = S.time, alter = t - tr.state._spur;
+    if (alter >= 0 && alter < 8) {
+      const start = tr.state._start;
+      const anzahl = Math.max(2, Math.round(Math.abs(start - x) / 8));
+      const bis = Math.min(anzahl, Math.floor(alter * 20));
+      for (let i = 1; i < bis; i++) {
+        const q = i / anzahl, px = Math.round(start + (x - start) * q), py = Math.round(196 - 5 * Math.sin(q * Math.PI));
+        A.R(px - 1, py, 3, 2, C.woodDark);
+        A.R(px - 1, py, 2, 1, (i + Math.floor(t * 5)) % 5 === 0 ? C.white : C.orange);
+      }
+    }
+    const y = 157 + Math.round(1.5 * Math.sin(t * 3));
+    A.box(x - 9, y, 18, 15, '#fff3ce', C.woodDark);
+    A.R(x - 3, y + 15, 6, 2, C.woodDark); A.R(x - 1, y + 17, 2, 2, C.woodDark);
+    for (let i = 0; i < 7; i++) {
+      A.R(x - 4 + i, y + 3 + i, 2, 2, C.red);
+      A.R(x + 2 - i, y + 3 + i, 2, 2, C.red);
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Welle: rollt heran, macht Sandburgen in Reichweite flach, scheucht den Krebs (nur, wenn das Kind tippt)
@@ -160,7 +198,7 @@
   }
 
   // Flasche öffnen: die Schatzkarte zeigt ein X im Sand (die Truhe wartet dort)
-  function flascheLesen(S, o, c, r) {
+  function flascheLesen(S, o, c, r, gesucht) {
     const s = o.state;
     r = rect(o, r);
     if (!s.da) {
@@ -175,13 +213,18 @@
     sfx('strand:beach_bottle');
     puff(S, o, 'letter', r.cx, r.y, 1, { vx: 0, vy: -26, life: 1.8 });
     puff(S, o, 'sparkle', r.cx, r.y, 5, { spread: 6 });
-    const nx = U.randi(170, 392);
+    const nx = schatzplatz(S, ortVon(o));
     let tr = truheIn(S, ortVon(o));
     if (!tr) tr = PS.World.addObject(S, { type: T_TRUHE, loc: ortVon(o), level: o.level, x: nx }) || null;
     if (tr && tr.state.phase !== 2) {
       tr.state.phase = 1;
       verschieben(tr, nx);
       const rt = rect(tr);
+      tr.state._spur = S.time;
+      tr.state._start = r.cx;
+      if (gesucht && ortVon(o) === ORT && PS.UI && PS.UI.loc() === ORT) {
+        PS.UI.centerWorld(rt.cx, 155, true);
+      }
       puff(S, tr, 'sparkle', rt.cx, rt.y + 2, 6, { spread: 5 });
     }
     if (c) PS.Feelings.cause(S, c, 'aufgeregt', { staerke: 2, quelle: ID });
@@ -364,17 +407,25 @@
         R(x + 11, yy + 1, 1, 3, C.woodLight);
         R(x + 2, yy + 2, 4, 1, C.white); P(x + 2, yy + 1, C.white);
       },
-      tap(S, o, r) { flascheLesen(S, o, null, r); },
+      tap(S, o, r) { flascheLesen(S, o, null, r, true); },
       use: {
         ads: { fun: 6 }, dur: 2.5, pose: 'read', slots: [6], stages: ['kind', 'teen', 'erwachsen', 'senior'],
         appeal(S, c, o) { return o.state.da ? 2.5 : 0.1; },
-        end(S, c, o, interrupted) { if (!interrupted) flascheLesen(S, o, c); },
+        end(S, c, o, interrupted) {
+          const gesucht = api._suchende.delete(c);
+          if (!interrupted) flascheLesen(S, o, c, null, gesucht);
+        },
       },
     },
 
     [T_TRUHE]: {
       w: 12, h: 10, movable: false, layer: PS.LAYER.SMALL, place: 'aussen', tags: ['schatz', 'strand'],
       state: { phase: 0, px: 0 }, persist: ['phase', 'px'],
+      hit(o, x, y, r) {
+        const markiert = o.state.phase === 1;
+        return o.state.phase > 0 && x >= r.x - 3 && x <= r.x + r.w + 3 &&
+          y >= r.y - (markiert ? 25 : 4) && y <= r.y + r.h + 3;
+      },
       // 0 versteckt, 1 X im Sand, 2 zu mit Funkeln (Tag), 3 offen voller Gold (Tag); Deckel ragt (Pivot)
       sprite(o, S) {
         const ph = U.clamp(Math.floor(o.state.phase || 0), 0, 3);
@@ -515,6 +566,7 @@
 
   PS.Packs.addTo(ID, {
     types, poses,
+    render: [{ id: 'strand:schatzspur', z: 56, loc: ORT, draw: schatzspur }],
     tickSlow(S) {
       let fl = null, tr = null;
       for (const o of S.objects) {

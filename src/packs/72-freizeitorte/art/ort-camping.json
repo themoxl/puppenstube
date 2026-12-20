@@ -1,0 +1,29 @@
+{
+ "frames": {
+  "ort.freizeitorte:camping": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:camping.eingang": {"frame":{"x":206,"y":630,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:camping.zelt.flach": {"frame":{"x":0,"y":529,"w":164,"h":100},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":164,"h":100},"sourceSize":{"w":164,"h":100},"duration":100},
+  "ort.freizeitorte:camping.zelt.auf": {"frame":{"x":165,"y":529,"w":164,"h":100},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":164,"h":100},"sourceSize":{"w":164,"h":100},"duration":100},
+  "ort.freizeitorte:camping.zelt.warm": {"frame":{"x":330,"y":529,"w":164,"h":100},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":164,"h":100},"sourceSize":{"w":164,"h":100},"duration":100},
+  "ort.freizeitorte:camping.zelt.schein": {"frame":{"x":495,"y":529,"w":164,"h":100},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":164,"h":100},"sourceSize":{"w":164,"h":100},"duration":100},
+  "ort.freizeitorte:camping.korb.zu": {"frame":{"x":247,"y":630,"w":66,"h":50},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":66,"h":50},"sourceSize":{"w":66,"h":50},"duration":100},
+  "ort.freizeitorte:camping.korb.offen": {"frame":{"x":314,"y":630,"w":66,"h":50},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":66,"h":50},"sourceSize":{"w":66,"h":50},"duration":100},
+  "ort.freizeitorte:camping.korb.voll": {"frame":{"x":381,"y":630,"w":66,"h":50},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":66,"h":50},"sourceSize":{"w":66,"h":50},"duration":100},
+  "ort.freizeitorte:camping.decke.leer": {"frame":{"x":448,"y":630,"w":140,"h":36},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":140,"h":36},"sourceSize":{"w":140,"h":36},"duration":100},
+  "ort.freizeitorte:camping.decke.gedeckt": {"frame":{"x":589,"y":630,"w":140,"h":36},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":140,"h":36},"sourceSize":{"w":140,"h":36},"duration":100},
+  "ort.freizeitorte:camping.fernrohr.tief": {"frame":{"x":660,"y":529,"w":102,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":102,"h":84},"sourceSize":{"w":102,"h":84},"duration":100},
+  "ort.freizeitorte:camping.fernrohr.mitte": {"frame":{"x":0,"y":630,"w":102,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":102,"h":84},"sourceSize":{"w":102,"h":84},"duration":100},
+  "ort.freizeitorte:camping.fernrohr.hoch": {"frame":{"x":103,"y":630,"w":102,"h":84},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":102,"h":84},"sourceSize":{"w":102,"h":84},"duration":100},
+  "ui.ort.freizeitorte:camping": {"frame":{"x":730,"y":630,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-camping.png",
+  "format": "RGBA8888",
+  "size": {"w":762,"h":714},
+  "scale": "1",
+  "frameTags": [],
+  "slices": []
+ }
+}

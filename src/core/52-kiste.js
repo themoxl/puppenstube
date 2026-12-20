@@ -256,7 +256,9 @@
     const L = PS.Loc.get(at.loc);
     if (!t || !L || !L.levels[at.level]) return null;
     const level = at.level, aw = at.w || 0;
-    const ok = (x) => x >= 0 && x + t.w <= L.width && PS.World.isFree(L.id, level, x, t.w, S, null, type);
+    const grund = L.id === 'grundstueck:landhaus' && PS.Packs.api('grundstueck');
+    const legal = (lv,x) => !grund || !grund.platzErlaubt || PS.Packs.call('grundstueck',grund.platzErlaubt,S,L.id,lv,x,t.w,t.wall || t.ceiling ? 'innen' : t.place);
+    const ok = (x) => x >= 0 && x + t.w <= L.width && legal(level,x) && PS.World.isFree(L.id, level, x, t.w, S, null, type);
     if (t.wall || t.ceiling) {
       // Wanddinge: freie Wandstelle im Zimmer, sonst auf der Ebene, sonst im Ort (nächste zuerst)
       const cx = at.x + aw / 2 - t.w / 2;
@@ -264,7 +266,7 @@
         const xs = [];
         for (let x = Math.ceil(a); x <= Math.floor(b - t.w); x += 2) xs.push(x);
         xs.sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx) || p - q);
-        for (const x of xs) if (x >= 0 && x + t.w <= L.width && PS.World.isFree(L.id, lv, x, t.w, S, null, type)) return { loc: L.id, level: lv, x };
+        for (const x of xs) if (x >= 0 && x + t.w <= L.width && legal(lv,x) && PS.World.isFree(L.id, lv, x, t.w, S, null, type)) return { loc: L.id, level: lv, x };
         return null;
       };
       const roomsOf = (lv) => (Array.isArray(L.rooms) ? L.rooms.filter((r) => (r.level || 0) === lv) : []);
@@ -294,7 +296,7 @@
       for (const x of [right + d, left - d]) if (inside(x) && ok(x)) return { loc: L.id, level, x };
     }
     const x = inside(right) ? right : inside(left) ? left : Math.max(lo, Math.min(hi, right));
-    return { loc: L.id, level, x };
+    return legal(level,x) ? { loc: L.id, level, x } : null;
   }
 
   // Erste Spielkiste im Zuhause (Anker, wenn raus kein Ziel bekommt)
@@ -478,6 +480,8 @@
     const ev = PS.emit('kisteDrauf', { S, o, box, handled: false });
     if (ev && ev.handled && S.objects.indexOf(o) < 0) { plopp(S, box); return true; }
     if (S.objects.indexOf(o) < 0 || !o.held) return !!(ev && ev.handled);
+    const lager = PS.Packs.api('wohnraum');
+    if (lager && lager.lagern(S, o, { drop: true })) { plopp(S, box); return true; }
     return besideBox(S, o, box);
   }
   function besideBox(S, o, box) {
@@ -564,13 +568,20 @@
       };
     });
   }
-  function spec(S, box) { return { id: PANEL, rows: 2, tabs: [{ icon: 'kiste', items: tiles(S, box) }] }; }
+  function spec(S, box) {
+    const tabs = [{ icon: 'kiste', items: tiles(S, box) }], api = PS.Packs.api('wohnraum');
+    if (api) tabs.push(...api.reiter(S, box));
+    return { id: PANEL, rows: 2, tabs };
+  }
 
   /** Bildtafel der Kiste öffnen (nur, wenn etwas drin ist). @returns {boolean} geöffnet */
   function zeigen(S, box) {
-    if (!S || !voll(S) || !PS.UI || !PS.UI.panel) return false;
-    if (PS.UI.panel.isOpen(PANEL)) return PS.UI.panel.update(spec(S, box));
-    return PS.UI.panel.open(spec(S, box));
+    if (!S || !PS.UI || !PS.UI.panel) return false;
+    const panelSpec = spec(S, box);
+    if (!voll(S) && panelSpec.tabs.length === 1) return false;
+    if (PS.UI.panel.isOpen(PANEL)) return PS.UI.panel.update(panelSpec);
+    if (!voll(S)) panelSpec.tab = 1;
+    return PS.UI.panel.open(panelSpec);
   }
 
   // ---------------------------------------------------------------------------
@@ -596,6 +607,7 @@
     /** letzte Protokollzeilen (Grenze, Platz machen), Kopie */
     log() { return logs.slice(); },
     _trim: trim,
+    _thumb: thumb, _inUse: inUse,
     /** Spezifikation der Bildtafel (Tests): { id: 'kern:kiste', rows: 2, tabs: [{ icon: 'kiste', items }] } */
     _tafel: spec,
   };

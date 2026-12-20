@@ -58,7 +58,7 @@
   const SKIN = '#f6d0b1';
 
   // Tiefen unter der Bodenlinie
-  const TB = 16, TW = 16, TP = 8;
+  const TB = 48, TW = 48, TP = 40, RING_Y = 19;
   // Treffer (type.hit, 02 §4.2): das Rechteck und das Wasser unter der Bodenlinie samt Rand (tiefe + 2 px)
   const wasserTreffer = (tiefe) => (o, x, y, r) =>
     x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + tiefe + 2;
@@ -113,7 +113,9 @@
       const fy = y + h, t = S.time, ringe = ringeVon(s);
       const k = Math.floor(t * 1.5);                                         // Glitzern auf dem Wasser (Code)
       for (let i = 0; i < 4; i++) R2(x + 6 + ((i * 31 + k * 5) % (w - 12)), fy + 3 + (i % 2) * 4, 1, 0.5, WASSER_L);
-      for (let i = 0; i < RINGE.length && i < 5; i++) if ((ringe >> i) & 1) spr(N('becken.ring.' + i), x + 10 + i * 24, fy + 10, false, 'oben');
+      for (let i = 0; i < RINGE.length && i < 5; i++) if ((ringe >> i) & 1) {
+        spr(N('becken.ring.' + i), x + 7 + i * 24, fy + RING_Y + Math.sin(t * 1.6 + i) * 1.5, false, 'oben');
+      }
       const hop = s.wiggle > 0 ? Math.abs(Math.sin(t * 9)) * 6 * Math.min(1, s.wiggle) : 0;   // Wasserball
       spr(N('becken.ball'), x + 46 + Math.sin(t * 0.5) * 14, fy - 4 - hop + (Math.floor(t * 1.2) % 2), false, 'oben');
     },
@@ -333,7 +335,7 @@
     const ringe = typeof s.ringe === 'number' ? s.ringe : 0;
     for (let i = 0; i < RINGE.length; i++) {
       if (!((ringe >> i) & 1)) continue;
-      const rx = x + 10 + i * 24, ry = fy + TB - 6, col = RINGE[i];
+      const rx = x + 10 + i * 24, ry = fy + RING_Y, col = RINGE[i];
       R(rx, ry, 4, 1, col); P(rx, ry + 1, col); P(rx + 3, ry + 1, col); R(rx + 1, ry + 2, 2, 1, col);
     }
     // Rand rechts mit Leiter und Ringkorb
@@ -439,6 +441,27 @@
     return AN;
   }
   const RUTSCH_T = 3.4;
+  // Aufstieg, Anlauf, nachgebende Brettspitze, Bogen und kurzes Auftauchen.
+  const ABSPRUNG = 1.7, LANDUNG = 2.65;
+  function sprungAnchor(S, c, o) {
+    if (!o) return null;
+    const fy = boden(o), t = useT(c), top = fy - 19, wasser = fy - 4 + tiefe(c);
+    if (t < 0.8) {
+      AN.x = o.x + 5; AN.y = fy - 19 * t / 0.8;
+    } else if (t < ABSPRUNG) {
+      AN.x = o.x + 5 + 19 * Math.min(1, (t - 0.8) / 0.65);
+      AN.y = top + (t >= 1.45 ? 2 : 0);
+    } else if (t < LANDUNG) {
+      const q = (t - ABSPRUNG) / (LANDUNG - ABSPRUNG);
+      AN.x = o.x + 24 + 24 * q;
+      AN.y = top + (wasser - top) * q - 104 * q * (1 - q);
+    } else {
+      AN.x = o.x + 48 + Math.min(6, (t - LANDUNG) * 5);
+      AN.y = wasser + Math.cos((t - LANDUNG) * 6) * Math.max(0, 3 - (t - LANDUNG) * 3);
+    }
+    AN.x = Math.round(AN.x); AN.y = Math.round(AN.y);
+    return AN;
+  }
   function rutschAnchor(S, c, o) {
     if (!o) return null;
     const t0 = PS.R.types[o.type] || { w: 46, h: 62 };
@@ -487,6 +510,10 @@
   }
 
   const poses = {
+    [N('springen')]: {
+      behind: true, face: 'happy', anchor: sprungAnchor, overlay: fluegelImmer,
+      arms(t) { return t < 0.8 ? (Math.floor(t * 7) % 2 ? A10 : A01) : t >= ABSPRUNG && t < LANDUNG ? A11 : A00; },
+    },
     [N('schwimmen')]: {
       behind: true, face: 'happy',
       arms(t) { return Math.floor(t * 2.5) % 2 ? A10 : A01; },
@@ -834,6 +861,42 @@
         // Ringe tauchen: tickSlow (00-pack) holt alle tauchSek Spielsekunden einen Ring vom Grund
         start(S, c) { insWasser(S, c); if (API.figur) API.figur(c).tz = 0; },
         end(S, c, o, interrupted) { if (API.figur) API.figur(c).tz = 0; ausDemWasser(S, c, interrupted, 'verspielt'); },
+      },
+    },
+    [T.sprungbrett]: {
+      w: 28, h: 20, movable: false, layer: PS.LAYER.TALL, place: 'innen', tags: ['schwimmbad', 'wasser', 'sport'],
+      skill: 'sport',
+      sprite(o) { return o.state.wiggle > 0 ? N('sprungbrett.feder') : T.sprungbrett; },
+      draw(x, y, w, h, s) {
+        R(x + 1, y + 3, 2, h - 3, CHROM_D); R(x + 6, y + 3, 2, h - 3, CHROM_D);
+        for (let i = 6; i < h; i += 4) R(x + 3, y + i, 3, 1, CHROM);
+        box(x, y, w, 3, BLAU); R(x + w - 4, y + (s.wiggle > 0 ? 2 : 1), 4, 2, ROT);
+      },
+      hit(o, x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y - 2 && y <= r.y + (x <= r.x + 9 ? r.h : 9); },
+      tap(S, o, r) {
+        o.state.wiggle = 0.28;
+        sfx(N('duck_squeak'), { at: o.loc, pitch: 0.8 });
+        puff(S, o.loc, N('tropfen'), r.x + 25, r.y + 1, 5, { vy: -22, g: 110, floor: r.y + r.h });
+      },
+      use: {
+        need: 'fun', rate: 14, ads: { fun: 14 }, dur: 4.2, pose: N('springen'), slots: [5],
+        stages: ['kind', 'teen', 'erwachsen', 'senior'], prefer: ['kind', 'teen'], appeal: wasserLust,
+        start(S, c) { insWasser(S, c); c.dir = 1; },
+        tick(S, c, o) {
+          const a = sprungAnchor(S, c, o), t = useT(c);
+          c.x = a.x; c.y = a.y;
+          if (t >= 1.45 && t < ABSPRUNG) o.state.wiggle = ABSPRUNG - t;
+          if (t >= ABSPRUNG && !c.use.abgesprungen) {
+            c.use.abgesprungen = true;
+            sfx(N('slide_whoosh'), { at: c, pitch: 1.3, volume: 0.55 });
+          }
+          if (t >= LANDUNG && !c.use.gelandet) {
+            c.use.gelandet = true;
+            sfx(N('big_splash'), { at: c });
+            puff(S, o.loc, N('tropfen'), a.x, boden(o), 15, { spread: 10, vy: -60, g: 145, floor: boden(o) + 1 });
+          }
+        },
+        end(S, c, o, interrupted) { ausDemWasser(S, c, interrupted, 'aufgeregt'); },
       },
     },
     [T.hochstuhl]: {

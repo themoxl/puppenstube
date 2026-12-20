@@ -88,7 +88,7 @@
   const B_DELFIN_AUF = 'ort.strand.delfin.auf', B_DELFIN_AB = 'ort.strand.delfin.ab';
   const B_MOEWE = 'ort.strand.moewe', B_WASSER = 'ort.strand.wasser';
   // einfarbige Masken für die Abendtönung: genau das sichtbare Wasser (ohne Häuschen, Düne, Steg, Sand)
-  const B_MASKE_MEER = 'ort.strand.maske.meer', B_MASKE_WASSER = 'ort.strand.maske.wasser', MASKE_Y = 126;
+  const B_MASKE_MEER = 'ort.strand.maske.meer', B_MASKE_WASSER = 'ort.strand.maske.wasser', MASKE_Y = 84;
   // Bild zeichnen, wenn es da ist (sonst false: der alte Code zeichnet). x, y logisch, Halbpixel erlaubt.
   function bild(A, name, x, y, anchor) {
     const Sp = PS.Sprites;
@@ -161,9 +161,9 @@
   function backdrop(A, S, view) {
     const R = A.R, P = A.P;
     // fernes Meer bis zum Horizont
-    R(0, 134, BREITE, 44, MEER_F);
-    R(0, 134, BREITE, 1, MEER_H);
-    R(0, 135, BREITE, 2, MEER_F2);
+    R(0, 107, BREITE, 71, MEER_F);
+    R(0, 107, BREITE, 1, MEER_H);
+    R(0, 108, BREITE, 2, MEER_F2);
     for (let i = 0; i < 16; i++) R((i * 61 + 13) % BREITE, 141 + ((i * 7) % 30), 4 + (i % 3), 1, MEER_F2);
     // Sand mit Körnchen
     R(0, 176, UFER, 40, SAND);
@@ -247,9 +247,9 @@
   // Bewegte Kulisse: Glitzern, Delfine in der Ferne, Möwen, Schaum am Ufer (keine Allokation)
   function backdropDyn(A, S, view) {
     const R = A.R, P = A.P, t = S.time;
-    toenen(A, view.dl, B_MASKE_MEER, 0, MASKE_Y, 104, 134, BREITE - 104, 42);
+    toenen(A, view.dl, B_MASKE_MEER, 0, MASKE_Y, 104, 107, BREITE - 104, 69);
     for (let i = 0; i < 7; i++) {                  // Glitzern nur auf dem Meer: nicht über Häuschen und Düne
-      const gx = Math.round((t * 5 + i * 83) % BREITE), gy = 139 + i * 5;
+      const gx = Math.round((t * 5 + i * 83) % BREITE), gy = 123 + i * 7;
       if (gx < 106 || (gx < 222 && gy >= 153)) continue;
       R(gx, gy, 3, 1, MEER_GLANZ);
     }
@@ -628,6 +628,9 @@
     },
 
     on: {
+      objectUseStart(e) {
+        if (e.o.type === T.flasche && e.fromUser) api._suchende.add(e.c);
+      },
       activated() {               // Sammelsachen beim Album anmelden (weich)
         const al = PS.Packs.api('album');
         const reg = api._stickers;

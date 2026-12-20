@@ -101,16 +101,52 @@
   function karteOben(x, y, w, h, s, S) {
     if (s.open > 0 && Math.floor(S.time * 3) % 2) spr(KARTE_FUNKELN, x, y + h);
   }
-  function tapKarte(S, o, r) {
+  // Die acht kleinen Bilder auf der Tafel bekommen beim Antippen je eine große Kachel.
+  // Die Karte bewegt nur die Kamera. Besucher bleiben am Ort und können selbst weiterlaufen.
+  const kartenbesucher = new WeakSet();
+  function tierkarte(S, o, c) {
+    if (!PS.UI || !PS.UI.panel || PS.UI.loc() !== ID || o.loc !== ID) return false;
+    const items = KARTE.map((name, idx) => ({
+      id: name,
+      draw(A, x, y, w, h) {
+        const bild = name === N('ziege') ? N('ziege.v0') : name;
+        const sp = PS.Sprites, f = sp && sp.frame(bild);
+        const grund = idx === 2 || idx === 3 || idx === 5 ? '#d4f1fa' : idx < 2 ? '#fcebc5' : '#dcf2c4';
+        A.R(x + 2, y + 2, w - 4, h - 4, grund);
+        if (f && sp.drawable(bild)) {
+          const scale = Math.min((w - 8) / f.sw, (h - 8) / f.sh, 1);
+          const tw = Math.round(f.sw * scale), th = Math.round(f.sh * scale);
+          sp.part(A.g(), bild, 0, 0, f.sw, f.sh, x + Math.floor((w - tw) / 2), y + Math.floor((h - th) / 2), tw, th);
+        } else bildchen(idx, x + w / 2 - 2, y + h / 2 - 2);
+      },
+      tap(st) {
+        if (PS.UI.loc() !== ID || !st.objects.includes(o)) return false;
+        const ziel = st.objects.find((a) => a.type === name && a.loc === ID && !a.held);
+        if (!ziel) return false;
+        const r = PS.Loc.of(ziel).objRect(ziel);
+        PS.UI.panel.close();
+        if (PS.view.zoom < 1.5) PS.UI.setZoom(1.5);
+        PS.UI.centerWorld(r.x + r.w / 2, r.y + r.h / 2, true);
+        tapKarte(st, o, PS.Loc.of(o).objRect(o), idx);
+        return true;
+      },
+    }));
+    const offen = PS.UI.panel.open({ id: N('tierkarte'), pack: ID, rows: 2, tabs: [{ icon: N('giraffe'), items }] });
+    if (offen && c) kartenbesucher.add(c);
+    return offen;
+  }
+  API.tierkarte = tierkarte;
+  function tapKarte(S, o, r, idx) {
+    if (Number.isFinite(r.tx) && Number.isFinite(r.ty) && tierkarte(S, o)) return;
     const s = o.state;
-    s.bild = ((Math.floor(s.bild || 0) + 1) % 8 + 8) % 8;
+    s.bild = idx == null ? ((Math.floor(s.bild || 0) + 1) % 8 + 8) % 8 : idx;
     s.open = 1.4;
     sfx(N('map_ding'), { pitch: 1 + s.bild * 0.04 });
     // das Tier auf dem Bildchen meldet sich (Stimme und Kunststück, falls es hier wohnt)
     const typ = KARTE[s.bild], t = PS.R.types[typ];
     if (t && t.stimme) spaeter(S, o, 0.25, t.stimme, { volume: 0.7 });
     for (const x of S.objects) {
-      if (x.type !== typ || x.loc !== o.loc) continue;
+      if (x.type !== typ || x.loc !== o.loc || x.held) continue;
       x.state.trick = 1.6;
       const rx = PS.Loc.of(x).objRect(x);
       puff(S, x, 'sparkle', rx.x + rx.w / 2, rx.y, 5, { spread: 6 });
@@ -382,7 +418,7 @@
         need: 'fun', rate: 6, dur: 5, pose: N('zeigen'), slots: [-4, 28], stages: ALLE,
         sfx: N('map_ding'),
         end(S, c, o, interrupted) {
-          if (interrupted) return;
+          if (kartenbesucher.delete(c) || interrupted) return;
           tapKarte(S, o, PS.Loc.of(o).objRect(o));
           PS.Feelings.cause(S, c, 'zufrieden', { staerke: 1, quelle: ID });
         },

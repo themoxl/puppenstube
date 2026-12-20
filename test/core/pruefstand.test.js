@@ -62,6 +62,10 @@ test('dump: kanonisch, ohne _-Felder und ohne Partikel', () => {
 // nur für Eltern, plan/06 §2)
 const MIT_DOM_UND_UHR = ['src/core/30-audio.js', 'src/core/50-save.js', 'src/core/60-ui.js', 'src/core/70-debug.js', 'src/boot/main.js', 'src/boot/zugang.js',
   'src/core/49-speicher.js', 'src/core/51-spiele.js', 'src/core/63-spielauswahl.js', 'src/core/64-titel.js'];
+// Text nur für Eltern wie beim Startbildschirm, hier aber nur fillText ausgenommen (Zufall, Uhr und Timer bleiben
+// verboten): Oberfläche zeichnen (hd-10, plan/13). Ortsnamen und Wörter der Reise-Tafeln zeichnet reiseText nur mit der
+// Eltern-Einstellung kern.beschriftung „Beschriftungen für Erwachsene“ (Standard aus; Prüfung in reise-bedienung.test.js).
+const NUR_ELTERN_TEXT = ['src/core/62-ui-zeichnen.js'];
 
 test('Statische Prüfung: Spiellogik und Zeichnen ohne Math.random, Uhrzeit und Timer', () => {
   const list = H.files().filter((f) => !MIT_DOM_UND_UHR.includes(f));
@@ -70,6 +74,7 @@ test('Statische Prüfung: Spiellogik und Zeichnen ohne Math.random, Uhrzeit und 
     const src = fs.readFileSync(path.join(H.ROOT, f), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     for (const bad of ['Math.random', 'Date.now', 'performance.now', 'setTimeout', 'setInterval', 'fillText']) {
+      if (bad === 'fillText' && NUR_ELTERN_TEXT.includes(f)) continue;
       assert.ok(!src.includes(bad), `${f} enthält ${bad}`);
     }
   }

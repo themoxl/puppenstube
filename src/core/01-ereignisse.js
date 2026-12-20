@@ -30,6 +30,7 @@
     'objectUseStart', 'objectUseEnd', 'petSpawned', 'petTapped', 'petPetted',
     'travelStart', 'locationLeave', 'locationEnter', 'viewChanged', 'uiModeEnter', 'uiModeLeave',
     'kisteRein', 'kisteRaus', 'kisteDrauf',   // Spielzeugkiste (plan/07 §1.3, 52-kiste.js); kisteDrauf übernehmbar
+    'spielweiseChanged', 'familienbandeChanged', 'lebensabschnitt',
   ];
   const TAKEOVER = { charDropped: true, petDropped: true, kisteDrauf: true, worldTapped: true };
   // Filter des Kerns. Weitere nur auf Kern-Wunsch (plan/core-requests/).

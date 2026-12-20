@@ -426,6 +426,92 @@ function busch(lx, ly, lw, lh) {
   s.blit(b, X(lx) - ox, Y(ly) - oy);
 }
 
+// Ein offener Heuschober, ein goldener Savannenhang, Eisschollen und ein Seilgarten.
+// Die Tiergesichter bleiben vor jeweils ruhigen Flächen lesbar.
+function streichelhof() {
+  const x = X(170), y = Y(130);
+  for (const dx of [7, 133]) {
+    s.rect(x + dx, y + 34, 8, 77, HOLZ[1]).rect(x + dx, y + 34, 3, 77, HOLZ[3]);
+  }
+  const giebel = [[x, y + 36], [x + 73, y], [x + 146, y + 36]];
+  s.poly(giebel, 'birch3');
+  for (let k = -6; k <= 6; k++) {
+    const h = 33 - Math.abs(k) * 5;
+    s.rect(x + 73 + k * 10, y + 36 - h, 2, h, 'birch2');
+  }
+  s.rect(x, y + 35, 146, 6, HOLZ[1]).rect(x, y + 35, 146, 2, HOLZ[3]);
+  for (let k = 0; k < 10; k++) {
+    const col = k < 2 ? 'coral3' : k > 7 ? 'coral0' : 'coral2';
+    s.line(x - 6, y + 35 + k, x + 73, y - 5 + k, col);
+    s.line(x + 73, y - 5 + k, x + 152, y + 35 + k, col);
+  }
+  s.circle(x + 73, y + 23, 9, HOLZ[1]).circle(x + 73, y + 23, 7, 'cream3');
+  s.ellipse(x + 73, y + 25, 4, 3, HOLZ[2]);
+  for (const dx of [-4, 0, 4]) s.circle(x + 73 + dx, y + 20 + (dx ? 1 : 0), 1, HOLZ[1]);
+  for (let k = 0; k < 4; k++) {
+    const bx = x + 34 + (k === 3 ? 17 : k * 33), by = y + (k === 3 ? 54 : 73);
+    s.rrect(bx, by, 32, 19, 'sand1', 4).rrect(bx + 1, by + 1, 30, 15, 'sand3', 4);
+    for (const dx of [7, 24]) s.rect(bx + dx, by, 2, 19, 'sand1');
+    s.rect(bx + 12, by + 4, 7, 1, 'cream3').rect(bx + 11, by + 9, 5, 1, 'sand2');
+  }
+}
+function savanne() {
+  for (let u = X(266); u < X(451); u++) {
+    const t = (u - X(266)) / (X(451) - X(266));
+    const y = Math.round(Y(174) - 87 * Math.sin(t * Math.PI) + 10 * Math.sin(t * 11));
+    const bottom = Y(178);
+    s.rect(u, y, 1, bottom - y, 'sand3').rect(u, y, 1, 3, 'sand4');
+    const v = Math.round(y + (bottom - y) * (0.46 + 0.13 * Math.cos(t * 12)));
+    s.rect(u, v, 1, bottom - v, 'sand2');
+    if (hash(u, 1) < 0.13) s.rect(u, v - 4, 1, 7, 'sand1');
+  }
+  for (const [lx, ly, w] of [[311, 139, 34], [413, 125, 45], [436, 144, 23]]) {
+    const x = X(lx), y = Y(ly);
+    s.rect(x, y, 6, Y(175) - y, 'birch1').rect(x, y, 2, Y(175) - y, 'birch2');
+    for (let i = 0; i < 4; i++) {
+      s.line(x + i, y + 26, x - Math.round(w * 0.65) + i, y, 'birch1');
+      s.line(x + i, y + 22, x + Math.round(w * 0.6) + i, y - 2, 'birch1');
+    }
+    for (const [dx, dy] of [[-0.58, 0], [0.5, 1], [0, -6]]) {
+      const cx = x + Math.round(w * dx), r = Math.round(w * 0.57);
+      s.ellipse(cx, y + dy, r, 9, LAUB[2]).ellipse(cx, y + dy - 4, r, 8, LAUB[3]);
+    }
+  }
+}
+function eisberge() {
+  for (const [lx, ly, lw] of [[517, 133, 34], [553, 107, 39], [605, 119, 40]]) {
+    const x = X(lx), y = Y(ly), l = X(lw), h = Y(174) - y;
+    s.poly([[x - l, y + h], [x - 9, y + 6], [x + 4, y], [x + l, y + h]], 'sky3');
+    s.poly([[x, y + h], [x + 4, y], [x + l, y + h]], 'glass2');
+    s.poly([[x - Math.round(l * 0.4), y + Math.round(h * 0.35)], [x - 9, y + 6], [x + 4, y],
+      [x + Math.round(l * 0.4), y + Math.round(h * 0.37)], [x + 11, y + Math.round(h * 0.27)],
+      [x + 4, y + Math.round(h * 0.36)], [x - 10, y + Math.round(h * 0.27)]], 'white');
+  }
+  s.rect(X(494), Y(159), X(150), 25, 'sky2');
+  for (const [lx, ly, lw] of [[494, 158, 33], [536, 162, 46], [595, 157, 21], [620, 161, 24]]) {
+    s.rrect(X(lx), Y(ly), X(lw), 10, 'glass2', 4).rrect(X(lx), Y(ly) - 1, X(lw), 6, 'sky4', 3);
+    s.rect(X(lx) + 4, Y(ly) - 2, X(lw) - 8, 3, 'white');
+  }
+}
+function seilgarten() {
+  for (const [lx, ly] of [[657, 104], [702, 94], [739, 118]]) {
+    const x = X(lx), y = Y(ly);
+    s.rect(x - 6, y + 8, 12, Y(179) - y - 8, 'birch1').rect(x - 5, y + 8, 4, Y(179) - y - 8, 'birch2');
+    for (const [dx, dy] of [[-17, 7], [17, 7], [0, -8]]) {
+      s.ellipse(x + dx, y + dy, 23, 19, LAUB[1]).ellipse(x + dx, y + dy - 6, 22, 18, LAUB[2]);
+      s.ellipse(x + dx - 3, y + dy - 13, 16, 10, LAUB[3]);
+    }
+    s.rect(x - 20, y + 43, 40, 6, HOLZ[1]).rect(x - 20, y + 43, 40, 2, HOLZ[3]);
+  }
+  for (const [a, b, y1, y2] of [[657, 702, 125, 115], [702, 739, 115, 139]]) {
+    for (let x = X(a); x <= X(b); x++) {
+      const t = (x - X(a)) / X(b - a), y = Y(y1 + t * (y2 - y1) + 46 * t * (1 - t));
+      s.rect(x, y, 1, 3, HOLZ[1]).rect(x, y - 14, 1, 2, HOLZ[2]);
+      if (x % 11 === 0) s.rect(x, y - 14, 1, 15, HOLZ[1]);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ zusammensetzen (Reihenfolge wie backdrop)
 
 hills([{ cx: 80, hw: 90, top: 120 }, { cx: 330, hw: 120, top: 112 }, { cx: 620, hw: 110, top: 118 }],
@@ -434,6 +520,10 @@ hills([{ cx: 200, hw: 90, top: 134 }, { cx: 520, hw: 100, top: 130 }, { cx: 740,
   { body: PAL.leaf4, shade: PAL.green3, light: PAL.green4 });
 for (let i = 0; i < 9; i++) farTree(30 + i * 86 + (i % 3) * 7, 140 + (i % 2) * 6);
 meadow();
+streichelhof();
+savanne();
+eisberge();
+seilgarten();
 // Streichelgehege
 fence(150, 262, 12);
 heuraufe();

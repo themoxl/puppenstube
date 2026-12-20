@@ -391,7 +391,12 @@
   }
 
   // Passen n Figuren und m Tiere noch hinein? Danach der Filter travelAllowed je Entität.
-  function roomFor(S, ents, to) {
+  // Optionaler Grund nur beim echten Reiseversuch (kein zweiter Pack-Filter-Aufruf).
+  function denied(opts, reason) {
+    if (opts && isFn(opts.onDenied)) opts.onDenied(reason);
+    return false;
+  }
+  function roomFor(S, ents, to, opts) {
     let nc = 0, np = 0;
     for (const e of ents) {
       if (countsFor(e, to, S)) continue;
@@ -401,9 +406,9 @@
       for (const r of petList(S)) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S)) np++;
     }
     const LIM = PS.LIMITS;
-    if (nc && count(S, to, 'chars') + nc > LIM.charsPerLoc) return false;
-    if (np && count(S, to, 'pets') + np > LIM.petsPerLoc) return false;
-    for (const e of ents) if (!PS.filter('travelAllowed', true, { S, e, to })) return false;
+    if (nc && count(S, to, 'chars') + nc > LIM.charsPerLoc) return denied(opts, 'voll');
+    if (np && count(S, to, 'pets') + np > LIM.petsPerLoc) return denied(opts, 'voll');
+    for (const e of ents) if (!PS.filter('travelAllowed', true, { S, e, to })) return denied(opts, 'gesperrt');
     return true;
   }
   // ---------------------------------------------------------------------------
@@ -915,8 +920,8 @@
   function redirect(S, e, to, opts) {
     const tr = e.travel;
     if (tr.to === to) return true;
-    if (!(opts && opts.fromUser) && !S._kernWunsch && PS.Regie && isChar(S, e) && PS.Regie.controls(S, e)) return false;
-    if (!roomFor(S, [e], to)) { refuse(S, e); return false; }
+    if (!(opts && opts.fromUser) && !S._kernWunsch && PS.Regie && isChar(S, e) && PS.Regie.controls(S, e)) return denied(opts, 'gesperrt');
+    if (!roomFor(S, [e], to, opts)) { refuse(S, e); return false; }
     tr.to = to;
     tr.arriveAt = opts.arriveAt || null;
     tr.then = opts.then || null;
@@ -943,15 +948,17 @@
    */
   function travel(S, e, to, opts) {
     opts = opts || {};
-    if (!S || !e || typeof to !== 'string' || !get(to) || e.mode === 'carried') return false;
+    if (!S || !e || typeof to !== 'string' || !get(to)) return denied(opts, 'fehlt');
+    if (e.mode === 'carried') return denied(opts, 'getragen');
     if (e.mode === 'travel' && e.travel) return redirect(S, e, to, opts);
     const from = locId(e);
-    if (from === to) return false;
+    if (from === to) return denied(opts, 'hier');
     if (opts.via) {
       const o = findObj(S, opts.via);
-      if (!o || locId(o) !== from || o.travel) return false;
-    } else if (!path(from, to, S)) return false;
-    if (!excursionOk(S, [e], to, opts) || !roomFor(S, [e], to)) { refuse(S, e); return false; }
+      if (!o || locId(o) !== from || o.travel) return denied(opts, 'weg');
+    } else if (!path(from, to, S)) return denied(opts, 'weg');
+    if (!excursionOk(S, [e], to, opts)) { refuse(S, e); return denied(opts, 'aufsicht'); }
+    if (!roomFor(S, [e], to, opts)) { refuse(S, e); return false; }
     begin(S, e, to, opts, null);
     markExcursion(S, [e], to, opts);
     return true;
@@ -967,21 +974,25 @@
    */
   function travelGroup(S, ids, to, opts) {
     opts = opts || {};
-    if (!S || !Array.isArray(ids) || typeof to !== 'string' || !get(to)) return false;
+    if (!S || !Array.isArray(ids) || typeof to !== 'string' || !get(to)) return denied(opts, 'fehlt');
     const ents = [];
+    let reason = 'fehlt';
     for (const id of ids) {
       const e = entity(S, id);
-      if (!e || ents.indexOf(e) >= 0 || e.mode === 'carried' || e.mode === 'travel') continue;
-      if (locId(e) === to) continue;
+      if (!e || ents.indexOf(e) >= 0) continue;
+      if (e.mode === 'carried') { reason = 'getragen'; continue; }
+      if (e.mode === 'travel') { reason = 'unterwegs'; continue; }
+      if (locId(e) === to) { reason = 'hier'; continue; }
       ents.push(e);
     }
-    if (!ents.length) return false;
+    if (!ents.length) return denied(opts, reason);
     const via = opts.via ? findObj(S, opts.via) : null;
-    if (opts.via && (!via || via.travel)) return false;
+    if (opts.via && (!via || via.travel)) return denied(opts, 'weg');
     for (const e of ents) {
-      if (via ? locId(e) !== locId(via) : !path(locId(e), to, S)) return false;
+      if (via ? locId(e) !== locId(via) : !path(locId(e), to, S)) return denied(opts, 'weg');
     }
-    if (!excursionOk(S, ents, to, opts) || !roomFor(S, ents, to)) { for (const e of ents) refuse(S, e); return false; }
+    if (!excursionOk(S, ents, to, opts)) { for (const e of ents) refuse(S, e); return denied(opts, 'aufsicht'); }
+    if (!roomFor(S, ents, to, opts)) { for (const e of ents) refuse(S, e); return false; }
     const group = { id: ents.map((e) => e.id).join('+') + '>' + to, slot: 0, size: ents.length };
     for (let i = 0; i < ents.length; i++) {
       group.slot = i;

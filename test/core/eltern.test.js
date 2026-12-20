@@ -33,7 +33,7 @@ test('Einträge: erst Kern (ohne Vollbild unter Node), dann je Pack nach order, 
   // Neues Spiel, Sichern und Laden stehen im Abschnitt „Spiele“ (plan/05 §3, test/core/eltern-spiele.test.js)
   const { PS } = spiel([PROBE]);
   const ids = PS.Eltern.model().items.map((i) => i.id);
-  assert.deepStrictEqual(plain(ids), ['kern:weiter', 'kern:aufraeumen', 'kern:kiste', 'probe:hallo', 'probe:reset']);
+  assert.deepStrictEqual(plain(ids), ['kern:weiter', 'kern:aufraeumen', 'kern:kiste', 'kern:spielweise', 'probe:hallo', 'probe:reset']);
   assert.strictEqual(PS.Eltern.act('probe:hallo'), 'Hallo!');
   assert.strictEqual(PS.Eltern.act('gibtsnicht'), null);
 });
@@ -57,7 +57,7 @@ test('Abschnitte je Pack mit Pack-Titel: Einträge und Einstellungen zusammen, g
   const secs = plain(m.sections.map((x) => [x.pack, x.title, x.items.map((i) => i.id), x.settings.map((t) => t.key)]));
   assert.deepStrictEqual(secs[0][3], Object.keys(PS.R.ui.settings.kern), 'alle registrierten Kern-Einstellungen erscheinen');
   assert.deepStrictEqual(secs, [
-    ['kern', 'Allgemein', ['kern:weiter', 'kern:aufraeumen', 'kern:kiste'], Object.keys(PS.R.ui.settings.kern)],
+    ['kern', 'Allgemein', ['kern:weiter', 'kern:aufraeumen', 'kern:kiste', 'kern:spielweise'], Object.keys(PS.R.ui.settings.kern)],
     ['probe', 'Probe', ['probe:hallo', 'probe:reset'], ['tempo', 'laut']],
     ['zwei', 'Zweites Pack', ['zwei:a', 'zwei:weg', 'zwei:frage'], ['an']],
     ['nur', 'nur', [], ['x']],
@@ -199,4 +199,24 @@ test('Jahreszeiten „wie draußen“: S.seasonOffset passt zum Gerätedatum', (
     assert.ok(PS.Eltern.applySeason(S, new Date(2026, month, 15)));
     assert.strictEqual(PS.Cal.season(S), want, 'Monat ' + (month + 1));
   }
+});
+
+
+test('Spielweise: zweimal im Elternmenü tippen; nur dieser Spielstand ändert sich', () => {
+  const { PS, S } = spiel();
+  const andere = PS.Sim.newState();
+  const ids = plain(S.chars.map((c) => c.id));
+  assert.strictEqual(PS.Haushalt.modus(S), 'puppenstube');
+  assert.match(PS.Eltern.act('kern:spielweise'), /Noch einmal/);
+  assert.strictEqual(PS.Haushalt.modus(S), 'puppenstube');
+  assert.match(PS.Eltern.act('kern:spielweise'), /Lebensgeschichte/);
+  assert.strictEqual(PS.Haushalt.modus(S), 'lebensgeschichte');
+  assert.strictEqual(PS.Haushalt.modus(andere), 'puppenstube');
+  assert.strictEqual(PS.Haushalt.modus(PS.Save.apply(plain(PS.Save.serialize(S)))), 'lebensgeschichte');
+  const familienbande = plain(S.chars.map((c) => c.fam));
+  PS.Eltern.act('kern:spielweise');
+  PS.Eltern.act('kern:spielweise');
+  assert.strictEqual(PS.Haushalt.modus(S), 'puppenstube');
+  assert.deepStrictEqual(plain(S.chars.map((c) => c.id)), ids);
+  assert.deepStrictEqual(plain(S.chars.map((c) => c.fam)), familienbande, 'Rollen bleiben erhalten');
 });

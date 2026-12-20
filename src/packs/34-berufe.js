@@ -370,6 +370,14 @@
     const d = c.ext && c.ext[ID], job = d && JOB[d.job];
     if (!job) return;
     const x = Math.round(c.x), y = Math.round(c.y);
+    // Arbeitsgeräte reagieren auf die Handbewegungen. Die kurzen Bildzustände
+    // schließen weder Käufe ab noch verbrauchen sie Produkte oder lösen Alarme aus.
+    const obj = c.busy && c.busy.data && c.busy.data.obj;
+    const o = obj && PS.Sim.findObj(S, obj);
+    if (o && !o.held && o.loc === c.loc && o.state && !(o.occ || []).some(Boolean)) {
+      if (o.type === 'stadt:kasse' || o.type === 'stadt:liege') o.state.open = Math.max(o.state.open || 0, 0.65);
+      if (o.type === 'stadt:backofen') PS.Sim.puff(S, c.loc, 'steam', o.x + 15, y - 25, 2, { vy: -8, life: 0.8 });
+    }
     if (job.fx === MEHL) PS.Sim.puff(S, c.loc, MEHL, x + 4, y - 14, 3, { vy: -10, spread: 3, life: 1 });
     else if (job.fx === 'leaf') PS.Sim.puff(S, c.loc, 'leaf', x + 4, y - 12, 2, { vy: 4, g: 20, life: 1.6 });
     else PS.Sim.puff(S, c.loc, job.fx, x, y - 26, 1, { vy: -12 });
@@ -688,7 +696,20 @@
       [P_ZEIGEN]: { face: 'happy', arms() { return [0, 1]; } },
       [P_ARBEITEN]: {
         face: 'happy',
-        arms(t) { const a = Math.floor(t * 3) % 2; return [a, 1 - a]; },
+        arms(t, c) {
+          const job = c && c.ext && c.ext.berufe && c.ext.berufe.job;
+          const a = Math.floor(t * 3) % 2;
+          if (job === 'baeckerei') return [a, a];
+          if (job === 'laden') return [0, Math.floor(t * 2) % 2];
+          if (job === 'praxis' || job === 'zoo') return [Math.floor(t * 1.5) % 2, 1];
+          if (job === 'werkstatt' || job === 'bau') return [1, Math.floor(t * 5) % 2];
+          if (job === 'feuerwehr') return [0, 1];
+          return [a, 1 - a];
+        },
+        bob(t, c) {
+          const job = c && c.ext && c.ext.berufe && c.ext.berufe.job;
+          return job === 'baeckerei' || job === 'gaertnerei' ? Math.floor(t * 3) % 2 : 0;
+        },
         fx: { every: 1.8, run(S, c) { arbeitsFx(S, c); } },
       },
     },

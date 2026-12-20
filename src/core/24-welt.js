@@ -46,7 +46,11 @@
   }
 
   const isName = (v) => typeof v === 'string' && v.length > 0;
-  const taken = (S, id) => { for (const o of S.objects) if (o.id === id) return true; return false; };
+  const taken = (S, id) => {
+    for (const o of S.objects) if (o.id === id) return true;
+    const lager = S.ext && S.ext.wohnraum && S.ext.wohnraum.lager;
+    return Array.isArray(lager) && lager.some((o) => o && o.id === id);
+  };
   // freie id '<type>~<n>'
   function freeId(S, type) {
     let n = 1;

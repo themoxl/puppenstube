@@ -158,7 +158,99 @@
   // HD-Ortsbild (plan/04 §7, art/ort-stadt.json): ganzer Hintergrund 2·780 × 528, obere linke Ecke auf (0, −TOP)
   const ORTSBILD = 'ort.' + LOC, FENSTER = ORTSBILD + '.fenster', TOP = PS.MAX_H - PS.H;
   const OPT_FENSTER = { anchor: 'oben', alpha: 1, flip: false, pal: null };
+  // Das Personal lebt in der Kulisse. Es belegt keine der acht Reisepositionen
+  // einer Familie und tritt zur Seite, sobald eine Figur den Arbeitsplatz übernimmt.
+  const api = PS.Packs.def(ID).api;
+  const helfer = [
+    ['kasse', 159, 'verkaufen', '#8d5a3b', '#342c45', 'long', 5],
+    ['knettisch', 224, 'kneten', '#f6d0b1', '#a05032', 'short', 2],
+    ['liege', 429, 'stehen', '#c98e6a', '#362940', 'long', 3],
+    ['feuerwehrauto', 582, 'leiter', '#e2a982', '#8a4b2a', 'short', 4],
+  ].map(([platz, x, pose, skin, hair, hairStyle, outfit], i) => ({
+    id: ID + ':dienst_' + i, loc: LOC, stage: 'erwachsen', level: 0, platz: ID + ':' + platz,
+    x, y: FLOOR, dir: i === 3 ? 1 : -1, mode: 'use', use: { pose: ID + ':' + pose, objId: ID + ':' + platz },
+    look: { skin, hair, hairStyle, outfit, accessories: [] }, needs: { energy: 90, hunger: 90, fun: 90, hygiene: 90 },
+    ext: {}, anim: 0, voice: { pitch: 210 },
+  }));
+  function dienst(S, i) {
+    const h = PS.Cal.time(S).h;
+    if (h < 7 || h >= 20) return null;
+    const person = helfer[i], ort = SHOPS[i];
+    const o = PS.Sim.findObj(S, person.platz);
+    if (!o || o.held || o.loc !== LOC) return null;
+    for (const c of S.chars) {
+      if (c.loc !== LOC || c.x < ort.x0 || c.x > ort.x1) continue;
+      if (Math.abs(c.x - person.x) < 11 || c.busy && c.busy.pose === 'berufe:arbeiten') return null;
+    }
+    return o;
+  }
+  api.strasseTippen = function (e) {
+    const { S, x, y } = e;
+    for (let i = 0; i < SHOPS.length; i++) {
+      const ort = SHOPS[i], mitte = (ort.x0 + ort.x1) / 2;
+      if (Math.abs(x - mitte) <= 21 && Math.abs(y - ort.top - 10) <= 12) {
+        const ui = PS.UI;
+        if (!ui || !ui.setZoom || !ui.centerWorld) return false;
+        ui.setZoom(1.5);
+        ui.centerWorld(mitte, 144);
+        PS.Sim.puff(S, LOC, 'sparkle', mitte, ort.top + 10, 4, { spread: 7 });
+        PS.Sim.sfx(ID + ':shop_bell', { at: LOC, volume: 0.45 });
+        return true;
+      }
+      const c = helfer[i];
+      if (Math.abs(x - c.x) > 8 || y < FLOOR - 28 || y > FLOOR) continue;
+      const o = dienst(S, i);
+      if (!o) continue;
+      o.state._gruss = S.time;
+      PS.Sim.puff(S, LOC, 'heart', c.x, FLOOR - 26, 2, { vy: -12 });
+      PS.Sim.Cmd.tapObj(S, o, o.x + 5, FLOOR - 6);
+      return true;
+    }
+    return false;
+  };
   const render = [{
+    id: ID + ':strasse', z: 35, loc: LOC,
+    draw(a, S, view) {
+      const links = (view.camX || 0) - 25, rechts = links + (view.viewW || WIDTH) + 50;
+      for (let i = 0; i < SHOPS.length; i++) {
+        const ort = SHOPS[i], mitte = (ort.x0 + ort.x1) / 2;
+        if (ort.x1 < links || ort.x0 > rechts) continue;
+        // Kleine Lupe direkt am Bildschild, wie die Nahansicht in der Bedienleiste.
+        const x = mitte + 11, y = ort.top + 9;
+        a.box(x, y, 11, 11, '#fff3bd');
+        a.box(x + 2, y + 2, 5, 5, C.glass);
+        a.R(x + 6, y + 6, 2, 2, C.ink); a.R(x + 7, y + 7, 2, 2, C.ink);
+        if (i === 2) {
+          // Kinderpraxis mit Messlatte und einem Regal über der Wartebank.
+          a.box(379, 142, 5, 48, '#ffdc89');
+          for (let k = 0; k < 10; k++) a.R(380, 145 + 4 * k, k % 2 ? 2 : 3, 1, C.woodDark);
+          a.box(466, 155, 20, 2, C.wood);
+          for (let k = 0; k < 4; k++) {
+            const bx = 468 + k * 4, by = k % 2 ? 146 : 148;
+            a.box(bx, by, 4, 155 - by, [C.blue, C.pink, C.teal, C.yellow][k]);
+            a.R(bx + 1, by + 2, 2, 1, C.white);
+          }
+        }
+        const c = helfer[i];
+        if (c.x < links || c.x > rechts) continue;
+        const o = dienst(S, i);
+        if (!o) continue;
+        const aktiv = S.time - o.state._gruss < 1.4 || o.state.open > 0;
+        c.anim = S.time * (aktiv ? 1.2 : 0.32);
+        c.emote = aktiv ? { kind: 'wave', t: 0 } : null;
+        if (i === 2) c.use.pose = aktiv ? 'stadt:greifen' : 'stadt:stehen';
+        a.drawChar(S, c);
+        if (i === 1) {
+          a.box(c.x - 6, FLOOR - 27, 12, 5, C.white);
+          a.R(c.x - 4, FLOOR - 28, 8, 3, C.white);
+        } else if (i === 2) {
+          a.R(c.x - 3, FLOOR - 12, 6, 7, C.white);
+          a.R(c.x - 2, FLOOR - 12, 1, 4, C.teal); a.R(c.x + 1, FLOOR - 12, 1, 4, C.teal);
+          a.R(c.x - 2, FLOOR - 9, 4, 1, C.teal); a.R(c.x - 1, FLOOR - 8, 2, 2, C.greyDark);
+        }
+      }
+    },
+  }, {
     id: ID + ':licht', z: 75, loc: LOC,
     draw(a, S, view) {
       a = a || A();

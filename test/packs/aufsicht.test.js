@@ -74,7 +74,7 @@ test('alltag-2: Kita ist Alltag: Bringen geht auch ohne Ausflüge-Schalter, Abho
   for (let i = 0; i < 1200 && !gebracht; i++) g.run(0.1);
   assert.ok(gebracht > 0, 'Kind wurde gebracht');
   for (let i = 0; i < 600 && kind.mode === 'travel'; i++) g.run(0.1);
-  assert.strictEqual(PS.Loc.groupOf(PS.Loc.locId(kind)), 'kita');
+  assert.strictEqual(PS.Loc.groupOf(PS.Loc.locId(kind)), 'kita:schule');
   assert.ok(!kind._kernAusflug, 'Kita ist kein Ausflug (Takt)');
   // nachmittags: Abholen startet (vorher sperrte der Ausflugs-Takt es)
   for (const c of [mama, papa]) if (c.mode === 'travel') for (let i = 0; i < 600 && c.mode === 'travel'; i++) g.run(0.1);

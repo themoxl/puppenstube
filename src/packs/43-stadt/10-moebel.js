@@ -411,7 +411,7 @@
         if (occupied(o)) gebaeck(s.kuchen ? 2 : 1, x + 15, y - 3);
       },
       tap(S, o) { o.state.open = 0.6; PS.Sim.sfx(ID + ':cup_clink'); },
-      use: { need: 'hunger', rate: 11, dur: 6, pose: 'sit_eat', slots: [4, 26], sitY: 6, stages: STUFEN_ALLE, sfx: 'eat',
+      use: { need: 'hunger', rate: 11, dur: 6, pose: 'sit_eat', slots: [6, 24], sitY: 6, stages: STUFEN_ALLE, sfx: 'eat',
         start(S, c, o) {
           // Kuchen ist eine Leckerei (1 Münze); reicht es nicht, gibt es freundlich ein Brötchen (gratis)
           const k = K();
@@ -764,7 +764,7 @@
 
     // Bank an der Bushaltestelle
     [ID + ':bank']: {
-      w: 26, h: 10, movable: false, layer: LAYER.FURN, place: 'aussen', tags: ['sitzen', 'haltestelle'],
+      w: 26, h: 10, movable: false, layer: LAYER.FURN, place: 'beides', tags: ['sitzen', 'bank'],
       sprite: BILD.bank,
       draw(x, y, w, h) {
         box(x, y, w, 3, C.green); R(x + 1, y, w - 2, 1, '#9be29a');
@@ -821,14 +821,30 @@
     // Kaufladen (Innenraum 52–196)
     at('regal1', 'ladenregal', 54), at('regal2', 'ladenregal', 80), at('wagen', 'einkaufswagen', 112), at('kasse', 'kasse', 152),
     // Bäckerei (Innenraum 212–356)
-    at('knettisch', 'knettisch', 216), at('backofen', 'backofen', 248), at('vitrine', 'vitrine', 292), at('cafetisch', 'cafetisch', 324),
+    at('knettisch', 'knettisch', 212), at('backofen', 'backofen', 236), at('vitrine', 'vitrine', 266),
+    at('cafetisch', 'cafetisch', 326), at('familientisch', 'cafetisch', 296),
     // Praxis (Innenraum 372–504)
-    at('liege', 'liege', 392), at('waage', 'waage', 446),
+    at('liege', 'liege', 392), at('waage', 'waage', 446), at('wartebank', 'bank', 464),
     // Feuerwache (Innenraum 520–652)
     at('rutschstange', 'rutschstange', 528), at('feuerwehrauto', 'feuerwehrauto', 600),
     // Platz rechts: Blumen, Baum, Laterne, Lagerfeuer
     at('blumen', 'blumenkasten', 660), at('baum', 'baum', 680), at('laterne2', 'laterne', 724), at('lagerfeuer', 'lagerfeuer', 742),
   ];
 
+  // Bei älteren Spielständen nur die unveränderte Aufstellung verschieben.
+  // Eigene Möbel und verschobene Cafétische bleiben immer am bisherigen Platz.
+  K().erneuern = function (S) {
+    const alt = [216, 248, 292, 324];
+    const auslage = placements.filter(p => ['knettisch', 'backofen', 'vitrine', 'cafetisch'].includes(p.id.slice(6)));
+    const altMoebel = auslage.map(p => PS.Sim.findObj(S, p.id));
+    if (!PS.Sim.findObj(S, ID + ':familientisch') &&
+        altMoebel.every((o, i) => o && o.loc === LOC && o.type === auslage[i].type && o.x === alt[i]) &&
+        !S.objects.some(o => o.loc === LOC && !altMoebel.includes(o) && o.x < 356 && o.x + (PS.R.types[o.type] || { w: 1 }).w > 212)) {
+      const neu = PS.World.addObject(S, placements.find(p => p.id === ID + ':familientisch'));
+      if (neu) altMoebel.forEach((o, i) => { o.x = auslage[i].x; });
+    }
+    const bank = placements.find(p => p.id === ID + ':wartebank');
+    if (!PS.Sim.findObj(S, bank.id) && PS.World.isFree(LOC, 0, bank.x, 26, S, null, bank.type)) PS.World.addObject(S, bank);
+  };
   PS.Packs.addTo(ID, { types, placements });
 })(globalThis.PS = globalThis.PS || {});

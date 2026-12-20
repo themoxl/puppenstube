@@ -255,6 +255,39 @@
     o.state.wiggle = Math.max(o.state.wiggle || 0, 0.4);
   };
 
+  // Das Titelbild ist die Auswahl. Auch ohne Vorleser kann ein Kind die
+  // Geschichte selbst starten. Mit Vorleser setzen sich freie Kinder dazu.
+  function buchwahl(S, o) {
+    const panel = PS.UI && PS.UI.panel;
+    if (!panel || panel.isOpen()) return;
+    const bilder = API.GESCHICHTEN.map((seiten, i) => ({
+      id: N('geschichte_' + i),
+      draw(a, x, y, w, h) {
+        const links = x + Math.floor(w / 2) - 16, oben = y + Math.floor(h / 2) - 14;
+        a.box(links, oben, 32, 28, [C.blue, C.pink, C.teal, C.orange][i]);
+        a.R(links + 2, oben + 25, 29, 2, C.white);
+        API.bild(a, links + 4, oben + 4, seiten[0], S.time);
+      },
+      tap() {
+        if (!S.objects.includes(o)) return;
+        o.state._folge = i;
+        o.state._bildAb = S.time;
+        sfx(SND.geschichte, { volume: 0.7 });
+      },
+    }));
+    panel.open({ id: N('buchwahl'), pack: ID, tabs: [{ icon: N('buch'), items: bilder }] });
+  }
+  function zumVorlesen(S, o, leser) {
+    if (o.loc !== ORT || PS.Regie && PS.Regie.active(S)) return;
+    const kissen = S.objects.find(k => k.type === TYP.kissen && !k.held && k.loc === ORT && Math.abs(k.x - o.x) < 80);
+    if (!kissen) return;
+    for (const c of S.chars) {
+      if (c === leser || c.loc !== ORT || c.mode !== 'idle' || c.cmdT > 0 || c.id === S.selectedId) continue;
+      if (Math.abs(c.x - o.x) > 160 || !JUNG.includes(PS.Life.stage(c))) continue;
+      PS.Sim.use(S, c, kissen);
+    }
+  }
+
   const types = {
     [TYP.regal]: {
       w: 30, h: 34, movable: true, layer: PS.LAYER.TALL, place: 'innen', skill: 'lernen',
@@ -294,12 +327,15 @@
         o.state.wiggle = 1;
         sfx(SND.seite);
         puff(S, o, N('seite'), r.x + 18, r.y + 4, 2, { spread: 3, vy: -20, life: 1 });
+        if (!o.occ || !o.occ.some(Boolean)) buchwahl(S, o);
       },
       use: {
         need: 'fun', rate: 7, dur: 14, pose: POSE.vorlesen, slots: [10], sitY: 7, stages: ['teen', 'erwachsen', 'senior'],
         appeal(S, c, o) { return (jungeHier(S, o) ? 3 : 0.6) * (nachts(S) ? 0.4 : 1); },
         start(S, c, o) {
-          o.state._folge = API.naechsteGeschichte(S);
+          if (seit(S, o.state._bildAb) >= 4 * API.SEITE) o.state._folge = API.naechsteGeschichte(S);
+          delete o.state._bildAb;
+          zumVorlesen(S, o, c);
           if (PS.Sim.isVisible(S, o.loc || PS.Loc.home)) sfx(SND.geschichte, { volume: 0.7 });
         },
         end(S, c, o, interrupted) {

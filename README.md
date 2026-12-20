@@ -16,6 +16,74 @@ Das Spiel ist **eine einzige Datei** (`dist/puppenstube.html`). Es läuft ohne S
 Spielstände bleiben nur auf dem jeweiligen Gerät. Es gibt kein Konto, keine Werbung, keine Käufe, kein Tracking und
 keine Verbindung zu einem Server.
 
+## Zwei Spielweisen – Meine Lebensgeschichte
+
+Neue Spielstände können als **Meine Puppenstube** (bisheriger freier Familienalltag) oder als **Meine Lebensgeschichte**
+gegründet werden. Auch eine einzelne erwachsene Figur oder eine Wohngemeinschaft ist möglich. Im Gründungsdialog der
+Lebensgeschichte werden Eltern und Partnerschaften ausdrücklich festgelegt. Eine vorhandene Familie lässt sich über
+das Elternmenü zwischen den Spielweisen umschalten; Figuren, Häuser und Fortschritte bleiben erhalten.
+
+Im erweiterten Modus kommen das Kontaktbuch (oben rechts), Begegnungen, Freundschaft, Dates und freiwillige
+Partnerschaften ausschließlich zwischen erwachsenen Figuren, Zusammenziehen und Adoption dazu. Das Familienbuch
+enthält Quartierkontakte, Stammbaum, Lebensereignisse und frei wählbare Kapitel. Über die Kurspläne in Schule und
+Bücherei können Figuren lernen; die Bürotafeln verbinden echte Arbeitstage mit Karriere und kleinen Betrieben.
+Der Wohnraum-Dialog ergänzt bestehende Anbauten durch Zimmerwahl, Schlafplatzzuordnung und ein Möbellager.
+Reiten, Rodeln im Winter, Kunst und Musik/Auftritte entwickeln sich durch tatsächliche Aktivitäten zu Hobbys mit Meilensteinen.
+Alle neuen Packs nutzen dieselbe Spielwelt und dieselben lokalen Spielstände. Die getrennten Systeme und ihre
+Schnittstellen sind in [plan/11-lebensgeschichte.md](plan/11-lebensgeschichte.md) beschrieben.
+
+Die Erweiterung verwendet vorhandene Orte statt einer unabhängigen zweiten Welt; Beziehungen, Lernen und
+Geschäfte sind bewusst kindgerecht vereinfacht. Der ursprüngliche Puppenstuben-Modus hat keine romantischen Aktionen.
+
+## Mein Zuhause & Landleben (HD-9)
+
+In **Meine Lebensgeschichte** lässt sich auf der Landkarte das neue Grundstück besuchen und am Baubrett
+ein Haus planen. Sechs Vorlagen mit je sechs konfigurierbaren Raumflächen, echten Möbeln, vier bis sieben
+Schlafplätzen, Fassaden, Dächern und Gartenvarianten sind verfügbar. Die ganze versammelte Familie kann
+mit Haustieren gemeinsam einziehen; einzelne Erwachsene können ebenfalls umziehen. Das vorhandene Haus
+mit Anbauten bleibt erhalten. Der neue Landkarten-Reiter und die Wegweiser öffnen die Außenansicht der
+Häuser und eine tippbare Straßenübersicht, von der aus sich echte Innenansichten und Reisen öffnen lassen.
+
+Im Gartenplan lassen sich Gemüseflächen, Gewächshaus, Obstgarten und Gartenhaus anlegen. Ernte kann direkt
+verwendet, gelagert, in der Küche verarbeitet, als Pferdefutter eingesetzt oder am Dorfmarkt verkauft werden.
+Ein Stall pro Grundstück ermöglicht ein eigenes Pferd oder Pony mit Pflege, Reitunterricht, Ausritten und
+Turnieren. Das Dorf bietet Wanderwege, See, Picknick, Obstwiese, Markt und jahreszeitliche Feste. Im Familienbuch
+lassen sich Vereine gründen, Mitglieder und Treffpunkte festlegen sowie freiwillige Treffen durchführen.
+
+Beim Wechsel zu **Meine Puppenstube** bleiben fertige Häuser, Figuren und Fortschritte erhalten. Bau und
+Vereinsverwaltung sind dort ausgeblendet. Die Gebäude verwenden ein sicheres Raumraster statt eines freien
+Wandeditors, und die Straße ist eine interaktive Übersicht, kein separater begehbarer Ort. Mit Grundstück und Dorf
+belegen alle Pakete zusammen 32 Ortsplätze; die Ortsgrenze `PS.LIMITS.locs` steht deshalb seit `hd-10` bei 40
+(vorher 32). Technische Details: [plan/12-zuhause-und-landleben.md](plan/12-zuhause-und-landleben.md).
+
+## Reisen und Figuren abwählen
+
+Die Landkarte funktioniert in **beiden** Spielweisen gleich:
+
+1. Tippe die gewünschte Figur an und öffne unten links die Landkarte. Oben steht, wen du ausgewählt hast.
+2. Tippe auf das gewünschte Ortsbild, zum Beispiel das Schwimmbad.
+3. Wähle die Bildkachel **HIERHIN** (die ausgewählte Figur reist), **GEMEINSAM** (weitere Figuren bewusst
+   auswählen und **LOS** antippen), **ANSCHAUEN** (nur die Kamera wechselt) oder **ABWÄHLEN** (zurück zur Karte).
+4. Bei einer gestarteten Reise wird die Figur automatisch abgewählt. Ein Hinweis zeigt den Weg der verfolgten
+   Figur und danach die Ankunft; die Kamera folgt ihr, solange du nicht bewusst woanders weiterspielst.
+
+**Abwählen:** Noch einmal die ausgewählte Figur, das Kreuz neben dem Figurenporträt (bei mehreren Orten) oder die Kachel **ABWÄHLEN**
+antippen. Auch nach **ANSCHAUEN** ist keine Figur mehr ausgewählt. Die abgewählte Figur lebt und spielt weiter;
+eine begonnene Reise wird nicht beendet. Ohne ausgewählte Figur führt ein Tipp auf ein Ortsbild nur zum Anschauen.
+Die bekannte Ziehgeste bleibt möglich: Figur oder Tier auf den Karten-Knopf ziehen, loslassen und Ziel antippen.
+
+Im Reiter **Familie** zeigt ein Koffer am Figurenporträt, wer unterwegs ist. Ein Tipp auf ein Porträt wählt die Figur
+aus und schaut zu ihr. Die letzte Kachel **HEIMHOLEN** schickt
+die verfügbaren Familienmitglieder zu ihrem jeweiligen Zuhause; wirklich abwesende Figuren (z. B. auf der Arbeit)
+werden nicht zwangsweise zurückgeholt. Kann eine Figur nicht reisen, erscheint ein kurzer Hinweis, z. B. dass
+kein Platz mehr ist, sie schon am Ziel ist oder der Ort gesperrt ist. Bilder und Symbole sind so angelegt, dass
+Kinder nicht lesen müssen (HIERHIN und LOS: Koffer, GEMEINSAM: Familie, ANSCHAUEN: Auge, ABWÄHLEN: Kreuz,
+HEIMHOLEN: Haus). **Wörter nur für Erwachsene:** Kachelnamen, Ortsnamen, Titel und Hinweissätze erscheinen nur mit
+der Eltern-Einstellung „Beschriftungen für Erwachsene“ (Elternmenü, Ton, Grafik & Komfort; Standard aus). Ohne sie
+zeigen Titel und Hinweis Bilder: Kopf → Ortsbild unterwegs, Kopf, Ortsbild und Haken bei der Ankunft, ein Symbol
+für den Grund, wenn eine Reise nicht geht. Die Bild-Einführung erklärt die neue Folge von Tipps. Technische Details
+stehen in [plan/13-reisen-bedienung.md](plan/13-reisen-bedienung.md).
+
 ## Lizenz
 
 [PolyForm Noncommercial 1.0.0](LICENSE): Spielen, Weitergeben und Verändern sind für nicht-kommerzielle Zwecke
@@ -427,7 +495,7 @@ Kind braucht die Namen nicht.
 
 | Was | Wie |
 |---|---|
-| Figur auswählen | antippen. Über dem Kopf hüpft ein Herz, oben links stehen Gesicht und Bedürfnisse. |
+| Figur auswählen oder abwählen | antippen. Über dem Kopf hüpft ein Herz, oben links stehen Gesicht und Bedürfnisse. Dieselbe Figur noch einmal oder das Kreuz neben ihrem Porträt (bei mehreren Orten) antippen: abgewählt. Auch nach dem Abschicken auf Reisen wird automatisch abgewählt. |
 | Figur etwas tun lassen | Figur antippen, dann ein Möbelstück antippen. Sie geht hin, auch über die Treppe. |
 | Figur irgendwohin schicken | Figur antippen, dann auf den Boden tippen. |
 | Figur tragen | mit dem Finger ziehen und loslassen. Auf dem Bett schläft sie, in der Wanne badet sie, auf dem Sofa sitzt sie. Wer im Auto, auf dem Sofa, im Bett oder in der Wanne ist, lässt sich auch dort herausziehen: Der Finger fasst dann die Figur, nicht das Möbel. |
@@ -438,7 +506,7 @@ Kind braucht die Namen nicht.
 | Knöpfe oben rechts | Ton an/aus, Tag/Nacht, Kamera (album), Note (Musik-Knopf, siehe unten) |
 | Knöpfe unten rechts | Zahnrad (Eltern), daneben Regieklappe und Lupe (Nahansicht), siehe „Nahansicht, Regie, Einführung“. In einem Modus steht dort auch der Zurück-Pfeil. |
 | Elternmenü | Zahnrad unten rechts **1,5 Sekunden gedrückt halten**. Dort gibt es auch Vollbild (wo der Browser es kann), Einstellungen und Inhalte an/aus. |
-| Orte besuchen | Großer Knopf **Landkarte** ganz unten links (aufgefaltete Karte mit roter Stecknadel): Er öffnet alle Orte als große Bilder, Zuhause immer zuerst (Park, Strand, Ponyhof, Oma und Opa, Nachbarhaus, Stadt, Kita, Zoo, Jahrmarkt, Bücherei, Hügel und Teich, Wald, Schwimmbad, Baustelle, Bahnhof, Schloss, dazu Campingplatz, Tierheim, Ferienhotel, Atelier, Wochenmarkt, Werkstatt, Kino und Flughafen). Ort antippen = hinschauen. Figur oder Tier auf den Knopf ziehen und einen Ort antippen = hinschicken. Weitere Reiter der Karte: Familie (Porträt antippen = zu ihr schauen), Zusammen reisen, Ideen, Geschichten. Abends kommen alle zusammen heim, Kinder immer mit einem Großen. Einzelheiten unter „Landkarte“. |
+| Orte besuchen | Großer Knopf **Landkarte** ganz unten links (aufgefaltete Karte mit roter Stecknadel): Alle Ortsbilder mit Namen, Zuhause zuerst. Figur auswählen, Karte öffnen, Ort und **HIERHIN**, **GEMEINSAM**, **ANSCHAUEN** oder **ABWÄHLEN** antippen. Ohne gewählte Figur = Ort nur anschauen. Figur oder Tier auf den Knopf ziehen und Ziel antippen = wie bisher hinschicken. Reiter Familie (Porträts, **HEIMHOLEN**), Zusammen reisen, Ideen, Geschichten und weitere Orte/Ansichten. Einzelheiten unter „Landkarte“. |
 | Uhr und Tempo (uhr) | Uhr oben in der Mitte antippen: normal, schnell, Pause. Wanduhr und Standuhr bimmeln, in der Standuhr kann man sich verstecken. |
 | Münzen (geld) | Münzen oben in der Mitte. Fundmünzen antippen, Sparschwein füttern, am Verkaufsstand verkaufen. Im Elternmenü „Geld aus“: dann ist alles gratis. |
 | Gefühle (gefuehle) | Figuren zeigen über dem Kopf, wie es ihnen geht. Traurige trösten, Fröhliche hüpfen. Kuschelkissen unter der Treppe. |
@@ -510,12 +578,13 @@ jetzt weg (die Ansicht ist dadurch etwas breiter), alles geht über einen große
 | Was | Wie |
 |---|---|
 | Knopf Landkarte | Ganz links unten, größer als die anderen Knöpfe (Tippfläche am Handy quer etwa 50×56 CSS-Pixel, am Tablet über 80). Antippen öffnet die Landkarte, noch einmal antippen schließt sie. Solange sie offen ist, ist der Knopf gelb. Es gibt ihn ab zwei Orten, nicht auf dem Startbildschirm und nicht beim Familie gründen. |
-| Landkarte | Eine Bildtafel mit zwei Reihen: je Ort ein großes Bild, Zuhause immer als erstes (mit der Dachfarbe des Spiels), auch die acht Freizeit-Orte. Wischen oder die Pfeile unten blättern. Der Ort, der gerade zu sehen ist, hat einen gelben Rahmen. |
-| Reiter (seit `hd-7`) | Oben über der Karte: Orte (Karte), Familie (Porträts; antippen schaut zu ihr, auch wenn sie unterwegs ist; darunter das Bild, wo sie ist), Zusammen reisen (Porträts an- und abwählen, die Koffer-Kachel öffnet die Orte, Ort antippen: alle Gewählten reisen zusammen), Ideen (Wunschstern) und Geschichten (Buch). Früher hieß das der Familien-Kompass und hatte einen eigenen Knopf. Im Schick-Modus gibt es nur die Orte. |
+| Landkarte | Eine Bildtafel mit zwei Reihen: je Ort ein großes Bild mit Namen, Zuhause immer als erstes (mit der Dachfarbe des Spiels), auch die Freizeit-Orte. Wischen oder die Pfeile unten blättern. Der Ort, der gerade zu sehen ist, hat einen gelben Rahmen. Oben steht die aktive Figur, falls eine ausgewählt ist. |
+| Reiter (seit `hd-7`) | Oben über der Karte: Orte (Karte), Familie (Porträts antippen, um eine Figur auszuwählen und zu ihr zu schauen; Koffer bei Reisenden, letzte Kachel **HEIMHOLEN**), Zusammen reisen (Figuren am angezeigten Ort sind zunächst ausgewählt, Porträts an- und abwählen, **LOS** öffnet die Orte, Ort antippen: alle Gewählten reisen zusammen), Ideen (Wunschstern), Geschichten (Buch) und zusätzliche Reiter der Packs. Früher hieß das der Familien-Kompass und hatte einen eigenen Knopf. Im Schick-Modus gibt es nur die Orte. |
 | Wer ist wo | Unten in jedem Bild stehen kleine Köpfe der Figuren, die dort sind (Familie, Oma und Opa, Nachbarn; keine Gäste und Kita-Kinder, niemand, der gerade unterwegs ist). Mehr als 4: oben rechts ein grünes Plus mit Perlen, eine Perle je weiterer Figur. Ein Pfötchen oben links heißt: Ein Tier ist dort. |
-| Hinschauen | Ort antippen: Die Karte geht zu, die Ansicht wechselt dorthin (jeder Ort merkt sich, wohin man zuletzt geschaut hat). Zuhause antippen, während man im Keller, auf dem Dachboden oder im Baumhaus ist, führt ins Haus; zu Hause führt es reihum in diese Räume. |
-| Nach Hause | Ist ein anderer Ort als das Zuhause zu sehen, trägt der Knopf unten rechts ein rundes Abzeichen mit dem eigenen Haus. Landkarte → Zuhause bringt zurück. Lang drücken gibt es nicht. |
-| Hinschicken | Eine Figur (oder ein Tier) mit dem Finger auf den Knopf ziehen: Der Knopf leuchtet gelb, die Karte geht auf, neben dem Kartenreiter steht der Kopf der Figur (beim Tier ein Pfötchen, beim Zusammen-Reisen bis zu drei Köpfe). Ort antippen: Sie geht los, die Ansicht folgt ihr bei der Ankunft. Ist sie schon dort, wackelt das Bild nur, die Karte bleibt offen. Daneben tippen schließt die Karte; die Figur bleibt dann, wo der Finger sie abgesetzt hat. |
+| Hinschauen | Ohne aktive Figur den Ort antippen, bei aktiver Figur zusätzlich **ANSCHAUEN** wählen. Nur die Kamera wechselt. Die Auswahl endet; jeder Ort merkt sich, wohin man zuletzt geschaut hat. Zuhause antippen, während man im Keller, auf dem Dachboden oder im Baumhaus ist, führt ins Haus; zu Hause führt es reihum in diese Räume. |
+| Nach Hause | Ist ein anderer Ort als das Zuhause zu sehen, trägt der Kartenknopf unten links ein rundes Abzeichen mit dem eigenen Haus. Landkarte → Zuhause → gegebenenfalls **ANSCHAUEN** bringt die Ansicht zurück. **HEIMHOLEN** im Reiter Familie schickt die verfügbaren Familienmitglieder tatsächlich zu ihren eigenen Wohnorten; abwesende Figuren werden nicht zwangsweise zurückgeholt. Lang drücken gibt es nicht. |
+| Hinschicken | Figur antippen, Landkarte öffnen, Ort wählen, **HIERHIN**. Oder **GEMEINSAM** wählen, weitere Mitreisende hinzufügen (erst einmal ist nur die ausdrücklich gewählte Figur ausgewählt), **LOS**. Alternativ wie früher eine Figur oder ein Tier auf den Kartenknopf ziehen und das Zielbild antippen. Bei erfolgreichem Auftrag endet die Auswahl. Die Kamera folgt der geschickten Figur bei der Ankunft, wenn du nicht inzwischen bewusst woanders weiterspielst. |
+| Abwählen und Rückmeldung | Erneutes Antippen der Figur, Kreuz neben dem Porträt oder **ABWÄHLEN** in der Reiseauswahl. Wer unterwegs ist, hat im Familien-Reiter einen Koffer; die verfolgte Figur erhält zusätzlich Ziel- und Ankunftshinweise. Wenn eine Reise nicht möglich ist, bleibt die Figur an ihrem Ort, und die Oberfläche erklärt den Grund, statt sie heimlich zu verschieben. |
 | Wackeln | Macht sich jemand allein auf den Weg (Ausflug, Arbeit, Kita), wackelt der Knopf kurz. |
 | Eltern | Im Elternmenü unter „Spielweise & Zeit“: „Ortsleiste links zeigen“ (Standard aus). An: die alte Leiste links wie früher, mit kleinen Köpfen statt der Punkte; der Knopf Landkarte bleibt. |
 

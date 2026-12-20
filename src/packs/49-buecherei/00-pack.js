@@ -294,6 +294,7 @@
       buch: int(d.buch, BILDER.length - 1), geschichte: int(d.geschichte, GESCHICHTEN.length - 1),
       ausgeliehen: int(d.ausgeliehen, 1e6), zurueck: int(d.zurueck, 1e6), vorgelesen: int(d.vorgelesen, 1e6),
       funde: int(d.funde, 1e6), gemaelde: int(d.gemaelde, 5),
+      ...(d.vitrine ? { vitrine: int(d.vitrine, 15) } : {}),
     };
   }
   // Der Kern legt S.ext[ID] über save.sanitize an
@@ -712,7 +713,7 @@
   // ---------------------------------------------------------------------------
   // Render-Hooks: Bilderblasen (nach der Nacht, wie Gedankenblasen) und Leuchten im Dunkeln
   const OBJ_BLASE = {};       // Typen, die nach dem Antippen eine Blase zeigen
-  for (const k of ['regal', 'kiste', 'bilderbuch']) OBJ_BLASE[TYP[k]] = 1;
+  for (const k of ['regal', 'kiste', 'bilderbuch', 'sessel']) OBJ_BLASE[TYP[k]] = 1;
   const NUTZ_BLASE = {};      // 1 = Bilderbuch (Bild wechselt), 2 = Geschichte (Vorlesesessel)
   NUTZ_BLASE[TYP.regal] = 1; NUTZ_BLASE[TYP.kiste] = 1; NUTZ_BLASE[TYP.sessel] = 2;
 
@@ -740,9 +741,12 @@
       const o = objs[i], s = o.state;
       if (!s || typeof s._bildAb !== 'number' || !OBJ_BLASE[o.type] || o.held) continue;
       const alter = S.time - s._bildAb;
-      if (alter < 0 || alter > BILD_DAUER || locOf(o) !== here) continue;
+      if (alter < 0 || alter > (o.type === TYP.sessel ? 4 * SEITE : BILD_DAUER) || locOf(o) !== here) continue;
       const r = PS.Loc.of(o).objRect(o);
-      blase(A, S, view, r.x + r.w / 2, r.y - 1, s._bild | 0, alter);
+      if (o.type === TYP.sessel) {
+        const folge = GESCHICHTEN[s._folge | 0];
+        if (folge && alter < 4 * SEITE) blase(A, S, view, r.x + r.w / 2, r.y - 7, folge[Math.floor(alter / SEITE)], alter);
+      } else blase(A, S, view, r.x + r.w / 2, r.y - 1, s._bild | 0, alter);
       n++;
     }
     const list = S.chars;

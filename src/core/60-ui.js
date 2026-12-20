@@ -48,6 +48,11 @@
   let uiT = 0;               // Uhr der Oberfläche (echte Zeit), für Animationen
   let live = false;          // init(canvas) lief (Browser): Ortswechsel blenden über
   let follow = null;         // Id der Figur, die das Kind an einen anderen Ort geschickt hat
+  // Hinweiszeile der Reisen: Wörter (nur mit kern.beschriftung) und dieselbe Aussage als Bildzeile (A.bildZeile)
+  let reiseHinweis = '', reiseBild = null, reiseBis = 0;
+  // V.cams bleibt für Packs eine Liste von x-Positionen. Die übrigen Kameradaten gehören zur Sitzung.
+  const cameras = new Map();
+  let manualZoom = false, manualPan = false, modeCamera = null;
   let guideStep = -1, guideAt = 0;
   let undoMove = null;      // nur der letzte echte, reversible Gegenstandsortwechsel in diesem Spiel
   const settings = { muted: false };
@@ -111,11 +116,10 @@
       A.bigIcon('guideHand', l + 23, top + 42 - Math.round(t * 8), 3);
     } else if (guideStep === 1) {
       drawPerson(l, top); A.bigIcon('check', l + 39, top + 36, 2);
-      A.bigIcon('house', r + 16, top + 9, 4); A.bigIcon('guideHand', r + 24, top + 42 - Math.round(t * 8), 3);
+      A.bigIcon(A.MAP_ICON || 'house', r + 16, top + 9, 4); A.bigIcon('guideHand', r + 24, top + 42 - Math.round(t * 8), 3);
     } else {
-      drawPerson(l, top); A.bigIcon('house', r + 16, top + 9, 4);
-      const hx = Math.round(l + 16 + (r - l) * t);
-      A.bigIcon('guideHand', hx, top + 39, 3);
+      A.bigIcon('house', l + 16, top + 9, 4); A.bigIcon('journey', r + 16, top + 9, 4);
+      A.bigIcon('guideHand', (t < 0.5 ? l : r) + 24, top + 39, 3);
       A.bigIcon('check', r + 39, top + 36, 2);
     }
     for (let i = 0; i < 3; i++) A.R(Math.round(cx) - 12 + i * 10, y + p.h - 18, 6, 6, i === guideStep ? C.ink : '#d6c6b2');
@@ -151,32 +155,65 @@
   const barInset = () => (barVisible() ? BAR_W : 0);
   /** so breit soll die Ansicht für Ort L sein: L.fitW (sonst PS.FIT_W) plus Ortsleiste */
   function fitW(L) { return ((L && L.fitW) || PS.FIT_W) + barInset(); }
-  const zoom = () => V.zoom === 2 ? 2 : 1;
+  const zoom = () => V.zoom === 2 || V.zoom === 1.5 ? V.zoom : 1;
   const worldW = () => V.viewW / zoom();
   const worldH = () => V.H / zoom();
   const camFor = (L) => focusX(L) - (V.viewW + barInset()) / (2 * zoom());
-  function centerWorld(x, y) {
+  function centerWorld(x, y, manual = true) {
+    manualPan = manual;
     V.camX = x - (V.viewW + barInset()) / (2 * zoom()); V.camV = 0;
     if (zoom() > 1 && Number.isFinite(y)) V.zoomTop = Math.round(y - worldH() / 2);
     clampCam();
   }
   function setZoom(on) {
-    const z = on ? 2 : 1;
+    const z = on === true ? 2 : on === false ? 1 : on;
+    if (z !== 1 && z !== 1.5 && z !== 2) return false;
     if (zoom() === z) return false;
-    if (on && (V.portrait || guideStep >= 0 || modes.length || TI() || SA())) return false;
+    if (z > 1 && (V.portrait || guideStep >= 0 || modes.length || TI() || SA())) return false;
     const st = S(), sel = st && PS.Sim.findChar(st, st.selectedId);
-    const here = sel && locOf(sel) === V.loc && sel.mode !== 'travel';
+    const here = !manualPan && sel && locOf(sel) === V.loc && sel.mode !== 'travel';
     const x = here ? sel.x : V.camX + worldW() / 2;
-    const y = here ? sel.y - PS.Sim.metricsOf(sel).h / 2 : zoom() > 1 ? V.zoomTop + worldH() / 2 : PS.H * 0.65;
+    const y = here ? sel.y - PS.Sim.metricsOf(sel).h / 2 : zoom() > 1 ? V.zoomTop + worldH() / 2 :
+      curL().levels.length === 1 ? curL().floorY(0) - 25 : PS.H * 0.65;
     V.zoom = z; V.zoomTop = 0;
-    centerWorld(x, y);
+    manualZoom = true;
+    centerWorld(x, y, manualPan);
     V.lastPanT = uiT;
     sfx('tap', { volume: 0.5 });
     return true;
   }
 
+  function camera() {
+    return { loc: V.loc, x: V.camX, top: V.zoomTop, zoom: zoom(), manualZoom, manualPan };
+  }
+  function restoreCamera(c) {
+    manualZoom = !!(c && c.manualZoom);
+    manualPan = !!(c && c.manualPan);
+    V.zoom = c ? c.zoom : 1;
+    V.zoomTop = c ? c.top : 0;
+    V.camX = c ? c.x : camFor(curL());
+    V.camV = 0;
+    clampCam();
+  }
+
+  // Einräumige Orte und z. B. das Schulhaus rücken bei Figurenauswahl näher.
+  // Eine manuell gewählte Stufe (auch die Übersicht) hat Vorrang.
+  const nahBeiAuswahl = (L) => L.focusOnSelect || (L.levels.length === 1 && V.loc !== PS.Loc.home && V.loc !== 'schloss');
+  function focusTarget(target) {
+    const L = curL();
+    if (target.arrival) {
+      V.zoom = 1; V.zoomTop = 0; manualZoom = false;
+    } else if (target.person && !manualZoom && !modes.length && nahBeiAuswahl(L)) {
+      V.zoom = 1.5;
+    }
+    centerWorld(target.x, target.y, false);
+    V.lastPanT = uiT;
+  }
+  const personTarget = (c) => ({ x: c.x, y: c.y - PS.Sim.metricsOf(c).h / 2, person: true });
+
   /** Ansicht auf den Mittelpunkt des angezeigten Ortes (Haus) stellen. */
   function focus() {
+    manualPan = false;
     V.camX = camFor(curL());
     V.camV = 0;
     clampCam();
@@ -185,18 +222,22 @@
   const point = (sx, sy) => ({ sx, sy, x: zoom() > 1 ? sx / zoom() + Math.round(V.camX) : sx + V.camX,
     y: zoom() > 1 ? sy / zoom() + Math.round(V.zoomTop) : sy - (V.extra || 0) });
 
-  function switchTo(loc) {
+  function switchTo(loc, target, fresh = false) {
     if (loc !== V.loc && ptr) cancel();
-    if (loc !== V.loc && zoom() > 1) setZoom(false);   // Zielort zuerst als Übersicht zeigen
     const prev = V.loc;
-    V.cams[prev] = V.camX;
+    if (!fresh) {
+      const saved = modeCamera && modeCamera.loc === prev ? modeCamera : camera();
+      cameras.set(prev, saved);
+      V.cams[prev] = saved.x;
+    }
     V.loc = loc;
     const L = curL();
-    if (V.cams[loc] != null) V.camX = V.cams[loc];
-    else V.camX = camFor(L);
-    V.camV = 0;
     if (PS.Main && PS.Main.fitW && PS.Main.fitW() !== fitW(L)) PS.Main.resize(true);
-    clampCam();
+    const c = cameras.get(loc);
+    // Ein Pack kann die Ankunft in der Übersicht über V.cams vorgeben (z.B. Zug).
+    restoreCamera(c && V.cams[loc] === c.x && !modes.length ? c : null);
+    if (target) focusTarget(target);
+    else if (V.cams[loc] != null) { V.camX = V.cams[loc]; clampCam(); }
     const st = S();
     if (st) st._viewLoc = loc;
     remember(groupKeyOf(loc), recentRoom());   // Ortsleiste: zuletzt besucht
@@ -210,9 +251,10 @@
   function showLocation(loc, opts) {
     if (loc == null) loc = PS.Loc.home;
     if (!PS.Loc.get(loc)) return false;
-    if (loc === V.loc && !V.fade) return true;
-    if (!live || (opts && opts.instant)) { V.fade = null; switchTo(loc); return true; }
-    V.fade = { t: V.fade && !V.fade.done ? V.fade.t : 0, to: loc, done: false };
+    const target = opts && opts.target;
+    if (loc === V.loc && !V.fade) { if (target) focusTarget(target); return true; }
+    if (!live || (opts && opts.instant)) { V.fade = null; switchTo(loc, target); return true; }
+    V.fade = { t: V.fade && !V.fade.done ? V.fade.t : 0, to: loc, target, done: false };
     return true;
   }
 
@@ -223,7 +265,7 @@
     gear: { id: 'kern:zahnrad', icon: () => 'gear', hold: true },
     back: { id: 'kern:zurueck', icon: () => 'back', press: () => popMode() },
     regie: { id: 'kern:regie', icon: () => 'director', press: (st) => { PS.Regie.set(st, !PS.Regie.active(st)); sfx('tap'); } },
-    zoom: { id: 'kern:nahansicht', icon: () => zoom() > 1 ? 'zoomOut' : 'zoomIn', press: () => setZoom(zoom() === 1) },
+    zoom: { id: 'kern:nahansicht', press: () => setZoom(zoom() === 2 ? 1 : zoom() + 0.5) },
     undo: { id: 'kern:zurueckstellen', icon: () => 'undo', press: (st) => undoPlacement(st) },
     // Spielauswahl (plan/05 §2): zwei kleine Häuser unten links hinter den Pack-Knöpfen, sobald es Spiele gibt
     spiele: { id: 'kern:spiele', icon: () => (PS.Sprites && PS.Sprites.has('ui.spiele.haeuser') ? 'ui.spiele.haeuser' : 'house'),
@@ -293,7 +335,7 @@
     let br = W - (modes.length ? 61 : 41);
     const extra = !TI() && PS.Packs.has('familien-editor');   // nicht auf dem Startbildschirm (wie Landkarte und Schloss)
     if (extra && PS.Regie && PS.Regie.active && PS.Regie.set) { put(CORE_BUTTONS.regie, null, true, br, H - 21); br -= 20; }
-    if (extra && !modes.length) put(CORE_BUTTONS.zoom, null, true, br, H - 21);
+    if (!TI() && !modes.length && (extra || manyLocs() || zoom() > 1)) put(CORE_BUTTONS.zoom, null, true, br, H - 21);
     placed.length = n;
     for (let i = 0; i < n; i++) placed[i] = slots[i];
     return placed;
@@ -502,8 +544,7 @@
     sfx('tap');
     if (gr.map) { openMap(); return; }
     const i = gr.locs.indexOf(V.loc);
-    if (i < 0) showLocation(gr.main);
-    else if (gr.locs.length > 1) showLocation(gr.locs[(i + 1) % gr.locs.length]);   // Durchwechseln
+    if (i < 0 || gr.locs.length > 1) { follow = null; abwaehlen(S()); showLocation(i < 0 ? gr.main : gr.locs[(i + 1) % gr.locs.length]); }
     else wiggleLoc(gr.key);
   }
 
@@ -517,6 +558,48 @@
   // Im Schick-Modus gibt es nur die Orte.
   const subAt = {};          // Gruppe → zuletzt über die Karte gezeigter Unterort (Index in gr.locs)
   const TAB_FAMILIE = 1;     // Reiter „Familie“ (PS.UI.openCompass öffnet die Landkarte dort)
+  const REISE_OPTIONEN = 'kern:reiseoptionen', REISE_GRUPPE = 'kern:reisegruppe';
+  const reistauglich = (c) => c && !['carried','travel','held','fall'].includes(c.mode);
+  const reiseFigur = (st) => st && st.chars.find(c => c.id === st.selectedId && locOf(c) === V.loc && reistauglich(c));
+  const figurName = (c) => c && (c.name || ({mama:'Mama',papa:'Papa',kind:'Kind'})[c.id] || 'Figur');
+  function reiseInfo(text, bild) { reiseHinweis = text; reiseBild = bild || null; reiseBis = uiT + 4; }
+  // Reisegrund ohne Wörter (kern.beschriftung aus): ein Symbol je Grund (kein ✗, kein Ausrufezeichen, 03 §5)
+  const FEHLER_BILD = { voll:'family', gesperrt:'schloss', hier:'check', getragen:'down', unterwegs:'journey', fehlt:'guideHand', aufsicht:'family' };
+  function reiseFehler(r) {
+    reiseInfo(({voll:'Hier ist kein Platz mehr',gesperrt:'Dieser Ort ist noch gesperrt',hier:'Schon am Ziel',weg:'Kein Weg zum Ziel',getragen:'Erst absetzen',unterwegs:'Schon unterwegs',fehlt:'Bitte eine Figur wählen',aufsicht:'Nicht allein lassen'})[r] || 'Reise gerade nicht möglich',
+      [FEHLER_BILD[r] || (PS.Art && PS.Art.MAP_ICON) || 'journey']);
+    return false;
+  }
+  const reiseOpts = () => ({ fromUser:true, onDenied:reiseFehler });
+  function abwaehlen(st) { PS.Sim.Cmd.select(st, null); }
+  function reiseStart(st, gr, ids) {
+    const alt = follow; follow = Array.isArray(ids) ? ids[0] : ids;
+    reiseHinweis = '';
+    const e = Array.isArray(ids) ? null : PS.Sim.findChar(st, ids) || PS.Pets.find(st, ids);
+    const ok = Array.isArray(ids) ? PS.Loc.travelGroup(st, ids, gr.main, reiseOpts()) : e && sendTo(st, e, gr);
+    if (!ok) { follow = alt; if (!reiseHinweis) reiseFehler('fehlt'); return false; }
+    abwaehlen(st); remember(gr.key, recentRoom()); return true;
+  }
+  const reiseKachel = (id, icon, text, tap, sub) => ({id, draw(A,x,y,w,h){ A.reiseKachel(x,y,w,h,icon,text,sub); }, tap});
+  function reiseOptionen(st, gr, c) {
+    const items = [
+      reiseKachel('reisen','journey','HIERHIN',s => reiseFigur(s) === c ? reiseStart(s, gr, c.id) : reiseFehler('unterwegs'),figurName(c)),
+      reiseKachel('gruppe','family','GEMEINSAM',s => reiseGruppe(s, gr, c)),
+      reiseKachel('anschauen','eye','ANSCHAUEN',s => ortAnsehen(s,gr)),
+      reiseKachel('abwaehlen','skip','ABWÄHLEN',s => { abwaehlen(s); return openMap(); })
+    ];
+    return panel.open({id:REISE_OPTIONEN,rows:1,reiseTitle:PS.Art.ortName(gr.main),reiseOrt:gr.main,send:c.id,tabs:[{icon:'journey',items}]});
+  }
+  function reiseGruppe(st, gr, c) {
+    const people = st.chars.filter(p => p === c || PS.Regie.isFamily(p,st));
+    const chosen = new Set([c.id]);
+    return panel.open({id:REISE_GRUPPE,rows:2,reiseTitle:PS.Art.ortName(gr.main),reiseOrt:gr.main,tabs:[{icon:'journey',items:tripItems(people,chosen,s => {
+      const ids = Array.from(chosen).filter(id => {const p = PS.Sim.findChar(s,id); return p && locOf(p) !== gr.main;});
+      if (!ids.length) return reiseFehler(chosen.size?'hier':'fehlt');
+      if (ids.some(id => !reistauglich(PS.Sim.findChar(s,id)))) return reiseFehler('unterwegs');
+      return reiseStart(s,gr,ids);
+    })}]});
+  }
   function mapSpec(sendId, tab) {
     const gs = groups();
     const items = [];
@@ -534,22 +617,30 @@
       });
     }
     const tabs = [{ icon: sendId != null ? 'journey' : (PS.Art && PS.Art.MAP_ICON) || 'house', items }];
-    if (sendId == null) familyTabs(S(), tabs);
+    if (sendId == null) {
+      familyTabs(S(), tabs);
+      for (const id of PS.Packs.active()) {
+        const api = PS.Packs.api(id);
+        if (!api || typeof api.kartenReiter !== 'function') continue;
+        const t = safe(id, api.kartenReiter, api, S());
+        if (t && typeof t.icon === 'string' && Array.isArray(t.items)) tabs.push(t);
+      }
+    }
     return { id: MAP_KEY, rows: 2, send: sendId, tab: tab && tab < tabs.length ? tab : 0, tabs };
   }
   function mapPick(st, gr, sendId) {
     if (Array.isArray(sendId)) {
-      const ids = sendId.filter((id) => { const c = PS.Sim.findChar(st, id); return c && c.mode !== 'carried' && c.mode !== 'travel' && locOf(c) !== gr.main; });
-      if (!ids.length || !PS.Loc.travelGroup(st, ids, gr.main, { fromUser: true })) return false;
-      follow = ids[0]; remember(gr.key, recentRoom()); return true;
+      const ids = sendId.filter(id => { const c = PS.Sim.findChar(st,id); return c && locOf(c) !== gr.main; });
+      if (!ids.length) return reiseFehler('hier');
+      if (ids.some(id => !reistauglich(PS.Sim.findChar(st,id)))) return reiseFehler('unterwegs');
+      return reiseStart(st,gr,ids);
     }
-    if (sendId != null) {
-      const e = PS.Sim.findChar(st, sendId) || (PS.Pets && PS.Pets.list ? PS.Pets.list(st).find((p) => p.id === sendId) : null);
-      if (!e || !sendTo(st, e, gr)) return false;
-      follow = e.id;
-      remember(gr.key, recentRoom());
-      return true;
-    }
+    if (sendId != null) return reiseStart(st,gr,sendId);
+    const c = reiseFigur(st);
+    return c ? reiseOptionen(st,gr,c) : ortAnsehen(st,gr);
+  }
+  function ortAnsehen(st,gr) {
+    follow = null; reiseHinweis = ''; abwaehlen(st);
     const i = gr.locs.indexOf(V.loc), n = gr.locs.length;
     if (i !== 0) showLocation(gr.main);
     else if (n > 1) { subAt[gr.key] = (subAt[gr.key] || 0) % (n - 1) + 1; showLocation(gr.locs[subAt[gr.key]]); }
@@ -564,6 +655,7 @@
    */
   function openMap(opts) {
     if (!manyLocs()) return false;
+    if (panel.isOpen(REISE_OPTIONEN) || panel.isOpen(REISE_GRUPPE)) panel.close();
     const sendId = opts && opts.send != null ? opts.send : null;
     if (pan.spec && pan.spec.id === MAP_KEY && sendId != null) panel.close();
     return panel.open(mapSpec(sendId, opts && opts.tab));
@@ -575,13 +667,8 @@
     const loc = c.mode === 'travel' && c.travel && PS.Loc.get(c.travel.to) ? c.travel.to : locOf(c);
     if (!PS.Loc.get(loc)) return false;
     PS.Sim.Cmd.select(st, c);
-    if (c.mode === 'travel') follow = c.id;
-    else {
-      const want = Math.round(c.x - (V.viewW + barInset()) / 2);
-      if (loc === V.loc) centerWorld(c.x, c.y - PS.Sim.metricsOf(c).h / 2);
-      else V.cams[loc] = want;
-    }
-    showLocation(loc);
+    follow = c.mode === 'travel' ? c.id : null;
+    showLocation(loc, { target: c.mode === 'travel' ? null : personTarget(c) });
     panel.close();
     return true;
   }
@@ -596,27 +683,38 @@
       : PS.Sprites && PS.Sprites.has && PS.Sprites.has('ui.ort.' + L.id) ? 'ui.ort.' + L.id : L.icon || 'house';
     A.uiIcon(ic, x + Math.round(w / 2) - 4, y + h - 11);
   }
+  function tripItems(people, chosen, start) {
+    return [reiseKachel('kern:reiseziel','journey','LOS',start), ...people.map(c => ({id:c.id,stay:true,
+      dim:()=>!reistauglich(c), draw(A,x,y,w,h){portraitTile(A,c,x,y,w,h,chosen.has(c.id));},
+      tap(st){if(!st.chars.includes(c)||!reistauglich(c))return reiseFehler('unterwegs');
+        if(chosen.has(c.id))chosen.delete(c.id);else chosen.add(c.id);return true;}
+    }))];
+  }
+  function heimholen(st) {
+    let n=0, failed=0; follow=null;
+    const heim=[];
+    for (const c of st.chars) {
+      const home=PS.Life.homeOf(c);
+      if(!home||!PS.Regie.isFamily(c,st)||c.mode==='carried'||(c.mode==='travel'?c.travel&&c.travel.to===home:locOf(c)===home))continue;
+      if(!n)follow=c.id;
+      if(PS.Sim.Cmd.travel(st,c,home,reiseOpts())){n++;heim.push({c});}else{failed++;if(!n)follow=null;}
+    }
+    abwaehlen(st);
+    // Bildzeile: bis zu drei Köpfe → Haus; alle schon daheim: Haus und Haken; geht nicht: nur das Haus
+    reiseInfo(n ? n+' auf dem Heimweg'+(failed?' · '+failed+' nicht möglich':'') : failed?'Heimweg gerade nicht möglich':'Alle bereits zu Hause',
+      n ? heim.slice(0,3).concat(['next','house']) : failed ? ['house'] : ['house','check']);
+    return true;
+  }
   function familyTabs(st, tabs) {
     if (!st) return;
-    const people = st.chars.filter((c) => !PS.Regie || !PS.Regie.isFamily || PS.Regie.isFamily(c));
+    const people = st.chars.filter((c) => !PS.Regie || !PS.Regie.isFamily || PS.Regie.isFamily(c, st));
     if (!people.length) return;
     tabs.push({ icon: 'family', items: people.map((c) => ({ id: c.id,
       draw(A, x, y, w, h) { const cur = S(); portraitTile(A, c, x, y, w, h, !!cur && cur.selectedId === c.id); },
-      tap(S2) { return findFamily(S2, c); } })) });
+      tap(S2) { return findFamily(S2, c); } })).concat(reiseKachel('kern:heimholen','house','HEIMHOLEN',heimholen)) });
     if (people.length > 1) {
       const chosen = new Set(people.filter((c) => locOf(c) === V.loc && c.mode !== 'travel' && c.mode !== 'carried').map((c) => c.id));
-      const trip = [{ id: 'kern:reiseziel', draw(A, x, y, w, h) {
-        A.bigIcon('journey', x + Math.round((w - 28) / 2), y + 5, 4);
-        for (let i = 0; i < Math.min(7, chosen.size); i++) A.R(x + 5 + i * 5, y + h - 7, 3, 3, C.green);
-      }, tap() { return chosen.size > 0 && openMap({ send: Array.from(chosen) }); } }];
-      for (const c of people) trip.push({ id: c.id, stay: true,
-        draw(A, x, y, w, h) { portraitTile(A, c, x, y, w, h, chosen.has(c.id)); },
-        tap(S2) {
-          if (!S2.chars.includes(c) || c.mode === 'travel' || c.mode === 'carried') return false;
-          if (chosen.has(c.id)) chosen.delete(c.id); else chosen.add(c.id);
-          return true;
-        } });
-      tabs.push({ icon: 'journey', items: trip });
+      tabs.push({ icon: 'journey', items: tripItems(people,chosen,()=>chosen.size>0 ? openMap({send:Array.from(chosen)}) : reiseFehler('fehlt')) });
     }
     const api = PS.Packs.api('charakter');
     const c = people.find((p) => p.id === st.selectedId) || people.find((p) => locOf(p) === V.loc) || people[0];
@@ -642,7 +740,12 @@
     const m = modeDef(id);
     if (!m || modes.indexOf(id) >= 0) return false;
     // Pack-Modi zeichnen eigene Tafeln/Räder in der Übersicht.
-    if (zoom() > 1) setZoom(false);
+    if (!modes.length && zoom() > 1) {
+      modeCamera = camera();
+      const x = V.camX + worldW() / 2;
+      V.zoom = 1; V.zoomTop = 0;
+      centerWorld(x, undefined, false);
+    }
     modes.push(id);
     const st = S();
     safe(ownerOf('modes', id), m.enter, m, st);
@@ -655,6 +758,10 @@
     const id = modes.pop();
     const m = modeDef(id), st = S();
     if (m) safe(ownerOf('modes', id), m.exit, m, st);
+    if (!modes.length && modeCamera) {
+      if (modeCamera.loc === V.loc) restoreCamera(modeCamera);
+      modeCamera = null;
+    }
     if (ptr && ptr.target && ptr.target.kind === 'mode' && ptr.target.id === id) ptr.target = { kind: 'none' };
     PS.emit('uiModeLeave', { S: st, id });
     return true;
@@ -938,6 +1045,7 @@
     const top = actors(0);
     if (top) return top;
     const objs = PS.drawOrder(st);
+    let closest = null, best = Infinity;
     for (let i = objs.length - 1; i >= 0; i--) {
       const o = objs[i];
       const t = locOf(o) === vloc && !o.travel && typeOf(o);     // fahrendes Auto (o.travel) ist unsichtbar
@@ -949,15 +1057,23 @@
         if (h) return { kind: 'obj', e: o };
         continue;
       }
-      const pad = r.w < 14 ? 4 : 2;
-      if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad) return { kind: 'obj', e: o };
+      // Bei dicht stehenden Dingen hat die tatsächlich getroffene Fläche immer Vorrang vor einem Rand.
+      const dx = Math.max(0, r.x - x, x - r.x - r.w), dy = Math.max(0, r.y - y, y - r.y - r.h);
+      if (!dx && !dy) return { kind: 'obj', e: o };
+      const pad = r.w < 14 || r.h < 10 ? 4 : 2;
+      const distance = dx * dx + dy * dy;
+      if (dx <= pad && dy <= pad && distance < best) { closest = o; best = distance; }
     }
     for (let i = chars.length - 1; i >= 0; i--) if (behind(chars[i]) && !onArm(chars[i])) {
       const h = actorHit(chars[i], 'char', 0); if (h) return h;
     }
     // Knapp neben einer kleinen Figur/einem Tier: nach echten Treffern eine tolerante Fläche anbieten.
-    const near = actors(V.scale < 2 ? 4 : 2);
-    if (near) return near;
+    const pad = V.scale * zoom() < 2 ? 4 : 2;
+    for (let d = 1; d <= pad && d * d <= best; d++) {
+      const near = actors(d);
+      if (near) return near;
+    }
+    if (closest) return { kind: 'obj', e: closest };
     return { kind: 'bg' };
   }
 
@@ -1092,6 +1208,7 @@
   function hitUI(st, sx, sy) {
     const b = hitButton(st, sx, sy);
     if (b) return { kind: 'button', id: b.id, hold: !!b.b.hold };
+    if (st.selectedId && !vollbild() && manyLocs() && buttonAt(3 + selW + 2, 5, sx, sy)) return { kind: 'deselect' };
     const hud = hudLayout();
     for (let i = 0; i < hud.length; i++) {
       const h = hud[i];
@@ -1123,10 +1240,39 @@
   // Finger (logische Bildschirmkoordinaten). Liefern true, wenn der Finger angenommen wurde.
   // Rand eingeschlossen: Trefferflächen am Bildrand (Knopf Landkarte unten links) reichen bis an ihn heran
   const inside = (sx, sy) => Number.isFinite(sx) && Number.isFinite(sy) && sx >= 0 && sy >= 0 && sx <= V.viewW && sy <= V.H;
+  // Zwei Finger auf der Spielwelt zoomen um ihre Mitte. Ein begonnenes Tragen bleibt ungestört.
+  function startPinch(sx, sy, id) {
+    if (id == null || id === ptr.id || ptr.carry || ptr.pinch || modes.length || pan.spec || V.fade ||
+        !['bg', 'obj', 'char', 'cat'].includes(ptr.target.kind) || hitUI(S(), sx, sy)) return false;
+    const d = Math.hypot(sx - ptr.sx, sy - ptr.sy);
+    if (d * V.scale < 20) return false;
+    const anchor = point((ptr.sx + sx) / 2, (ptr.sy + sy) / 2);
+    ptr.pinch = { id, sx, sy, anchor, d, z: zoom() };
+    ptr.target = { kind: 'none' };
+    V.camV = 0;
+    return true;
+  }
+  function pinchMove(sx, sy, id) {
+    const p = ptr.pinch;
+    if (id === p.id) { p.sx = sx; p.sy = sy; }
+    else { ptr.sx = sx; ptr.sy = sy; }
+    const ratio = p.z * Math.hypot(p.sx - ptr.sx, p.sy - ptr.sy) / p.d;
+    // Kleine Rückwege am Übergang wechseln die Stufe nicht gleich wieder.
+    const z = ratio < (zoom() === 1 ? 1.30 : 1.20) ? 1 :
+      ratio > (zoom() === 2 ? 1.70 : 1.80) ? 2 : 1.5;
+    if (z !== zoom()) manualZoom = true;
+    V.zoom = z;
+    V.camX = p.anchor.x - (ptr.sx + p.sx) / (2 * z);
+    V.zoomTop = z === 1 ? 0 : p.anchor.y - (ptr.sy + p.sy) / (2 * z);
+    clampCam();
+    manualPan = true;
+    V.lastPanT = uiT;
+  }
   function down(sx, sy, id) {
     const st = S();
-    if (ptr || !st || !inside(sx, sy) || (V.portrait && !TI())) return false;
+    if (!st || !inside(sx, sy) || (V.portrait && !TI())) return false;
     if (PS.Eltern && PS.Eltern.isOpen()) return false;
+    if (ptr) return startPinch(sx, sy, id);
     const p = point(sx, sy);
     ptr = { id: id == null ? 1 : id, sx0: sx, sy0: sy, sx, sy, p, dragging: false, camStart: V.camX, camTop: V.zoomTop, target: null,
       carry: null, pan: false, over: null };
@@ -1153,8 +1299,9 @@
     return true;
   }
 
-  function move(sx, sy) {
+  function move(sx, sy, id) {
     if (!ptr) return;
+    if (ptr.pinch) { pinchMove(sx, sy, id); return; }
     ptr.sx = sx;
     ptr.sy = sy;
     const st = S();
@@ -1192,7 +1339,8 @@
         V.camX = ptr.camStart - (sx - ptr.sx0) / zoom();
         if (zoom() > 1) V.zoomTop = ptr.camTop - (sy - ptr.sy0) / zoom();
         clampCam();
-        V.camV = V.camX - before;
+        V.camV = U.clamp(V.camX - before, -4 / zoom(), 4 / zoom());
+        manualPan = true;
         V.lastPanT = uiT;
       } else {
         carryTo(sx, sy);
@@ -1234,7 +1382,7 @@
     if (target.key === MAP_KEY) { sfx('tap'); openMap({ send: carry.e.id }); return; }   // Karte: Ziel antippen
     const gr = groups().find((x) => x.key === target.key);
     if (!gr) return;
-    if (sendTo(st, carry.e, gr)) follow = carry.e.id;
+    if (reiseStart(st, gr, carry.e.id)) return;
     else wiggleLoc(gr.key);
   }
 
@@ -1242,8 +1390,8 @@
   // (Baumhaus, Keller …), holt der eigene Knopf sie in den Hauptort (Heimweg, auch wenn das Portal fehlt).
   // Steht sie schon im Hauptort: nichts (der Knopf wackelt). @returns {boolean} Reise begonnen
   function sendTo(st, e, gr) {
-    if (locOf(e) === gr.main) return false;
-    return !!PS.Sim.Cmd.travel(st, e, gr.main, { fromUser: true });
+    if (locOf(e) === gr.main) return reiseFehler('hier');
+    return !!PS.Sim.Cmd.travel(st, e, gr.main, reiseOpts());
   }
 
   function up(sx, sy) {
@@ -1252,6 +1400,7 @@
   }
   function upNow(sx, sy) {
     if (!ptr) return;
+    if (ptr.pinch) { ptr = null; return; }
     if (!inside(sx, sy) || (V.portrait && !TI())) { cancel(); return; }
     const st = S();
     const p = point(sx, sy);
@@ -1278,10 +1427,13 @@
         const sel = st.selectedId ? PS.Sim.findChar(st, st.selectedId) : null;
         if (sel && !lift(sel)) {
           if (locOf(sel) !== V.loc || sel.mode === 'travel') findFamily(st, sel);
-          else PS.Sim.Cmd.select(st, sel);
+          else { PS.Sim.Cmd.select(st, sel); focusTarget(personTarget(sel)); }
         }
         return;
       }
+      case 'deselect':
+        if (!dragged && buttonAt(3 + selW + 2, 5, sx, sy)) { abwaehlen(st); follow = null; reiseHinweis = ''; sfx('tap'); }
+        return;
       case 'loc': {
         if (!dragged) { const b = hitBar(sx, sy); if (b && b.gr.key === tg.key) tapLoc(b.gr); }
         return;
@@ -1364,7 +1516,13 @@
     const st = S();
     const sel = st.selectedId ? PS.Sim.findChar(st, st.selectedId) : null;
     if (tg.kind === 'char') {
+      follow = null; reiseHinweis = '';
+      if (sel === tg.e) { abwaehlen(st); return; }
       PS.Sim.Cmd.select(st, tg.e);
+      if (locOf(tg.e) === V.loc && tg.e.mode !== 'travel') {
+        manualPan = false; V.camV = 0;
+        if (zoom() > 1 || nahBeiAuswahl(curL())) focusTarget(personTarget(tg.e));
+      }
       return;
     }
     if (tg.kind === 'cat') {
@@ -1375,12 +1533,7 @@
       const api = PS.Packs.api('charakter');
       const h = api && typeof api.wunschHinweis === 'function' && api.wunschHinweis(st, tg.e);
       if (h && PS.Loc.get(h.loc)) {
-        if (typeof h.x === 'number') {
-          const want = Math.round(h.x - (V.viewW + barInset()) / 2);
-          if (h.loc === V.loc) centerWorld(h.x, h.y);
-          else V.cams[h.loc] = want;
-        }
-        showLocation(h.loc);
+        showLocation(h.loc, { target: typeof h.x === 'number' ? { x: h.x, y: h.y } : null });
       }
       return;
     }
@@ -1390,14 +1543,19 @@
       const t = typeOf(tg.e);
       const portal = t && (t.portal || (t.use && t.use.travel));
       if (selHere && portal && portal.to && !portal.pick) {
+        const alt = follow; follow = sel.id;
         if (PS.Sim.Cmd.travel(st, sel, portal.to, { via: tg.e.id, arriveAt: portal.arriveAt, dur: portal.dur, fromUser: true })) {
-          follow = sel.id;
+          abwaehlen(st);
           return;
         }
+        follow = alt;
       }
       // Kann die ausgewählte Figur es nicht benutzen (woanders, unterwegs, zu klein, voll), reagiert das Ding wie ohne
       // Auswahl
-      if (selHere && t && t.use && PS.Sim.Cmd.use(st, sel, tg.e)) return;
+      if (selHere && t && t.use && PS.Sim.Cmd.use(st, sel, tg.e)) {
+        manualPan = false; V.camV = 0;
+        return;
+      }
       PS.Sim.Cmd.tapObj(st, tg.e, p && p.x, p && p.y);
       return;
     }
@@ -1410,6 +1568,7 @@
     if (hs) PS.emit('hotspotTapped', { S: st, loc: L.id, hotspot: hs });
     const target = L.tapTarget(p.x, p.y);
     if (sel && target && !selBusy && locOf(sel) === L.id) {
+      manualPan = false; V.camV = 0;
       PS.Sim.Cmd.goto(st, sel, target.level, target.x);
       PS.Sim.puff(st, L.id, 'sparkle', p.x, L.floorY(target.level) - 2, 3, { spread: 3, vy: -8, life: 0.7 });
     } else {
@@ -1454,7 +1613,7 @@
     // Ortswechsel: abblenden, umschalten, aufblenden
     if (V.fade) {
       V.fade.t += dt;
-      if (!V.fade.done && V.fade.t >= FADE / 2) { V.fade.done = true; switchTo(V.fade.to); }
+      if (!V.fade.done && V.fade.t >= FADE / 2) { V.fade.done = true; switchTo(V.fade.to, V.fade.target); }
       if (V.fade.t >= FADE) V.fade = null;
     }
     // Bildtafel: Wackeln abklingen lassen, Blättern weich
@@ -1492,7 +1651,8 @@
     }
     // Ausgewählter Figur folgen, wenn sie aus dem Bild läuft (nur im angezeigten Ort)
     const sel = st.selectedId ? PS.Sim.findChar(st, st.selectedId) : null;
-    if (sel && !ptr && uiT - V.lastPanT > 2.5 && sel.mode !== 'held' && locOf(sel) === V.loc) {
+    if (sel && !manualPan && !ptr && !modes.length && !pan.spec && uiT - V.lastPanT > 2.5 &&
+        sel.mode !== 'held' && sel.mode !== 'travel' && locOf(sel) === V.loc) {
       const sx = sel.x - V.camX;
       const m = worldW() * 0.22;
       if (sx < m || sx > worldW() - m) {
@@ -1578,9 +1738,20 @@
     }
     for (let i = pan.tabStart; i < Math.min(spec.tabs.length, pan.tabStart + p.tabSlots); i++) A.tabButton(p.tabsX + (i - pan.tabStart) * 20, p.tabY, spec.tabs[i].icon, i === pan.tab);
     // Landkarte im Schick-Modus: wer reist (eine Figur, ein Tier oder mehrere aus dem Reiter „Zusammen reisen“)
-    if (spec.id === MAP_KEY && spec.send != null) {
+    if ((spec.id === MAP_KEY || spec.id === REISE_OPTIONEN) && spec.send != null) {
       const who = (Array.isArray(spec.send) ? spec.send : [spec.send]).map((id) => PS.Sim.findChar(st, id) || id);
       A.sendBadge(p.tabsX + Math.min(spec.tabs.length - pan.tabStart, p.tabSlots) * 20 + 2, p.tabY - 2, who.length > 1 ? who : who[0]);
+    }
+    const c = spec.id === MAP_KEY && spec.send == null && reiseFigur(st);
+    const title = spec.reiseTitle || (c && figurName(c) + ': Wohin?');
+    if (title) {
+      A.panelBox(p.x, p.tabY - 13, p.w, 12);
+      if (A.beschriftung()) A.reiseText(title, p.x + 2, p.tabY - 7, p.w - 4, 8);
+      else {   // ohne Wörter: Ziel als Ortsbild (mit der reisenden Figur davor), Landkarte mit Auswahl: Kopf → Karte
+        const wer = spec.reiseOrt && spec.send != null && PS.Sim.findChar(st, spec.send);
+        A.bildZeile(spec.reiseOrt ? (wer ? [{ c: wer }, 'next'] : []).concat([{ ort: spec.reiseOrt }]) : [{ c }, 'next', A.MAP_ICON],
+          p.x + 2, p.tabY - 13, p.w - 4, 12);
+      }
     }
     A.uiButton(p.closeX, p.tabY, 'down', false);
     A.panelBox(p.x, p.y, p.w, p.h);
@@ -1631,7 +1802,9 @@
     if (schlossFx && schlossFx.loc === V.loc) {
       const k = schlossFx.t / SCHLOSS_FX, w = k < 0.35 ? (Math.floor(k * 20) % 2 ? 1 : -1) : 0;
       g.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1;
-      A.uiIcon('schloss', schlossFx.x - (view.camX || 0) - 3 + w, schlossFx.y + (view.extra || 0) - 10 - Math.round(k * 5));
+      const z = view.zoom || 1, top = z > 1 ? Math.round(view.zoomTop || 0) : -(view.extra || 0);
+      A.uiIcon('schloss', Math.round((schlossFx.x - Math.round(view.camX || 0)) * z) - 3 + w,
+        Math.round((schlossFx.y - top) * z) - 10 - Math.round(k * 5));
       g.globalAlpha = 1;
     }
     const list = layout(st, view);
@@ -1643,10 +1816,11 @@
         A.mapButton(b.x + w, b.y, panel.isOpen(MAP_KEY) || !!(over && over.kind === 'loc' && over.key === MAP_KEY), away(), roofOf(st));
         continue;
       }
+      if (b.b === CORE_BUTTONS.zoom) { A.zoomButton(b.x, b.y, zoom()); continue; }
       const name = typeof b.b.icon === 'function' ? (b.core ? b.b.icon(st) : safe(b.owner, b.b.icon, b.b, st, view)) : b.b.icon;
       const hover = !!(over && over.kind === 'button' && over.pb === b);
       const active = b.core ? (b.b.hold && gearHold > 0) ||
-        (b.b === CORE_BUTTONS.regie && PS.Regie.active(st)) || (b.b === CORE_BUTTONS.zoom && zoom() > 1) : hover || safe(b.owner, b.b.active, b.b, st, view) === true;
+        (b.b === CORE_BUTTONS.regie && PS.Regie.active(st)) : hover || safe(b.owner, b.b.active, b.b, st, view) === true;
       A.uiButton(b.x, b.y, name, active);
       if (b.b.hold && gearHold > 0) {
         const w = Math.round((gearHold / HOLD_GEAR) * 16);
@@ -1656,7 +1830,10 @@
     }
     // Ausgewählte Figur: Kopf, Gefühl, Bedürfnisse
     const sel = st.selectedId && !vollbild() ? PS.Sim.findChar(st, st.selectedId) : null;
-    if (sel) drawSelected(st, sel);
+    if (sel) {
+      drawSelected(st, sel);
+      if (manyLocs()) A.uiButton(3 + selW + 2, 5, 'skip', false);
+    }
     // Anzeigen oben Mitte
     const hud = hudLayout(view);
     for (let i = 0; i < hud.length; i++) { safe(hud[i].owner, hud[i].b.draw, hud[i].b, A, st, view, hud[i].x, 4); g.globalAlpha = 1; }
@@ -1670,6 +1847,20 @@
       A.locButton(b.x + w, b.y, gr.icon, gr.locs.indexOf(V.loc) >= 0, headsOf(st, gr, gr.dots), hover, b.h < BAR_STEP, gr.main);
     }
     if (pan.spec) drawPanel(g, st, view);
+    if (manyLocs()) {
+      const e = follow && (PS.Sim.findChar(st, follow) || PS.Pets.find(st, follow));
+      const neu = uiT < reiseBis && !!reiseHinweis, unterwegs = e && e.mode === 'travel' && e.travel;
+      const msg = neu ? reiseHinweis : unterwegs && figurName(e) + ' \u2192 ' + A.ortName(e.travel.to);
+      // ohne Wörter (kern.beschriftung aus, Standard): Kopf → Ortsbild; Ankunft: Kopf, Ortsbild, Haken
+      const bild = neu ? reiseBild : unterwegs && [{ c: e }, 'next', { ort: e.travel.to }];
+      const text = A.beschriftung();
+      const y = pan.spec ? panelGeo(view).tabY - 27 : view.H - 46;
+      if ((text ? msg : bild && bild.length) && y >= 27) {
+        const w = text ? Math.min(174,view.viewW - 8) : A.bildBreite(bild) + 8, x = Math.round((view.viewW - w) / 2);
+        A.panelBox(x,y,w,12);
+        if (text) A.reiseText(msg,x+2,y+6,w-4,8); else A.bildZeile(bild,x+4,y,w-8,12);
+      }
+    }
     // Ortswechsel: abblenden
     if (V.fade) {
       const t = V.fade.t / (FADE / 2);
@@ -1702,27 +1893,27 @@
   function evXY(ev) { return { sx: (ev.clientX - V.offX) / V.scale, sy: (ev.clientY - V.offY) / V.scale }; }
   function onDown(ev) {
     if (!unlocked && PS.audio) { PS.audio.unlock(); unlocked = true; applySound(); }
-    if (ptr) return; // nur ein Finger zählt
     if (PS.Eltern && PS.Eltern.isOpen()) return;
     ev.preventDefault();
     const q = evXY(ev);
     if (!down(q.sx, q.sy, ev.pointerId)) return;
     try { ev.target.setPointerCapture(ev.pointerId); } catch (e) { /* egal */ }
   }
+  const activeFinger = (id) => ptr && (id === ptr.id || (ptr.pinch && id === ptr.pinch.id));
   function onMove(ev) {
-    if (!ptr || ev.pointerId !== ptr.id) return;
+    if (!activeFinger(ev.pointerId)) return;
     ev.preventDefault();
     const q = evXY(ev);
-    move(q.sx, q.sy);
+    move(q.sx, q.sy, ev.pointerId);
   }
   function onUp(ev) {
-    if (!ptr || ev.pointerId !== ptr.id) return;
+    if (!activeFinger(ev.pointerId)) return;
     ev.preventDefault();
     const q = evXY(ev);
     up(q.sx, q.sy);
   }
   function onCancel(ev) {
-    if (!ptr || ev.pointerId !== ptr.id) return;
+    if (!activeFinger(ev.pointerId)) return;
     cancel();
   }
 
@@ -1747,6 +1938,20 @@
     if (PS.Eltern) PS.Eltern.init();
   }
 
+  // Beim Einsteigen oder Spielen am Bildrand das benutzte Objekt und die Figur zusammen zeigen.
+  // Nur direkte Aufträge dürfen die Kamera versetzen, und nur solange niemand selbst schwenkt.
+  PS.on('objectUseStart', ({ S: st, c, o, fromUser }) => {
+    if (!fromUser || !c || !o || st !== S() || st.selectedId !== c.id || manualPan || zoom() === 1 ||
+        ptr || modes.length || pan.spec || locOf(o) !== V.loc || locOf(c) !== V.loc) return;
+    const r = curL().objRect(o);
+    const x0 = Math.min(c.x - 8, r.x), x1 = Math.max(c.x + 8, r.x + r.w);
+    const y0 = Math.min(c.y - PS.Sim.metricsOf(c).h, r.y), y1 = Math.max(c.y, r.y + r.h);
+    if (x0 < V.camX + 8 || x1 > V.camX + worldW() - 8 ||
+        y0 < V.zoomTop + 12 || y1 > V.zoomTop + worldH() - 12) {
+      focusTarget({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+    }
+  });
+
   // Reisen: Ansicht folgt einer vom Kind geschickten Figur; bei autonomen Reisen wackelt der Zielknopf
   PS.on('locationEnter', (e) => {
     if (!e || !e.e || !follow || e.e.id !== follow) return;
@@ -1754,15 +1959,15 @@
     if (tr && tr.to && e.to && tr.to !== e.to) return;   // nur Zwischenort (Baumhaus → Zuhause → Spielplatz): weiter warten
     follow = null;
     if (!e.to) return;
+    reiseInfo('Angekommen: ' + PS.Art.ortName(e.to), [{ c: e.e }, { ort: e.to }, 'check']);
     // Kamera am Ziel auf die angekommene Figur (Mitte des freien Teils rechts der Ortsleiste), nicht auf die alte
     // oder die Standardstelle des Ortes: sonst sieht das Kind einen leeren Ort (QA hd-1)
-    const want = Math.round(e.e.x - (V.viewW + barInset()) / 2);
-    if (e.to === V.loc) centerWorld(e.e.x, e.e.y - 8);
-    else V.cams[e.to] = want;
-    showLocation(e.to);
+    showLocation(e.to, { target: { x: e.e.x, y: e.e.y - 8, arrival: true } });
   });
   PS.on('travelStart', (e) => {
-    if (!e || !e.e || (follow && e.e.id === follow)) return;
+    if (!e || !e.e) return;
+    if (e.fromUser && e.S === S() && e.S.selectedId === e.e.id) abwaehlen(e.S);
+    if (follow && e.e.id === follow) return;
     const L = e.to ? PS.Loc.get(e.to) : null;
     if (L) wiggleLoc(L.group || L.id);
   });
@@ -1772,8 +1977,11 @@
     ptr = null;
     gearHold = 0;
     follow = null;
+    reiseHinweis = ''; reiseBis = 0;
     guideStep = -1;
     undoMove = null;
+    modeCamera = null;
+    manualZoom = manualPan = false;
     V.zoom = 1; V.zoomTop = 0;
     while (modes.length) popMode();
     panel.close();
@@ -1785,7 +1993,8 @@
     // gespeicherte Ansicht (PS.Save.apply setzt S._viewLoc aus view.loc), sonst zuhause
     const st = S();
     const want = st && st._viewLoc && PS.Loc.get(st._viewLoc) ? st._viewLoc : PS.Loc.home;
-    if (V.loc !== want) switchTo(want);
+    cameras.clear();
+    if (V.loc !== want) switchTo(want, null, true);
     focus();
     if (st) st._viewLoc = V.loc;
   }

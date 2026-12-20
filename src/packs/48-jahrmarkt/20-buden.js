@@ -208,14 +208,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Riesenrad 60×68: geschlossener Kranz (Mittelpunkt-Kreis, 52 Striche), 6 Speichen und 6 Körbe aus einer Tabelle
+  // Riesenrad 68×86: geschlossener Kranz (Mittelpunkt-Kreis, 52 Striche), 6 Speichen und 6 Körbe aus einer Tabelle
   // mit 48 Stellungen, Hub, gerades A-Gestell mit Querstrebe, Sockel. Eine Runde dauert 16 s (3 Stellungen je Sekunde).
-  const RAD = 22, STELL = 48;
+  const RAD = 28, STELL = 48;
   const POS_X = [], POS_Y = [], SP = [], RIM = [];
   for (let k = 0; k < STELL; k++) {
     const a = (k / STELL) * Math.PI * 2;
     POS_X.push(Math.round(Math.cos(a) * RAD)); POS_Y.push(Math.round(Math.sin(a) * RAD));
-    for (const r of [9, 16]) SP.push(Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r));
+    for (const r of [11, 21]) SP.push(Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r));
   }
   // Kranz: Pixel des Mittelpunkt-Kreises, oben/unten zu waagrechten, seitlich zu senkrechten Strichen zusammengefasst
   (function () {
@@ -246,15 +246,15 @@
   const radSchritt = (ph) => Math.floor(ph * 3) % STELL;
   function drawRiesenrad(x, y, w, h, s, S, o) {
     x = Math.round(x); y = Math.round(y);
-    const cx = x + 30, cy = y + 24, st = radSchritt(phase(S, s, o));
+    const cx = x + 34, cy = y + 32, st = radSchritt(phase(S, s, o));
     // A-Gestell vom Hub zum Sockel (hinter dem Rad), mit Querstrebe
     for (let j = 0; j < 10; j++) {
       const dx = Math.round(j * 1.5);
-      R(cx - 3 - dx, y + 25 + j * 4, 2, 4, WOOD_D);
-      R(cx + 2 + dx, y + 25 + j * 4, 2, 4, WOOD_D);
+      R(cx - 3 - dx, y + 32 + j * 5, 2, 5, WOOD_D);
+      R(cx + 2 + dx, y + 32 + j * 5, 2, 5, WOOD_D);
     }
-    R(cx - 10, y + 48, 21, 1, WOOD_D);
-    box(cx - 20, y + 63, 40, 5, BLUE); R(cx - 19, y + 64, 38, 1, BLUE_L);
+    R(cx - 10, y + 63, 21, 1, WOOD_D);
+    box(cx - 25, y + 81, 50, 5, BLUE); R(cx - 24, y + 82, 48, 1, BLUE_L);
     // Kranz und Speichen
     for (let i = 0; i < RIM.length; i += 4) R(cx + RIM[i], cy + RIM[i + 1], RIM[i + 2], RIM[i + 3], RIM_COL);
     for (let g = 0; g < 6; g++) {
@@ -267,7 +267,7 @@
       const k = (st + g * 8) % STELL;
       const gx = cx + POS_X[k], gy = cy + POS_Y[k];
       R(gx, gy, 1, 3, METAL);
-      box(gx - 5, gy + 3, 11, 6, GONDEL[g]);
+      R(gx - 5, gy + 3, 11, 6, GONDEL[g]);
       R(gx - 4, gy + 4, 9, 1, GONDEL_L[g]);
     }
   }
@@ -278,7 +278,7 @@
   function radOverlay(x, y, w, h, s, S, o) {
     const ph = phase(S, s, o);
     if (ph === 0) return;
-    const cx = x + 30, cy = y + 24, st = radSchritt(ph);
+    const cx = x + 34, cy = y + 32, st = radSchritt(ph);
     bild(RAD_F.rad[st % 8], x, y + h);
     for (let g = 0; g < 6; g++) {
       const k = (st + g * 8) % STELL;
@@ -292,9 +292,9 @@
   }
   function radAnchor(S, c, o) {
     const k = radKorb(S, o, slotOf(c));
-    const top = boden(o) - 68;
-    AN.x = o.x + 30 + POS_X[k];
-    AN.y = top + 24 + POS_Y[k] + 9;
+    const top = boden(o) - 86;
+    AN.x = o.x + 34 + POS_X[k];
+    AN.y = top + 32 + POS_Y[k] + 9;
     return AN;
   }
   function radTap(S, o, r) {
@@ -596,7 +596,7 @@
   }
   function glowRiesenrad(x, y, w, h) {
     if (lichtBild(TYP.riesenrad, x, y, h)) return;
-    const cx = x + 30, cy = y + 24;
+    const cx = x + 34, cy = y + 32;
     for (let k = 0; k < STELL; k += 4) P(cx + POS_X[k], cy + POS_Y[k], GLANZ);
     P(cx, cy, FUNKE);
   }
@@ -705,10 +705,10 @@
       },
     },
     [TYP.riesenrad]: {
-      w: 60, h: 68, movable: false, layer: PS.LAYER.TALL, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft'],
+      w: 68, h: 86, movable: false, layer: PS.LAYER.TALL, place: 'aussen', tags: ['jahrmarkt', 'fahrgeschaeft'],
       sprite: radSprite, overlay: radOverlay, draw: drawRiesenrad, glow: glowRiesenrad, tap: radTap, tick: drehTick,
       use: {
-        need: 'fun', rate: 10, ads: { fun: 10 }, dur: 16, pose: POSE.gondel, slots: [22, 38], stages: ALLE,
+        need: 'fun', rate: 10, ads: { fun: 10 }, dur: 16, pose: POSE.gondel, slots: [26, 42], stages: ALLE,
         prefer: KINDER, appeal: lust, sfx: SND.glocke,
         // Der eigene Korb startet unten (wenn sonst niemand fährt)
         start(S, c, o) {
@@ -836,7 +836,7 @@
       // Ganz oben: winken, Herzchen, Glöckchen (einmal je Runde)
       fx: { every: 0.5, run(S, c, o) {
         const s = o.state, slot = slotOf(c), k = radKorb(S, o, slot);
-        if (POS_Y[k] > -19) return;
+        if (POS_Y[k] > -25) return;
         const runde = Math.floor(phase(S, s, o) * 3 / STELL);
         if ((slot === 1 ? s._w1 : s._w0) === runde) return;
         if (slot === 1) s._w1 = runde; else s._w0 = runde;

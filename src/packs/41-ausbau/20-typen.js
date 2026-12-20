@@ -205,7 +205,13 @@
       return BILD.bauReihe[r - 1][Math.floor(S.time * 3) % 3];
     },
     // nachts beim Bauen: Kabinenfenster als Nachtglas (Bild: Scheibe 6×7 HD-px bei (20, 13), Pivot (2, 40))
-    overlay(x, y, w, h, s, S, o, night) { if (night && s.bau > 0) R2(x + 9, y + 6.5, 3, 3.5, C.glassNight); },
+    overlay(x, y, w, h, s, S, o, night) {
+      if (night && s.bau > 0) R2(x + 9, y + 6.5, 3, 3.5, C.glassNight);
+      if (!(s.bau > 0) || !PS.Packs.has('wohnraum')) return;
+      // Vorhandener freundlicher HD-Handwerker des Baustellen-Packs, wenn dessen Bilder aktiv sind.
+      const frame = 'baustelle:bauarbeiter.v1' + (Math.floor(s.bau * 12) % 2 ? '.hau' : '');
+      if (PS.Sprites && PS.Sprites.drawable(frame)) A.spr(frame, x + w + 2, y + h);
+    },
     draw(x, y, w, h, s, S, o, night) {
       x = Math.round(x); y = Math.round(y);
       const b = s.bau || 0, ph = b > 0 ? Math.floor(S.time * 3) % 3 : 0, by = y + h;
@@ -229,6 +235,8 @@
       R(x + 5, by - 9, 1, 1, C.ink);
     },
     tap(S, o) {
+      const wohnraum = PS.Packs.api('wohnraum');
+      if (wohnraum && wohnraum.bauPanel(S, o)) return;
       const r = API.bauen(S, 0, o);
       if (r === true) return;
       o.state.wiggle = 1;

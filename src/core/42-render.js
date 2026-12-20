@@ -364,7 +364,7 @@
     const maxZ = opts && opts.maxZ != null ? opts.maxZ : Infinity;
     if (S !== lastS) { lastS = S; for (const k of Object.keys(store)) if (k.indexOf('backdrop:') === 0) delete store[k]; }
     const camX = Math.round(view.camX);
-    const zoom = view.zoom === 2 ? 2 : 1;
+    const zoom = view.zoom === 2 || view.zoom === 1.5 ? view.zoom : 1;
     const loc = view.loc || PS.Loc.home;
     const L = PS.Loc.get(loc) || PS.Loc.get();
     const dl = PS.Sim.daylight(S.clock);

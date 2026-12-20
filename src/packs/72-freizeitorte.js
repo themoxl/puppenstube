@@ -11,7 +11,7 @@
   const tint = (c, a) => U.mix(c, C.white, a);
   const dark = (c, a) => U.mix(c, C.ink, a);
   const palette = [C.pink, C.teal, C.yellow, C.blue, C.purple];
-  const types = {}, placements = [], locations = [], items = {};
+  const types = {}, placements = [], locations = [], items = {}, poses = {};
   const icon = (rows, pal) => ({ rows, pal });
   const HEART = icon(['.hh.hh.', 'hhhhhhh', 'hhhhhhh', '.hhhhh.', '..hhh..', '...h...', '.......'], { h: C.pink });
   const STAR = icon(['...s...', '...s...', 'sssssss', '.sssss.', '..sss..', '..s.s..', '.s...s.'], { s: C.yellow });
@@ -293,6 +293,55 @@
     if (p === 2) snack(x + w / 2 - 4, y + 4, C.green);
   }
 
+  // Ein Mitbringsel kann überreicht, zu Hause abgestellt und wieder aufgehoben werden.
+  const VASE = N('vase'), BLUMEN = N('strauss'), ZUG = N('holzzug');
+  for (const id of [VASE, BLUMEN, ZUG]) {
+    const w = 12, h = 12;
+    types[id] = {
+      w, h, place: 'beides', movable: true, layer: PS.LAYER.FURN, tags: ['ding'], item: id,
+      persist: ['itemData'],
+      sprite: o => id === VASE && o.state.itemData && o.state.itemData.voll ? VASE + '.voll' : id,
+      draw(x, y) { B(x + 2, y + 5, 8, 7, id === ZUG ? C.red : C.teal); R(x + 4, y + 2, 4, 4, C.pink); },
+      tap(S, o) { effect(S, o, 'happy', 'heart'); },
+    };
+    items[id] = {
+      objType: id, wert: id === BLUMEN ? 1 : 2, stages: STUFEN,
+      sprite: c => 'item.' + id + (id === VASE && c.itemData && c.itemData.voll ? '.voll' : ''),
+      draw(x, y) { types[id].draw(x - 6, y - 10); },
+      use: { ads: { fun: 4 }, dur: 2, pose: 'sit', consume: false },
+    };
+  }
+  types[VASE].receive = (S, o, c) => {
+    if ((o.state.itemData && o.state.itemData.voll) || c.item !== BLUMEN) return false;
+    PS.Sim.take(S, c);
+    o.state.itemData = { voll: true };
+    effect(S, o, 'sparkle', 'heart');
+    return true;
+  };
+  types[VASE].tap = (S, o) => {
+    const c = PS.Sim.findChar(S, S.selectedId);
+    if (c && PS.Sim.locOf(c) === PS.Sim.locOf(o) && c.level === o.level && c.mode === 'idle' &&
+        Math.abs(c.x - o.x - 6) < 24 && types[VASE].receive(S, o, c)) return;
+    effect(S, o, 'happy', 'heart');
+  };
+  // Ein Tipp auf den freien Boden direkt neben der Figur stellt ihr Mitbringsel zu Hause ab.
+  function abstellen(e) {
+    if (e.handled || e.loc !== PS.Loc.home) return;
+    const c = PS.Sim.findChar(e.S, e.S.selectedId);
+    if (!c || PS.Sim.locOf(c) !== e.loc || c.mode !== 'idle' || ![VASE, BLUMEN, ZUG].includes(c.item) ||
+        Math.abs(c.x - e.x) > 24 || Math.abs(c.y - e.y) > 10 || PS.Loc.hotspotAt(e.loc, e.x, e.y)) return;
+    const dir = c.dir;
+    c.dir = e.x < c.x ? -1 : 1;
+    if (PS.Sim.putDown(e.S, c)) e.handled = true;
+    else c.dir = dir;
+  }
+  function mitnehmen(S, c, id) {
+    if (!c.item && PS.Sim.give(S, c, id)) {
+      PS.Sim.say(c, 'excited', 2);
+      PS.Feelings.cause(S, c, 'stolz', { staerke: 1, quelle: ID });
+    }
+  }
+
   // 1. Campingplatz. Zelt ausrollen → aufrichten → schlafen, Picknick vorbereiten und Sternensuche.
   field('camping', true, null, C.grass);
   station('camping', 'zelt', 40, 82, 50, (x, y, w, h, s) => {
@@ -310,11 +359,39 @@
     B(x + w / 2 - 10, y + h - 26, 20, 22, dark(col, 0.35));
     R(x + w / 2 - 5, y + h - 21, 10, 17, p === 2 ? C.lightWarm : C.inkSoft);
     P(x + w / 2, y + 7, C.white);
-  }, { pose: 'lie', ads: { energy: 7 }, slots: [27, 55], dur: 7, sitY: 3, initial: 1,
+  }, { pose: N('schlafsack'), ads: { energy: 7 }, slots: [13, 32, 51, 70], dur: 18, sitY: 1, initial: 1,
     start(S, c, o) { if (!o.state.phase) o.state.phase = 1; },
     end(S, c, o) { o.state.phase = 2; effect(S, o, 'yawn', 'star'); },
   });
-  station('camping', 'picknickkorb', 137, 33, 25, basket, { pose: 'eat', ads: { hunger: 8 }, sound: 'eat' });
+  // Vier kurze Schlafsäcke nebeneinander, damit niemand auf der Decke des Nachbarn liegt.
+  poses[N('schlafsack')] = {
+    sleep: true, face: () => 'sleep',
+    box: c => ({ x0: c.x - 8, x1: c.x + 8, y0: c.y - 23, y1: c.y }),
+    draw(S, c, F) {
+      const x = F.x - 8, y = F.y - 23, farbe = palette[(c.use && c.use.slot) || 0] || C.teal;
+      B(x, y, 16, 23, dark(farbe, 0.26));
+      R(x + 1, y + 1, 14, 11, C.lightWarm);
+      A.drawHead(c, F.x - Math.floor(F.hw / 2), y + 11 - F.hh, F.hw, F.hh, F.face, F.look);
+      R(x + 1, y + 11, 14, 10, farbe);
+      R(x + 1, y + 11, 14, 2, tint(farbe, 0.55));
+      R(x + 12, y + 13, 1, 8, dark(farbe, 0.27));
+      R(x + 11, y + 13, 2, 2, C.white);
+      R(x + 3, y + 16, 7, 1, tint(farbe, 0.25));
+    },
+    fx: { every: 2, run(S, c) { PS.Sim.puff(S, c.loc, 'zzz', c.x + 5, c.y - 24, 1, { vy: -9, life: 1.8 }); } },
+  };
+  function decken(S, o) {
+    choose(S, o, 3, 'tap');
+    const decke = PS.Sim.findObj(S, N('camping-picknick'));
+    if (decke && o.state.phase) {
+      decke.state.phase = 1;
+      effect(S, decke, 'happy', 'star');
+    }
+    return true;
+  }
+  station('camping', 'picknickkorb', 137, 33, 25, basket, {
+    pose: 'eat', ads: { hunger: 8 }, tap: decken, end(S, c, o) { decken(S, o); },
+  });
   station('camping', 'picknick', 184, 70, 18, (x, y, w, h, s) => {
     B(x, y + 3, w, h - 3, C.pink);
     for (let i = 0; i < 8; i++) R(x + 2 + i * 8, y + 4, 3, h - 5, C.white);
@@ -322,7 +399,20 @@
       B(x + 22, y, 12, 9, C.white); snack(x + 24, y + 2, C.yellow);
       B(x + 41, y + 1, 12, 9, C.white); snack(x + 43, y + 2, C.red);
     }
-  }, { pose: 'sit_eat', slots: [10, 59], sitY: 2, ads: { hunger: 6, fun: 5 }, sound: 'eat' });
+  }, { pose: 'sit_eat', slots: [8, 26, 44, 62], sitY: 2, ads: { hunger: 6, fun: 5 }, sound: 'eat',
+    start(S, c, o) { o.state.phase = 1; },
+    end(S, c, o) { if (!PS.Sim.occupied(o)) o.state.phase = 0; effect(S, o, 'eat', 'heart'); },
+  });
+  station('camping', 'lagerfeuer', 255, 19, 21, (x, y, w, h, s) => {
+    B(x + 1, y + 16, 17, 5, C.wood); if (s.phase) R(x + 6, y + 7, 7, 10, C.orange);
+  }, { count: 2, sound: 'pop', pose: 'sit', sitY: 1, slots: [-3, 21], manual: true,
+    start(S, c, o) { o.state.phase = 1; c.dir = c.x < o.x ? 1 : -1; },
+    end(S, c, o) { effect(S, o, 'happy', 'note'); },
+  });
+  types[N('camping-lagerfeuer')].sprite = (o, S) => N('feuer.') + (o.state.phase ? 1 + (Math.floor(S.time * 4) % 3) : 0);
+  types[N('camping-lagerfeuer')].glow = (x, y, w, h, s) => {
+    if (s.phase) A.spr(N('feuer.schein'), x + 9, y + h);
+  };
   station('camping', 'sterne', 275, 51, 42, (x, y, w, h, s) => {
     const p = phase(s, 3);
     R(x + 23, y + 13, 4, 29, C.woodDark);
@@ -332,11 +422,68 @@
     B(x + 38, y + 8 - p * 3, 7, 13, C.inkSoft);
     P(x + 47, y + 4, C.yellow);
     if (p) { P(x + 44, y + 1, C.yellow); P(x + 49, y + 10, C.white); }
-  }, { manual: true, sound: 'sparkle', particle: 'star', skill: 'lernen' });
+  }, { manual: true, sound: 'sparkle', particle: 'star', skill: 'lernen', slots: [5, 44],
+    tap: sternbild, start(S, c, o) { sternbild(S, o); }, end(S, c, o) { effect(S, o, 'sparkle', 'star'); },
+  });
+  function sternbild(S, o) {
+    o.state._himmel = S.time + 8;
+    return choose(S, o, 3, 'sparkle', 'star');
+  }
+  // HD (plan/04, hd-8): Bilder aus art/ort-camping.* (Generator art-src/ort-camping.mjs). Kulisse und Dinge liegen auf
+  // der Ortsseite und laden erst mit dem Ort; bis dahin und als Rückfall zeichnen die Funktionen oben. Bodenschatten im
+  // Rasen folgen der Jahreszeit (spriteTheme). Nachts leuchtet der Eingang des gemütlichen Zelts (glowSprite).
+  {
+    const B = 'ort.freizeitorte:camping', L = locations.find((l) => l.id === N('camping'));
+    const bild = (key, namen) => Object.assign(types[N('camping-' + key)], {
+      sprite: (o) => B + '.' + namen[phase(o.state, namen.length)], spriteTheme: true,
+    });
+    L.backdropSprite = B;
+    L.backdropDyn = (A2, S) => {          // Glitzern auf dem See (nur mit HD-Kulisse; dort ist er zwischen den Tannen frei)
+      const rohr = PS.Sim.findObj(S, N('camping-sterne'));
+      if (rohr && rohr.state._himmel > S.time && PS.Sprites && PS.Sprites.drawable(N('sterne.0'))) {
+        A2.spr(N('sterne.') + phase(rohr.state, 3), 257, 117);
+      }
+      if (!PS.Sprites || !PS.Sprites.drawable(B)) return;
+      for (let i = 0; i < 3; i++) {
+        const t = (S.time * 0.3 + i * 0.37) % 1, w = 5 * Math.sin(t * Math.PI);
+        if (w > 0.5) A2.R2([84, 172, 268][i] + t * 8 - w / 2, 141 + (i % 2) * 3, w, 0.5, C.white);
+      }
+    };
+    types[N('camping-eingang')].sprite = B + '.eingang';
+    bild('zelt', ['zelt.flach', 'zelt.auf', 'zelt.warm']).glowSprite = (o) => (phase(o.state, 3) === 2 ? B + '.zelt.schein' : '');
+    bild('picknickkorb', ['korb.zu', 'korb.offen', 'korb.voll']);
+    bild('picknick', ['decke.leer', 'decke.gedeckt', 'decke.gedeckt']);
+    bild('sterne', ['fernrohr.tief', 'fernrohr.mitte', 'fernrohr.hoch']);
+  }
 
   // 2. Tierheim: das konkret ausgewählte Tier füttern/bürsten, danach auf Wunsch einziehen lassen.
   field('tierheim', false, '#e8f4e3', C.green);
   const animals = ['katze', 'hund', 'hase'];
+  // Das Ziel gehört zur laufenden Übergabe. Beim nächsten Start wird es neu vorgemerkt.
+  const vermittlung = new WeakMap(), einzug = new WeakMap();
+  // Das Bild an der Tafel bleibt auf dem beim Losschicken gezeigten Tier, auch wenn
+  // eine zweite Figur währenddessen an einen anderen Napf geht.
+  function tierWaehlen(S, n) {
+    const tafel = PS.Sim.findObj(S, N('tierheim-adoption'));
+    const person = tafel && tafel.occ && tafel.occ[0] && PS.Sim.findChar(S, tafel.occ[0]);
+    const weg = person && (person.goal || person.dropUse);
+    if (!weg || weg.objId !== tafel.id) datum(S).tier = n;
+  }
+  const urlaubsPosen = {
+    [N('tierpflege')]: {
+      sitting: true, face: 'happy',
+      arms(t) { return [0, Math.sin(t * 5) > 0 ? 1 : 3]; },
+      overlay(S, c, f) {
+        const x = f.x + 7, y = f.bodyTop - 1 + Math.round(2 * Math.sin(f.t * 5));
+        R(x - 2, y + 1, 4, 2, C.woodDark); B(x + 1, y - 1, 5, 5, C.pink);
+        R(x + 5, y, 2, 1, C.woodLight); R(x + 5, y + 2, 2, 1, C.woodLight);
+      },
+      fx: { every: 1.5, run(S, c) {
+        PS.Sim.puff(S, c.loc, 'heart', c.x + 11, c.y - 20, 1, { vy: -11, life: 0.9 });
+      } },
+    },
+    [N('abholen')]: { face: 'happy', arms() { return [3, 3]; }, bob(t) { return Math.round(Math.sin(t * 4)); } },
+  };
   const fur = [C.grey, '#c89b73', '#eee2d1'];
   function animal(x, y, n, p) {
     const col = fur[n];
@@ -378,9 +525,24 @@
       }
       B(x + w - 16, y + h - 9, 13, 6, C.blue);
       if (phase(s, 3)) R(x + w - 14, y + h - 8, 9, 2, C.woodLight);
-    }, { sound: n === 0 ? 'meow' : 'happy', tap(S, o) {
-      datum(S).tier = n; return choose(S, o, 3, n === 0 ? 'meow' : 'happy', 'heart', C.pink);
-    }, end(S, c, o) { datum(S).tier = n; choose(S, o, 3, n === 0 ? 'meow' : 'happy', 'heart', C.pink); }, pose: 'wash' });
+    }, { slots: [6], pose: N('tierpflege'), dur: 3.2,
+      tap(S, o) {
+        const d = datum(S);
+        if (d.adoptiert.includes(n)) { effect(S, o, 'happy', 'heart'); return true; }
+        tierWaehlen(S, n);
+        return choose(S, o, 3, n === 0 ? 'meow' : 'happy', 'heart', C.pink);
+      },
+      start(S, c) {
+        c.dir = 1;
+        if (datum(S).adoptiert.includes(n)) c.use.pose = N('abholen');
+        else tierWaehlen(S, n);
+      },
+      end(S, c, o) {
+        if (datum(S).adoptiert.includes(n)) return;
+        o.state.phase = o.state.phase === 1 ? 2 : 1;
+        effect(S, o, n === 0 ? 'meow' : 'happy', 'heart', C.pink);
+      },
+    });
   }
   station('tierheim', 'adoption', 254, 67, 45, (x, y, w, h, s, S) => {
     B(x, y + 4, w, h - 4, C.woodLight); B(x + 4, y + 7, w - 8, h - 11, C.white);
@@ -390,11 +552,28 @@
     for (let i = 0; i < 4; i++) R(x + 52 - i * 2, y + 10 + i * 2, 4 + i * 4, 2, C.roofDark);
     B(x + 47, y + 18, 14, 15, C.woodLight); B(x + 52, y + 25, 5, 8, C.wood);
     A.icon('heart', x + 51, y + 34);
-  }, { manual: true, pose: 'sit', tap(S, o) {
-    datum(S).tier = (datum(S).tier + 1) % animals.length; effect(S, o, 'tap'); return true;
-  }, end(S, c, o) { adopt(S, o); } });
-  function adopt(S, o) {
-    const d = datum(S), n = d.tier;
+  }, { manual: true, pose: N('abholen'), slots: [5],
+    tap(S, o) {
+      const d = datum(S);
+      for (let i = 1; i <= animals.length; i++) {
+        const idx = (d.tier + i) % animals.length;
+        if (!d.adoptiert.includes(idx)) { tierWaehlen(S, idx); break; }
+      }
+      effect(S, o, 'tap'); return true;
+    },
+    start(S, c) { c.dir = -1; vermittlung.set(c, datum(S).tier); },
+    end(S, c, o) {
+      const n = vermittlung.get(c);
+      vermittlung.delete(c);
+      if (n != null && adopt(S, o, n)) {
+        einzug.set(o, { start: S.time, n });
+        PS.Sim.say(c, 'excited', 2);
+      }
+    },
+  });
+  function adopt(S, o, n = datum(S).tier) {
+    const d = datum(S);
+    if (!Number.isInteger(n) || !animals[n]) return false;
     if (d.adoptiert.indexOf(n) >= 0) { effect(S, o, 'tap', 'heart', C.pink); return false; }
     let pet = null;
     if (!n) pet = PS.Pets.spawn(S, 'katze', { loc: PS.Loc.home, look: { color: fur[n] } });
@@ -408,10 +587,118 @@
     PS.emit(N('adoptiert'), { S, pet });
     return true;
   }
+  // HD (plan/04, hd-8): Bilder aus art/ort-tierheim.* (Generator art-src/ort-tierheim.mjs), alle auf der Ortsseite.
+  // Die Kuschelbox ist das Typ-Bild; Tier (froh ab phase 1, nachts schlafend), Futter, Zuhause-Karte und der goldene
+  // Rand des gewählten Tiers kommen im overlay dazu. Die Tafel zeigt das Foto des gewählten Tiers. Rückfall wie oben.
+  {
+    const B = 'ort.freizeitorte:tierheim', L = locations.find((l) => l.id === N('tierheim'));
+    const lese = (S) => (S && S.ext && S.ext[ID]) || { tier: 0, adoptiert: [] };   // liest nur (Bild-Funktionen)
+    L.backdropSprite = B;
+    L.backdropDyn = (A2, S) => {          // nachts Nachthimmel im Glas, im mittleren Fenster der Mond
+      if (PS.Sim.daylight(S.clock) >= 0.5 || !PS.Sprites || !PS.Sprites.drawable(B + '.fenster.nacht')) return;
+      for (let i = 0; i < 3; i++) A2.spr(B + (i === 1 ? '.fenster.mond' : '.fenster.nacht'), 39 + i * 105, 75);
+    };
+    types[N('tierheim-eingang')].sprite = B + '.eingang';
+    animals.forEach((tier, n) => Object.assign(types[N('tierheim-' + tier)], {
+      sprite: B + '.box.' + tier,
+      overlay(x, y, w, h, s, S, o, night) {
+        const d = lese(S), p = phase(s, 3);
+        if (d.adoptiert.indexOf(n) >= 0) A.spr(B + '.zuhause', x + 16, y + 54);
+        else {
+          const c = o.occ && o.occ[0] && PS.Sim.findChar(S, o.occ[0]);
+          const aktiv = c && c.mode === 'use' && c.use && c.use.objId === o.id;
+          const art = aktiv || (p && !night) ? 'froh' : night ? 'schlaf' : 'wach';
+          const huepfen = aktiv ? Math.round(3 * Math.abs(Math.sin(c.use.t * 5))) : 0;
+          A.spr(B + '.' + tier + '.' + art, x + 13, y + 54 - huepfen);
+        }
+        if (p) A.spr(B + '.futter.' + tier, x + 43, y + 54);
+        if (d.tier === n) A.spr(B + '.auswahl', x, y + h);
+      },
+    }));
+    Object.assign(types[N('tierheim-adoption')], {
+      sprite: B + '.tafel',
+      overlay(x, y, w, h, s, S, o) {
+        const person = o.occ && o.occ[0] && PS.Sim.findChar(S, o.occ[0]);
+        const aktiv = person && person.mode === 'use' && person.use && person.use.objId === o.id;
+        const abholen = aktiv ? vermittlung.get(person) : null;
+        const neu = einzug.get(o), dt = neu ? S.time - neu.start : -1;
+        const fort = dt >= 0 && dt < 1.5 && !aktiv;
+        const tier = abholen != null ? abholen : fort ? neu.n : U.clamp(lese(S).tier | 0, 0, 2);
+        const weg = fort ? Math.floor(dt * 25) : 0;
+        A.spr(B + '.bild.' + animals[tier], x + 6 + weg, y + 33 - (fort ? 5 * Math.sin(dt * 4) : 0));
+        if (aktiv) R(x + 6, y + 35, Math.floor(52 * person.use.t / person.use.dur), 2, C.yellow);
+      },
+    });
+  }
 
-  // 3. Ferienhotel: Koffer, Rezeption, wechselnde Zimmerfarbe und ein kuscheliges Bett.
+  // 3. Ferienhotel: Rezeption, Familienzimmer und Frühstücksraum mit Pool.
   field('hotel', false, '#f3e5f6', C.purple);
-  station('hotel', 'koffer', 37, 32, 33, suitcase, { sound: 'tap' });
+  const HOTEL = N('hotel'), SCHLUESSEL = N('zimmerschluessel');
+  const hotel = locations.find((l) => l.id === HOTEL);
+  hotel.width = 620;
+  hotel.focusX = 162;
+  hotel.levels[0].walk = [4, hotel.width - 4];
+  hotel.rooms = [['lobby', 0, 159], ['familie', 159, 403], ['fruehstueck', 403, 505], ['pool', 505, 620]]
+    .map(([id, x0, x1]) => ({ id: N('hotel-' + id), level: 0, x0, x1, y0: 52, y1: FLOOR, tags: ['innen'] }));
+  const lobby = hotel.backdrop;
+  hotel.backdrop = (a, S) => {
+    lobby(a, S);
+    R(W, 43, hotel.width - W, FLOOR - 43, '#f3e5f6');
+    R(W, FLOOR, hotel.width - W, 38, '#edd4b3');
+    for (const x of [355, 436, 532]) windowGlass(x, 73, 41, 57, '#d6bcac');
+    for (const x of [159, 403, 505]) R(x - 2, 55, 4, 95, '#d1b3d2');
+  };
+  function hotelAbreise(e) {
+    if (e.from === HOTEL && e.e && e.e.item === SCHLUESSEL) PS.Sim.take(e.S, e.e);
+  }
+  // Wegweiser über dem Pool. Das Strand-Pack bleibt optional.
+  const zumMeer = new WeakSet();
+  function strandSchild() {
+    if (!PS.Loc.get('strand')) return;
+    B(579, 117, 34, 22, '#207e96');
+    R(581, 119, 30, 18, '#fcf2d5');
+    R(582, 120, 17, 15, '#9eddf9'); R(582, 128, 17, 4, '#38b8c5');
+    R(582, 132, 17, 3, '#ffdc8a'); R(594, 121, 3, 3, C.yellow);
+    R(587, 126, 1, 8, C.woodDark); R(583, 125, 9, 2, '#ec6359');
+    R(585, 124, 5, 1, '#ec6359'); R(586, 125, 2, 2, C.white);
+    R(601, 127, 6, 2, '#207e96');
+    for (let i = 0; i < 5; i++) R(605 + i, 123 + i, 1, 10 - 2 * i, '#207e96');
+  }
+  function strandAusflug(e) {
+    if (e.handled || e.loc !== HOTEL || e.x < 577 || e.x >= 616 || e.y < 115 || e.y >= 142 || !PS.Loc.get('strand')) return;
+    e.handled = true;
+    const S = e.S, c = PS.Sim.findChar(S, S.selectedId);
+    if (c && c.loc === HOTEL && !['carried', 'held', 'fall', 'travel'].includes(c.mode)) {
+      const gruppe = familieVorOrt(S, c);
+      if (gruppe && PS.Loc.travelGroup(S, gruppe.map(k => k.id), 'strand', { fromUser: true })) {
+        zumMeer.add(c.travel);
+        PS.Sim.sfx('door');
+        return;
+      }
+    }
+    PS.Sim.puff(S, HOTEL, 'star', 596, 126, 4, { vy: -11 });
+  }
+  function schluessel(x, y, farbe) {
+    B(x - 2, y - 3, 5, 5, C.yellow);
+    P(x, y - 1, C.white); R(x - 1, y + 2, 2, 5, C.yellow); R(x + 1, y + 4, 2, 1, C.yellow);
+    B(x + 2, y, 4, 5, farbe);
+  }
+  items[SCHLUESSEL] = {
+    stages: STUFEN,
+    draw(x, y) { schluessel(x, y, C.pink); },
+    use: { dur: 1.5, pose: 'item', sfx: 'ding', consume: true },
+  };
+  urlaubsPosen[N('einchecken')] = {
+    face: 'happy', arms() { return [0, 1]; },
+    overlay(S, c, f) {
+      const desk = PS.Sim.findObj(S, N('hotel-rezeption'));
+      if (!desk || !c.use || c.item) return;
+      const n = phase(desk.state, 3), t = U.clamp(c.use.t / c.use.dur, 0, 1);
+      const x = desk.x + 15 + n * 8, y = FLOOR - 27;
+      schluessel(Math.round(x + t * (f.handR.x - x)), Math.round(y + t * (f.handR.y - y) - 6 * Math.sin(t * Math.PI)), palette[n]);
+    },
+  };
+  station('hotel', 'koffer', 41, 23, 23, suitcase, { sound: 'tap', pose: 'wash', dur: 2 });
   station('hotel', 'rezeption', 86, 65, 36, (x, y, w, h, s) => {
     workbench(x, y, w, h, s, C.purple); B(x + 9, y + 2, 29, 22, C.inkSoft);
     R(x + 12, y + 5, 23, 16, C.glass);
@@ -420,19 +707,99 @@
       if (i === phase(s, 3)) R(x + 14 + i * 7, y + 18, 5, 2, C.yellow);
     }
     B(x + 45, y + 13, 11, 8, C.yellow); P(x + 50, y + 12, C.ink);
-  }, { manual: true, sound: 'ding' });
+  }, { manual: true, sound: 'ding', pose: N('einchecken'), slots: [48], dur: 2,
+    start(S, c) { c.dir = -1; },
+    end(S, c, o) {
+      const z = PS.Sim.findObj(S, N('hotel-zimmer')), farbe = phase(o.state, 3);
+      if (!z) return;
+      if (!c.item) PS.Sim.give(S, c, SCHLUESSEL, { data: { farbe } });
+      z.state.phase = c.item === SCHLUESSEL && c.itemData ? phase({ phase: c.itemData.farbe }, 3) : farbe;
+      effect(S, o, 'ding', 'star');
+      PS.emit(N('checkin'), { S, c, zimmer: z, farbe: z.state.phase });
+      if (c.item === SCHLUESSEL) PS.Sim.use(S, c, z);
+    },
+  });
   station('hotel', 'zimmer', 169, 60, 53, (x, y, w, h, s) => {
     const col = palette[phase(s, 5)];
     B(x, y, w, h, tint(col, 0.65)); B(x + 18, y + 8, 27, h - 8, col);
     B(x + 24, y + 14, 15, 12, C.glass); P(x + 38, y + 35, C.yellow);
     for (let i = 0; i < 3; i++) P(x + 5, y + 9 + i * 10, C.white);
-  }, { count: 5, sound: 'door', manual: true });
-  station('hotel', 'bett', 248, 72, 30, (x, y, w, h, s, S) => {
+  }, { count: 5, sound: 'door', manual: true, pose: 'wash', slots: [40], dur: 1.3,
+    end(S, c, o) {
+      if (c.item !== SCHLUESSEL) return choose(S, o, 5, 'door');
+      const key = PS.Sim.take(S, c);
+      if (key && key.data) o.state.phase = phase({ phase: key.data.farbe }, 3);
+      effect(S, o, 'door', 'star');
+      PS.Sim.walkTo(S, c, { loc: HOTEL, level: 0, x: 235 });
+    },
+  });
+  function hotelBett(x, y, w, h, s, S) {
     const z = PS.Sim.findObj(S, N('hotel-zimmer')), col = palette[z ? phase(z.state, 5) : 0];
     B(x, y, 14, h, C.wood); B(x + 11, y + 12, w - 13, h - 16, col);
     B(x + 12, y + 7, 16, 12, C.white); R(x + 31, y + 14, w - 35, 2, tint(col, 0.4));
     R(x + 10, y + h - 4, w - 10, 4, C.woodDark);
-  }, { pose: 'lie', tags: ['bett', 'freizeit'], ads: { energy: 12 }, slots: [22, 50], dur: 8, sitY: 7, sound: 'yawn' });
+  }
+  for (const [bett, x] of [['bett', 244], ['kinderbett', 325]]) {
+    const typ = station('hotel', bett, x, 72, 30, hotelBett, {
+      pose: 'lie', tags: ['bett', 'freizeit'], ads: { energy: 10 }, slots: [21, 49], dur: 10, sitY: 15, sound: 'yawn',
+    });
+    types[typ].use.lie = { blanket: [18, 18] };
+  }
+  station('hotel', 'fruehstueck', 410, 88, 30, (x, y, w, h, s) => {
+    workbench(x, y, w, h, s, C.wood);
+    for (let i = 0; i < 4; i++) {
+      B(x + 5 + i * 22, y + 10, 12, 5, C.white);
+      R(x + 7 + i * 22, y + 9, 8, 3, palette[(i + phase(s, 3)) % 5]);
+    }
+  }, { pose: 'sit_eat', slots: [11, 33, 55, 77], sitY: 4, dur: 6, ads: { hunger: 10, fun: 2 }, sound: 'eat' });
+  urlaubsPosen[N('planschen')] = {
+    behind: true, face: 'happy',
+    bob(t) { return Math.round(1.5 * Math.sin(t * 3)); },
+    arms(t) { const i = Math.sin(t * 3) > 0 ? 1 : 0; return [i ? 1 : 3, i ? 3 : 1]; },
+    fx: { every: 1, run(S, c) {
+      PS.Sim.puff(S, c.loc, 'bubble', c.x, FLOOR - 11, 3, { spread: 7, vy: -15, life: 0.9 });
+    } },
+  };
+  station('hotel', 'pool', 511, 101, 34, (x, y, w, h) => {
+    B(x, y + 20, w, 14, C.blue); R(x + 2, y + 21, w - 4, 2, C.glass);
+    B(x + 2, y, 4, 24, C.greyLight); B(x + 10, y, 4, 24, C.greyLight);
+  }, { pose: N('planschen'), slots: [24, 45, 66, 87], dur: 9, sitY: 6, ads: { fun: 8, hygiene: 5 },
+    start(S, c, o) { effect(S, o, 'splash', 'bubble'); },
+    tap(S, o) { return choose(S, o, 3, 'splash', 'bubble'); },
+    end(S, c, o) { effect(S, o, 'splash', 'bubble'); },
+  });
+  {
+    // HD (plan/04, art/ort-hotel.*, Generator art-src/ort-hotel.mjs): Ortsbild und Dinge liegen auf der Ortsseite
+    // (Namen ort.freizeitorte:hotel.*), laden also mit dem Ort. Nachts kommt das Nachtglas über Fenster und Gauben.
+    // Die Zeichenfunktionen oben bleiben Rückfall, solange das Bild noch lädt.
+    const HB = 'ort.' + N('hotel'), FN = ['rosa', 'tuerkis', 'gelb', 'blau', 'lila'];
+    hotel.backdropSprite = HB;
+    hotel.backdropDyn = (A2, S) => {
+      strandSchild();
+      if (PS.Cal.daylight(S) >= 0.5) return;
+      for (let i = 0; i < 4; i++) A2.spr(HB + '.fenster' + (i + 1) + '.nacht', 36 + i * 81, 75);
+      for (const x of [352, 433, 538]) A2.spr(HB + '.anbau.nacht', x + 2, 75);
+      for (const gx of [150, 222, 294, 366, 438, 510, 582]) A2.spr(HB + '.gaube.nacht', gx + 5, 23);
+    };
+    types[N('hotel-eingang')].sprite = HB + '.eingang';
+    types[N('hotel-koffer')].sprite = (o) => HB + '.koffer.' + ['rosa', 'blau', 'tuerkis'][phase(o.state, 3)];
+    types[N('hotel-rezeption')].sprite = (o) => HB + '.rezeption.' + FN[phase(o.state, 3)];
+    types[N('hotel-zimmer')].sprite = (o) => HB + '.zimmer.' + FN[phase(o.state, 5)];
+    types[N('hotel-kinderbett')].sprite = types[N('hotel-bett')].sprite = (o, S) => {
+      const z = PS.Sim.findObj(S, N('hotel-zimmer'));
+      return HB + '.bett.' + FN[z ? phase(z.state, 5) : 0];
+    };
+    types[N('hotel-fruehstueck')].sprite = (o) => HB + '.fruehstueck.' + phase(o.state, 3);
+    types[N('hotel-pool')].sprite = HB + '.pool';
+    types[N('hotel-pool')].overlay = (x, y, w, h, s, S) => {
+      for (let i = 0; i < 6; i++) {
+        const t = S.time * 2.4 + i * 1.8;
+        R(x + 17 + 13 * i + Math.round(2 * Math.sin(t)), y + 21 + Math.round(Math.cos(t)), 6, 1, C.white);
+      }
+      const bx = x + 22 + phase(s, 3) * 29;
+      A.spr(HB + '.ball', bx, y + 23 + Math.round(1.5 * Math.sin(S.time * 2.4)));
+    };
+  }
 
   // 4. Atelier: echte Maloberfläche (Basteln-Pack), freie Farbgestaltung und kleine Ausstellung.
   field('atelier', false, '#fff0d9', C.orange);
@@ -443,7 +810,7 @@
     R(x + 8, y + 22, w - 16, 9, C.grassLight); R(x + 29, y + 7, 9, 9, C.yellow);
     B(x + 15, y + 13, 12, 15, col); R(x + 17, y + 19, 8, 2, tint(col, 0.4));
     R(x, y + h - 15, w, 4, C.wood);
-  }, { manual: true, count: 5, skill: 'malen',
+  }, { manual: true, count: 5, skill: 'malen', pose: N('malen'),
     tap(S, o) { const basteln = PS.Packs.api('basteln'); if (basteln && basteln.oeffnen(S)) return true;
       return choose(S, o, 5, 'paint'); },
     end(S, c, o) { choose(S, o, 5, 'paint'); },
@@ -463,7 +830,31 @@
     B(x + 17, y + 8, 26, 16, p ? col : C.brown);
     R(x + 22, y + 6, 16, 6, dark(p ? col : C.brown, 0.18));
     if (p === 2) R(x + 19, y + 15, 22, 3, C.white);
-  }, { sound: 'paint', skill: 'malen', pose: 'cook' });
+  }, { sound: 'paint', skill: 'malen', pose: N('formen'), manual: true, slots: [17],
+    start(S, c) { c.dir = 1; },
+    end(S, c, o) {
+      choose(S, o, 3, 'paint', 'paint');
+      mitnehmen(S, c, VASE);
+    },
+  });
+  poses[N('malen')] = {
+    face: 'happy', arms: () => [0, 1],
+    overlay(S, c, F) {
+      const x = F.handR.x, y = F.handR.y - 7 + Math.round(2 * Math.sin(S.time * 4));
+      R(x, y, 2, F.handR.y - y, C.woodDark); R(x, y - 2, 2, 3, C.white);
+      R(x - 1, y - 3, 3, 2, palette[Math.floor(S.time) % 5]);
+    },
+    fx: { every: 0.8, run(S, c) { PS.Sim.puff(S, c.loc, 'paint', c.x + 5, c.y - 23, 2); } },
+  };
+  poses[N('formen')] = {
+    face: 'happy', arms: t => [Math.floor(t * 3) % 2, 3],
+    overlay(S, c, F) {
+      const x = F.x + 12, y = F.handR.y;
+      R(x - 5, y + 2, 11, 2, C.greyDark);
+      B(x - 3, y - 3, 7, 5, C.wood); R(x - 2, y - 5, 5, 2, C.woodDark);
+      R(x - 2 + Math.floor(S.time * 12) % 5, y - 2, 1, 3, C.woodLight);
+    },
+  };
   station('atelier', 'ausstellung', 200, 116, 68, (x, y, w, h, s, S) => {
     const p = phase(s, 5);
     const basteln = PS.Packs.api('basteln');
@@ -491,6 +882,58 @@
     R(x + 3, y + 43, w - 6, 2, C.woodDark);
     drawIcon(HEART, x + 14, y + 49, 2); drawIcon(STAR, x + 51, y + 49, 2); drawIcon(HEART, x + 88, y + 49, 2);
   }, { count: 5, sound: 'happy', particle: 'heart', pose: 'sit', slots: [25, 90], manual: true });
+  {
+    // HD (plan/04, art/ort-atelier.*, Generator art-src/ort-atelier.mjs): Ortsbild und Dinge auf der Ortsseite
+    // (ort.freizeitorte:atelier.*). Die Ausstellung zeigt ihre Bilder als overlay: eigene Bilder aus dem Basteln-Pack
+    // (16×12 Felder zu 1,5 px, einmal je Bild zwischengespeichert), sonst die Motive der Staffelei.
+    const AB = 'ort.' + N('atelier'), FN = ['rosa', 'tuerkis', 'gelb', 'blau', 'lila'];
+    const MOTIV = ['haus', 'boot', 'sonne', 'ballon', 'schloss'], ZELLEN = new Uint8Array(32 * 24);
+    const LA = locations.find((l) => l.id === N('atelier'));
+    LA.backdropSprite = AB;
+    LA.backdropDyn = (A2, S) => {
+      if (PS.Cal.daylight(S) >= 0.5) return;
+      for (let i = 0; i < 3; i++) A2.spr(AB + '.fenster' + (i + 1) + '.nacht', 36 + i * 109, 68);
+    };
+    types[N('atelier-eingang')].sprite = AB + '.eingang';
+    types[N('atelier-staffelei')].sprite = (o) => AB + '.staffelei.' + FN[phase(o.state, 5)];
+    types[N('atelier-malkasten')].sprite = AB + '.malkasten';
+    types[N('atelier-toepfern')].sprite = (o) => AB + '.toepfern.' + ['roh', 'gelb', 'blau'][phase(o.state, 3)];
+    // Feld (bx, by) des 16×12-Rasters: häufigste gemalte Farbe im 2×2-Block (Papier nur, wenn nichts gemalt ist)
+    const feld = (cells, bx, by) => {
+      const i = by * 64 + bx * 2, a = cells[i], b = cells[i + 1], c = cells[i + 32], d = cells[i + 33];
+      if (a && (a === b || a === c || a === d)) return a;
+      if (b && (b === c || b === d)) return b;
+      if (c && c === d) return c;
+      return a || b || c || d;
+    };
+    const mini = (basteln, bild, x, y) => {
+      const cells = basteln.zellen(bild, ZELLEN);
+      for (let by = 0; by < 12; by++) {
+        for (let bx = 0; bx < 16;) {
+          const v = feld(cells, bx, by);
+          let e = bx + 1;
+          while (e < 16 && feld(cells, e, by) === v) e++;
+          if (v) A.R2(x + bx * 1.5, y + by * 1.5, (e - bx) * 1.5, 1.5, basteln.FARBEN[v] || C.white);
+          bx = e;
+        }
+      }
+    };
+    types[N('atelier-ausstellung')].sprite = AB + '.ausstellung';
+    types[N('atelier-ausstellung')].overlay = (x, y, w, h, s, S) => {
+      const p = phase(s, 5), basteln = PS.Packs.api('basteln');
+      const bilder = basteln && basteln.bilder && basteln.zellen && basteln.FARBEN
+        ? basteln.bilder(S).filter((b) => typeof b.px === 'string') : [];
+      for (let i = 0; i < 3; i++) {
+        const bx = x + 10 + i * 36, by = y + 12;
+        if (!bilder.length) { A.spr(AB + '.bild.' + MOTIV[(p + i) % MOTIV.length], bx, by); continue; }
+        const bild = bilder[(p * 3 + i) % bilder.length];
+        const cv = PS.Render && PS.Render.cached
+          ? PS.Render.cached(N('atelier-bild:' + bild.id), 24, 18, () => mini(basteln, bild, 0, 0), { sig: bild.px }) : null;
+        if (cv) A.g().drawImage(cv, 0, 0, cv.width, cv.height, Math.round(bx * 2) / 2, Math.round(by * 2 + 2) / 2, 24, 18);
+        else mini(basteln, bild, bx, by + 1);
+      }
+    };
+  }
 
   // 5. Wochenmarkt: Frisches Gemüse holen oder einen mitgebrachten Gegenstand freiwillig verkaufen.
   field('markt', true, null, C.red);
@@ -513,7 +956,9 @@
       B(xx - 4, y + 11, 9, 7, palette[(phase(s, 3) + i) % palette.length]);
       P(xx, y + 14, C.yellow);
     }
-  }, { sound: 'happy' });
+  }, { sound: 'happy', manual: true, pose: 'idle',
+    end(S, c, o) { choose(S, o, 3, 'happy', 'heart'); mitnehmen(S, c, BLUMEN); },
+  });
   station('markt', 'verkaufsstand', 203, 111, 48, (x, y, w, h, s) => {
     stall(x, y, w, h, s, [C.teal, C.yellow, C.pink]);
     B(x + w - 31, y + 14, 20, 20, C.greyDark);
@@ -529,6 +974,36 @@
     } }
     choose(S, o, 3, 'tap');
   } });
+  // HD (plan/04 §5.4, §7): Ortsbild, Tür und Stände aus art/ort-markt.* (Ortsseite, kommt mit dem Ort; Namen und
+  // Herkunft im Kopf von art-src/ort-markt.mjs). Bis die Seite dekodiert ist, zeichnen Kulisse und draw (Rückfall).
+  const MARKT = 'ort.' + N('markt');
+  locations.find((l) => l.id === N('markt')).backdropSprite = MARKT;
+  // Händler stehen in den Gängen, ohne Plätze der Familien oder ihrer Gäste zu belegen.
+  const haendler = [
+    { x: 109, skin: '#9c6440', hair: '#321f26', hairStyle: 'short', farbe: C.teal },
+    { x: 193, skin: '#fbe3cf', hair: '#b55a36', hairStyle: 'long', farbe: C.pink },
+    { x: 325, skin: '#e2a982', hair: '#574240', hairStyle: 'short', farbe: C.blue },
+  ];
+  locations.find(l => l.id === N('markt')).backdropDyn = (a, S) => {
+    if (PS.Cal.daylight(S) < 0.3) return;
+    for (const h of haendler) {
+      const x = h.x, y = FLOOR - 2, winken = ((S.time + x) % 8) < 2;
+      for (const dx of [-4, 1]) {
+        R(x + dx, y - 5, 3, 5, '#49517a');
+        R(x + dx - 1, y - 1, 5, 1, C.woodDark);
+      }
+      B(x - 5, y - 13, 10, 9, h.farbe);
+      R(x - 3, y - 12, 1, 5, C.white); R(x + 2, y - 12, 1, 5, C.white);
+      R(x - 3, y - 10, 6, 5, C.white); R(x - 2, y - 8, 4, 2, tint(h.farbe, 0.6));
+      R(x - 5, y - 5, 10, 1, dark(h.farbe, 0.24));
+      a.drawHead(h, x - 5, y - 22, 10, 9, 'happy', h);
+      R(x - 6, y - 10, 2, 5, h.skin);
+      R(x + 5, y - (winken ? 13 : 10), 2, 5, h.skin);
+      if (winken) R(x + 5 + Math.floor(S.time * 3) % 2, y - 15, 2, 3, h.skin);
+    }
+  };
+  types[N('markt-eingang')].sprite = MARKT + '.eingang';
+  for (const k of ['obst', 'blumen', 'verkaufsstand']) types[N('markt-' + k)].sprite = (o) => MARKT + '.' + k + '.p' + phase(o.state, 3);
 
   // 6. Werkstatt: Fahrrad reparieren, Spielzeug zusammenbauen und das Auto abwechselnd waschen.
   field('werkstatt', false, '#e6e9f4', C.blue);
@@ -542,7 +1017,22 @@
     R(x + 21, y + 22, 35, 4, col); R(x + 32, y + 11, 17, 4, col); R(x + 41, y + 14, 5, 12, col);
     R(x + 21, y + 11, 4, 12, col); R(x + 53, y + 5, 4, 17, C.greyDark);
     B(x + 48, y + 3, 16, 4, C.greyDark); B(x + 17, y + 8, 13, 4, C.inkSoft);
-  }, { sound: 'tap', pose: 'cook', skill: 'lernen' });
+  }, { sound: 'tap', pose: N('schrauben'), skill: 'lernen', slots: [56], dur: 6,
+    start(S, c, o) { c.dir = 1; },
+    end(S, c, o) {
+      o.state.phase = Math.min(2, phase(o.state, 3) + 1);
+      effect(S, o, 'ding', 'star');
+    },
+  });
+  poses[N('schrauben')] = {
+    face: 'happy', arms: () => [0, 1],
+    overlay(S, c, F) {
+      const x = F.handR.x, y = F.handR.y - 6 + Math.floor(S.time * 4) % 2;
+      R(x, y, 2, 7, C.greyDark); R(x - 1, y, 4, 2, C.grey);
+      P(x - 1, y - 1, C.greyDark); P(x + 2, y - 1, C.greyDark);
+    },
+    fx: { every: 1.1, run(S, c) { PS.Sim.puff(S, c.loc, 'star', c.x + 6, c.y - 21, 1); } },
+  };
   station('werkstatt', 'spielzeug', 136, 68, 44, (x, y, w, h, s) => {
     const p = phase(s, 3); workbench(x, y, w, h, s);
     B(x + 8, y + 19, 43, 13, C.woodLight); B(x + 10, y + 20, 12, 9, C.blue);
@@ -550,7 +1040,12 @@
     if (p) B(x + 39, y + 20, 12, 9, C.red);
     else B(x + 49, y + 8, 12, 9, C.red);
     if (p === 2) { R(x + 13, y + 29, 7, 5, C.inkSoft); R(x + 43, y + 29, 7, 5, C.inkSoft); }
-  }, { sound: 'tap', skill: 'basteln', pose: 'cook' });
+  }, { sound: 'tap', skill: 'basteln', pose: N('schrauben'), tags: ['freizeit', 'arbeitsplatz:werkstatt'],
+    end(S, c, o) {
+      choose(S, o, 3, 'tap');
+      if (o.state.phase === 2) mitnehmen(S, c, ZUG);
+    },
+  });
   station('werkstatt', 'waschanlage', 224, 99, 61, (x, y, w, h, s, S) => {
     const p = phase(s, 3); B(x, y, w, h, tint(C.blue, 0.4));
     R(x + 7, y + 7, w - 14, h - 7, '#cbe5ee');
@@ -564,9 +1059,60 @@
     }
     if (p === 2) { P(x + 15, y + 32, C.white); P(x + w - 14, y + 30, C.yellow); }
   }, { sound: 'wash', pose: 'wash', ads: { fun: 6, hygiene: 3 } });
+  // HD (plan/04 §5.4, §7): Ortsbild, Tür, Werkbänke und Waschanlage aus art/ort-werkstatt.* (Ortsseite, kommt mit dem
+  // Ort; Namen im Kopf von art-src/ort-werkstatt.mjs). Waschen (Phase 1) als Bildfolge statt der fallenden Flocken.
+  const WERKSTATT = 'ort.' + N('werkstatt');
+  locations.find((l) => l.id === N('werkstatt')).backdropSprite = WERKSTATT;
+  types[N('werkstatt-eingang')].sprite = WERKSTATT + '.eingang';
+  for (const k of ['fahrrad', 'spielzeug']) types[N('werkstatt-' + k)].sprite = (o) => WERKSTATT + '.' + k + '.p' + phase(o.state, 3);
+  types[N('werkstatt-waschanlage')].sprite = (o, S) => {
+    const p = phase(o.state, 3), tag = WERKSTATT + '.waschanlage.p1';
+    return p !== 1 ? WERKSTATT + '.waschanlage.p' + p : PS.Sprites ? PS.Sprites.anim(tag, S.time) : tag;
+  };
 
-  // 7. Kino: Film aus drei Bildern auswählen, auf Sitzplätzen zuschauen und Popcorn holen.
+  // 7. Kino: Film direkt am Plakat wählen, Popcorn mitnehmen, zusammen schauen.
   field('kino', false, '#e8dcf0', C.red);
+  const KINO_ORT = N('kino'), SAAL = locations.find((l) => l.id === KINO_ORT);
+  const POPCORN = N('popcorntuete'), vorstellung = new WeakMap();
+  items[POPCORN] = {
+    stages: STUFEN,
+    draw(x, y) {
+      B(x - 3, y - 3, 7, 7, C.white);
+      R(x - 2, y - 2, 1, 5, C.red); R(x + 1, y - 2, 1, 5, C.red);
+      R(x - 3, y - 4, 7, 2, C.lightWarm); R(x - 2, y - 5, 2, 1, C.yellow); P(x + 1, y - 5, C.white);
+    },
+    use: { ads: { hunger: 5 }, pose: 'eat', dur: 3, sfx: 'eat', consume: true },
+  };
+  function kinoPlakat(e) {
+    if (!e || e.handled || e.loc !== KINO_ORT || e.y < 83 || e.y > 127) return;
+    const film = Math.round((e.x - 193) / 54);
+    if (film < 0 || film > 2 || Math.abs(e.x - 193 - film * 54) > 17) return;
+    const o = PS.Sim.findObj(e.S, N('kino-leinwand'));
+    if (!o) return;
+    e.handled = true;
+    o.state.phase = film;
+    vorstellung.set(e.S, e.S.time);
+    effect(e.S, o, 'tv_on', 'star');
+    PS.emit(N('gespielt'), { S: e.S, o, phase: film });
+  }
+  SAAL.backdropDyn = (a, S) => {
+    const film = PS.Sim.findObj(S, N('kino-leinwand'));
+    if (!film) return;
+    const seit = S.time - vorstellung.get(S);
+    const publikum = S.chars.some((c) => c.mode === 'use' && c.use && c.use.objId === N('kino-sessel'));
+    // Das Saallicht liegt unter Leinwand, Figuren und Bedienelementen.
+    const licht = publikum ? 1 : seit >= 0 && seit < 12 ? Math.min(1, 12 - seit) : 0;
+    if (licht) {
+      const g = a.g(), alt = g.globalAlpha;
+      g.globalAlpha = alt * 0.39 * licht;
+      R(0, 55, W, 161, '#261934');
+      g.globalAlpha = alt;
+    }
+    const x = 179 + phase(film.state, 3) * 54;
+    R(x - 1, 84, 30, 2, C.yellow); R(x - 1, 124, 30, 2, C.yellow);
+    R(x - 2, 85, 2, 40, C.yellow); R(x + 28, 85, 2, 40, C.yellow);
+    R(x + 11, 126, 6, 2, C.yellow); R(x + 13, 128, 2, 1, C.yellow);
+  };
   station('kino', 'leinwand', 37, 115, 77, (x, y, w, h, s, S) => {
     const p = phase(s, 3);
     B(x, y, w, h - 5, C.inkSoft); R(x + 4, y + 4, w - 8, h - 13, p === 1 ? '#253768' : C.glass);
@@ -587,14 +1133,36 @@
       }
     }
     R(x + 4, y + 4, w - 8, 1, C.white); R(x + 14, y + h - 5, w - 28, 5, C.inkSoft);
-  }, { manual: true, sound: 'tv_on' });
-  station('kino', 'sessel', 174, 76, 27, (x, y, w, h, s) => {
-    for (let i = 0; i < 3; i++) {
+  }, { noUse: true, tap(S, o) {
+    vorstellung.set(S, S.time);
+    return choose(S, o, 3, 'tv_on');
+  } });
+  station('kino', 'sessel', 160, 101, 27, (x, y, w, h, s) => {
+    for (let i = 0; i < 4; i++) {
       const a = x + i * 25;
       B(a, y, 24, 21, C.red); R(a + 3, y + 2, 18, 3, C.roofLight);
       B(a + 2, y + 16, 20, 8, C.red); R(a + 4, y + 24, 3, 3, C.woodDark);
     }
-  }, { pose: 'sit', slots: [11, 36, 61], sitY: 8, ads: { fun: 12, energy: 4 }, dur: 9, sound: 'happy' });
+  }, { pose: 'sit', slots: [12, 37, 62, 87], sitY: 8, ads: { fun: 7, energy: 2 }, dur: 18,
+    start(S, c) {
+      c.dir = -1;
+      if (c.item === POPCORN) c.use.pose = N('knabbern');
+    },
+    end(S, c) {
+      if (c.item === POPCORN) {
+        PS.Sim.take(S, c);
+        PS.Sim.setNeed(S, c, 'hunger', c.needs.hunger + 16);
+      }
+      PS.Sim.say(c, 'happy', 2);
+    },
+  });
+  urlaubsPosen[N('knabbern')] = {
+    sitting: true, face: 'happy',
+    arms(t) { return [Math.sin(t * 3) > 0.3 ? 1 : 0, 2]; },
+    fx: { every: 2.4, run(S, c) {
+      PS.Sim.puff(S, c.loc, 'star', c.x - 3, c.y - 12, 1, { vy: -7, life: 0.5 });
+    } },
+  };
   station('kino', 'popcorn', 268, 56, 49, (x, y, w, h, s) => {
     B(x, y, w, h, C.red); B(x + 5, y + 6, w - 10, 28, C.glass);
     for (let i = 0; i < 15; i++) {
@@ -603,16 +1171,105 @@
     }
     R(x + 4, y + 35, w - 8, 2, C.white); B(x + 20, y + 38, 17, 11, C.white);
     R(x + 24, y + 39, 3, 9, C.red); R(x + 31, y + 39, 3, 9, C.red);
-  }, { pose: 'eat', ads: { hunger: 8 }, sound: 'eat' });
+  }, { pose: 'eat', dur: 2, ads: { hunger: 5 },
+    end(S, c, o) {
+      if (!c.item) PS.Sim.give(S, c, POPCORN);
+      effect(S, o, 'eat', 'star');
+    },
+  });
+  // Kino in HD (plan/04, art/ort-kino.json, Generator art-src/ort-kino.mjs): Ortsbild und Dinge liegen als
+  // ort.freizeitorte:kino.* auf der Ortsseite und laden mit dem Ort; bis dahin zeichnen die draw-Funktionen oben.
+  // Die Darsteller der drei Filme bewegen sich im overlay hin und her (statt des Sprungs von dx = S.time·5 mod 15).
+  const KINO = 'ort.' + N('kino'), FILME = ['wiese', 'weltall', 'meer'], FISCHE = ['rosa', 'tuerkis', 'gelb'];
+  const animHD = (tag, t) => (PS.Sprites ? PS.Sprites.anim(tag, t) : tag + '.0');
+  SAAL.backdropSprite = KINO;
+  types[N('kino-eingang')].sprite = KINO + '.eingang';
+  Object.assign(types[N('kino-leinwand')], {
+    sprite: (o) => KINO + '.leinwand.' + FILME[phase(o.state, 3)],
+    overlay(x, y, w, h, s, S) {
+      const p = phase(s, 3), t = Number(S.time) || 0;
+      if (!p) {                       // Hase hoppelt über die Wiese
+        const hop = Math.abs(Math.sin(t * 3.2));
+        A.spr(KINO + '.hase.' + (hop > 0.4 ? 1 : 0), x + 30 + (1 - Math.cos(t * 0.7)) * 29, y + 60 - Math.round(hop * 10) / 2,
+          Math.sin(t * 0.7) < 0);
+      } else if (p === 1) {           // Rakete schwebt zwischen den Sternen
+        A.spr(animHD(KINO + '.rakete', t), x + 40 + (1 - Math.cos(t * 0.5)) * 20, y + 34 + Math.round(Math.sin(t * 1.3) * 10) / 2);
+      } else {                        // drei Fische schwimmen hin und her
+        for (let i = 0; i < 3; i++) {
+          const k = t * (0.45 + i * 0.12) + i * 2.1;
+          A.spr(animHD(KINO + '.fisch.' + FISCHE[i], t + i * 0.3), x + 20 + (1 - Math.cos(k)) * 36, y + 36 + i * 9 + Math.round(Math.sin(k * 2) * 3) / 2,
+            Math.sin(k) < 0);
+        }
+      }
+    },
+  });
+  types[N('kino-sessel')].sprite = KINO + '.sessel';
+  types[N('kino-popcorn')].sprite = (o, S) => animHD(KINO + '.popcorn', Number(S.time) || 0);
 
   // 8. Flughafen: Gepäck aufgeben, Maschinen beobachten, Ziel auf der Bildtafel wählen und losfliegen.
   const DEST = ['camping', 'hotel', 'markt', 'atelier'];
+  const AIRPORT = N('flughafen'), GATE = N('flughafen-flugzeug'), FLUGMODUS = N('flugreise');
+  const FLUGDAUER = 7.5;
+  const buchungen = new Map(), gepaeck = new WeakMap();
+  let reise = null;
+  function flugSchalter(e) {
+    if (e.handled || e.loc !== AIRPORT || e.x < 43 || e.x > 92 || e.y < 118 || e.y >= 152) return;
+    const band = PS.Sim.findObj(e.S, N('flughafen-gepaeck'));
+    if (!band) return;
+    e.handled = true;
+    PS.Sim.Cmd.tapObj(e.S, band);
+    PS.Sim.puff(e.S, AIRPORT, 'heart', 68, 128, 2, { vy: -10 });
+  }
+  function flugBuchen(S, c, auftrag) {
+    const alt = buchungen.get(c);
+    if (!alt || alt.auftrag !== auftrag) buchungen.set(c, { auftrag, ziel: zielVon(S) });
+  }
+  function flugZiel(S, o, r) {
+    // Bei einer neuen Wahl bleiben bereits zum Gate geschickte Reisende auf dem alten Flug.
+    for (const c of S.chars) {
+      const weg = c.goal || c.dropUse;
+      if (weg && weg.objId === GATE) flugBuchen(S, c, weg);
+    }
+    // HD-Tafel: Mitte zwischen den Spalten bei 30,5 und den Zeilen bei 28,5.
+    // Ohne Koordinaten (Tastatur, alte Aufrufe) wie bisher durch die Ziele schalten.
+    const d = r && Number.isFinite(r.px) && Number.isFinite(r.py)
+      ? (r.px - r.x >= r.w / 2 ? 1 : 0) + (r.py - r.y >= 28.5 ? 2 : 0)
+      : (zielVon(S) + 1) % DEST.length;
+    datum(S).reiseziel = d;
+    effect(S, o, 'tap');
+    return true;
+  }
+  // Nur die bereits am selben Ort anwesende Familie reist zusammen.
+  function familieVorOrt(S, c) {
+    const home = PS.Life.homeOf(c);
+    const mit = [c];
+    if (home) for (const k of S.chars) {
+      if (k === c || k.loc !== c.loc || PS.Life.homeOf(k) !== home || k.mode === 'travel' || k.mode === 'carried') continue;
+      if (k.mode === 'held' || k.mode === 'fall') return null;
+      mit.push(k);
+    }
+    return mit;
+  }
+  function einsteigen(S, c, o) {
+    const b = buchungen.get(c);
+    const to = N(DEST[b ? b.ziel : zielVon(S)]);
+    buchungen.delete(c);
+    const mit = familieVorOrt(S, c);
+    if (!mit) { PS.Sim.say(c, 'happy', 1); return; }
+    const ids = mit.map((k) => k.id);
+    if (!PS.Loc.travelGroup(S, ids, to, { fromUser: true, via: o.id, dur: FLUGDAUER })) return;
+    const band = PS.Sim.findObj(S, N('flughafen-gepaeck'));
+    if (band) for (const k of mit) gepaeck.set(k.travel, phase(band.state, 3));
+    o.state.phase = 1;
+    effect(S, o, 'door');
+    PS.emit(N('flug'), { S, c, to, ids });
+  }
   field('flughafen', false, '#e2f0f9', C.blue);
   station('flughafen', 'gepaeck', 36, 64, 34, (x, y, w, h, s) => {
     B(x, y + 12, w, 22, C.greyDark); R(x + 2, y + 14, w - 4, 9, C.greyLight);
     for (let i = 0; i < 8; i++) R(x + 3 + i * 7, y + 15, 1, 7, C.inkSoft);
     suitcase(x + 3 + phase(s, 3) * 17, y + 1, 23, 20, s);
-  }, { sound: 'tap' });
+  }, { sound: 'tap', pose: 'idle', dur: 2 });
   station('flughafen', 'flugtafel', 116, 61, 54, (x, y, w, h, s, S) => {
     B(x, y, w, h - 5, C.blue); R(x + 3, y + 4, w - 6, h - 13, '#dceffc');
     const d = datum(S).reiseziel;
@@ -621,8 +1278,14 @@
       if (d === i) R(xx - 2, yy - 2, 23, 19, C.yellow);
       drawIcon(ICONS[DEST[i]], xx, yy, 2);
     }
-  }, { noUse: true, tap(S, o) {
-    datum(S).reiseziel = (datum(S).reiseziel + 1) % DEST.length; effect(S, o, 'tap'); return true;
+  }, { noUse: true, tap: flugZiel });
+  // Freiwillige Kontrolle. Jeder darf durch, die grünen Lampen reagieren auch ohne Figur.
+  station('flughafen', 'kontrolle', 178, 16, 36, (x, y, w, h, s) => {
+    B(x, y, w, 5, s.phase ? C.green : C.blue);
+    R(x, y + 5, 2, h - 5, C.greyDark); R(x + w - 2, y + 5, 2, h - 5, C.greyDark);
+  }, { pose: 'idle', dur: 1.5, count: 2, sound: 'sparkle', start(S, c, o) {
+    o.state.phase = 0;
+    PS.Sim.sfx('tap', { at: o });
   } });
   station('flughafen', 'flugzeug', 195, 129, 59, (x, y, w, h, s, S) => {
     const p = phase(s, 3), d = datum(S).reiseziel;
@@ -636,11 +1299,241 @@
     for (let i = 0; i < 6; i++) B(ax + 17 + i * 9, ay + 11, 5, 5, C.glassNight);
     R(ax + 2, ay + 22, 85, 2, C.blue); B(ax + 22, ay + 26, 10, 8, C.inkSoft); B(ax + 65, ay + 26, 10, 8, C.inkSoft);
     B(x + 98, y + 5, 26, 24, C.white); drawIcon(ICONS[DEST[d]], x + 103, y + 9, 2);
-  }, { manual: true, pose: 'sit', dur: 4, sound: 'door', end(S, c, o) {
-    choose(S, o, 3, 'door');
-    const to = N(DEST[datum(S).reiseziel]);
-    if (PS.Loc.travel(S, c, to, { fromUser: true, dur: 6 })) PS.emit(N('flug'), { S, c, to });
-  } });
+  }, { manual: true, pose: 'idle', dur: 1.8, sound: 'door', end: einsteigen,
+    start(S, c, o) {
+      const b = buchungen.get(c);
+      buchungen.set(c, { auftrag: c.use, ziel: b ? b.ziel : zielVon(S) });
+      o.state.phase = 0;
+      effect(S, o, 'tap');
+    },
+  });
+  // Flughafen in HD (art/ort-flughafen.json, Generator art-src/ort-flughafen.mjs), Bilder auf der Ortsseite wie beim
+  // Kino. Hinter dem Panoramafenster zeigt der Kern den echten Himmel. Das Gate-Fenster hat ein Tag- und ein Nachtbild,
+  // Flugzeug, Treppe und Zielanzeige kommen im overlay (phase 2: das Flugzeug rollt sanft hin und her).
+  const FLUG = 'ort.' + N('flughafen'), KOFFER = ['rosa', 'blau', 'tuerkis'];
+  const zielVon = (S) => {        // gewähltes Ferienziel lesen, ohne S.ext anzulegen (sprite/overlay ändern nichts)
+    const d = S && S.ext && S.ext[ID];
+    return d ? U.clamp(Math.floor(Number(d.reiseziel) || 0), 0, DEST.length - 1) : 0;
+  };
+  locations.find((l) => l.id === N('flughafen')).backdropSprite = FLUG;
+  types[N('flughafen-eingang')].sprite = FLUG + '.eingang';
+  types[N('flughafen-gepaeck')].sprite = (o) => FLUG + '.gepaeck.' + KOFFER[phase(o.state, 3)];
+  types[N('flughafen-gepaeck')].overlay = (x, y, w, h, s, S) => {
+    A.spr(FLUG + '.schalter', x + 7, y);
+    if (s.wiggle > 0 || phase(s, 3)) {
+      const top = y - 11 - Math.round(3 * (s.wiggle || 0));
+      B(x + 41, top, 7, 5, C.white);
+      R(x + 42, top + 1, 5, 1, C.teal);
+      R(x + 42, top + 3, 3, 1, C.blue);
+    }
+  };
+  types[N('flughafen-kontrolle')].sprite = (o) => FLUG + (phase(o.state, 2) ? '.kontrolle.gruen' : '.kontrolle');
+  types[N('flughafen-kontrolle')].overlay = (x, y, w, h, s, S, o) => {
+    const c = o && o.occ && PS.Sim.findChar(S, o.occ[0]);
+    if (c && c.use) R(x + 2, y + 9 + Math.round(24 * c.use.t / c.use.dur), 12, 1, C.teal);
+  };
+  types[N('flughafen-flugtafel')].sprite = (o, S) => FLUG + '.flugtafel.' + DEST[zielVon(S)];
+  Object.assign(types[N('flughafen-flugzeug')], {
+    sprite: (o, S, night) => FLUG + (night ? '.flugzeug.nacht' : '.flugzeug'),
+    overlay(x, y, w, h, s, S, o, night) {
+      const p = phase(s, 3), rollt = p === 2 ? Math.round((1 - Math.cos((Number(S.time) || 0) * 0.9)) * 14) / 2 : 0;
+      A.spr(FLUG + (night ? '.jet.nacht' : '.jet'), x + 50 + rollt, y + 45);
+      if (p < 2) A.spr(FLUG + '.treppe', x + 57, y + 46);
+      const c = o && o.occ && PS.Sim.findChar(S, o.occ[0]), b = c && buchungen.get(c);
+      A.spr(FLUG + '.ziel.' + DEST[b ? b.ziel : zielVon(S)], x + 102, y + 7);
+    },
+  });
+
+  // Das letzte Familienmitglied am Gate löst die gemeinsame Abreise aus. Die Reise selbst gehört
+  // dem Kern und läuft auch ohne sichtbares Zwischenspiel, z. B. wenn man inzwischen woanders spielt.
+  function flugStart({ S, e, from, to, via }) {
+    if (via !== GATE || from !== AIRPORT || !e.travel || reise || !PS.UI || PS.UI.loc() !== AIRPORT || PS.UI.mode()) return;
+    const gruppe = e.travel.group;
+    const leute = S.chars.filter((k) => k.travel && k.travel.group === gruppe && k.travel.via === GATE && k.travel.to === to);
+    for (const k of S.chars) if (k.mode === 'carried' && leute.includes(PS.Life.holderOf(S, k))) leute.push(k);
+    // Sitzende Bildfiguren verändern weder die Reise noch die getragenen Kinder.
+    const sitze = leute.slice(0, 8).map(c => Object.assign({}, c, {
+      x: 0, y: 0, mode: 'busy', busy: { pose: 'sit' }, travel: null, route: [], use: null, emote: null,
+    }));
+    reise = { S, ziel: to, gruppe, leute, sitze, t: 0, gruss: -5, nacht: PS.Loc.nachts(S) };
+    if (!PS.UI.pushMode(FLUGMODUS)) reise = null;
+  }
+  function flugAnkunft({ S, e, from, to, via }) {
+    if (via !== GATE || from !== AIRPORT || to !== N('hotel') || !gepaeck.has(e.travel)) return;
+    const koffer = PS.Sim.findObj(S, N('hotel-koffer'));
+    if (koffer) {
+      koffer.state.phase = gepaeck.get(e.travel);
+      koffer.state.wiggle = 1;
+    }
+    gepaeck.delete(e.travel);
+  }
+  function flugTick(S, dt, realDt) {
+    if (buchungen.size) for (const [k, b] of buchungen) {
+      if (!S.chars.includes(k) || (k.goal !== b.auftrag && k.dropUse !== b.auftrag && k.use !== b.auftrag)) buchungen.delete(k);
+    }
+    if (reise && reise.S !== S) reise = null;
+    if (!reise || PS.UI.mode() !== FLUGMODUS) return;
+    const vorher = reise.t;
+    reise.t += realDt > 0 ? realDt : dt;
+    if (vorher < 1.4 && reise.t >= 1.4) PS.Sim.sfx('sparkle', { volume: 0.4 });
+    if (reise.t >= FLUGDAUER) PS.UI.popMode();
+  }
+  function flugEnde(S) {
+    const z = reise;
+    reise = null;
+    if (!z || S !== z.S) return;
+    let ankunft = null;
+    for (const k of z.leute) {
+      const tr = k.travel;
+      // Auch beim Überspringen den regulären Ankunftsweg mit Ereignissen und Aufsicht nutzen.
+      if (tr && tr.group === z.gruppe && tr.via === GATE && tr.phase === 'away' && tr.to === z.ziel)
+        PS.Loc.tickTravel(S, k, tr.dur, 0);
+      if (!ankunft && k.loc === z.ziel) ankunft = k;
+    }
+    if (ankunft) {
+      PS.UI.showLocation(z.ziel, { target: { x: ankunft.x, y: ankunft.y - 8, arrival: true } });
+      PS.Sim.sfx('happy', { volume: 0.5 });
+    }
+  }
+  // Während des Reiseflugs sieht man durch die Bullaugen denselben vorbeiziehenden Himmel.
+  function kabine(g, S, z, w, h) {
+    const bank = Math.round(h * 0.69), oben = bank - 95, unten = bank - 34;
+    const wand = z.nacht ? '#8898b7' : '#e4eff7', kante = '#60759a', sitz = '#2c5591';
+    const anzahl = Math.max(4, z.sitze.length), schritt = Math.min(68, Math.floor((w - 30) / anzahl));
+    const mitte = (i, n) => Math.round(w / 2 + (i - (n - 1) / 2) * schritt);
+    R(0, 0, w, oben, wand); R(0, unten, w, h - unten, wand);
+    R(0, 0, w, oben - 12, '#a4bbd4'); R(0, oben - 14, w, 2, kante);
+    R(0, oben - 10, w, 3, z.nacht ? '#c1d9ff' : '#fff8d3');
+    R(0, unten + 6, w, 2, '#c1cee1'); R(0, bank + 13, w, h - bank - 13, '#526b98');
+    R(0, bank + 13, w, 3, '#374f7e'); R(0, bank + 30, w, 2, '#86add5');
+    const radius = Math.min(19, Math.floor(schritt / 2) - 5);
+    for (let i = 0; i < anzahl; i++) {
+      const x = mitte(i, anzahl), links = x - radius, rechts = x + radius;
+      const rand = i === 0 ? 0 : mitte(i - 1, anzahl) + radius;
+      R(rand, oben, links - rand, unten - oben, wand);
+      if (i === anzahl - 1) R(rechts, oben, w - rechts, unten - oben, wand);
+      for (let k = 0; k < 2; k++) {
+        const y = k === 0 ? oben : unten - 3;
+        R(links, y, radius * 2, 3, kante);
+        for (const j of [0, 1, 2]) {
+          const d = 10 - j * 3, yy = k === 0 ? y + 3 + j * 3 : y - 3 - j * 3;
+          R(links, yy, d, 3, kante); R(rechts - d, yy, d, 3, kante);
+        }
+      }
+      R(links, oben, 3, unten - oben, kante); R(rechts - 3, oben, 3, unten - oben, kante);
+      R(links + 4, oben + 14, 1, 12, C.white);
+      // Gepäckklappen, Griff und Leselicht.
+      R(x - Math.floor(schritt / 2), 0, 1, oben - 13, '#849ebc');
+      R(x - 9, oben - 23, 18, 4, kante);
+      R(x - 7, oben - 22, 14, 1, '#e4eff7');
+      R(x - 11, oben - 9, 22, 3, '#fcfaef');
+      R(x - 7, bank, 14, 13, '#384965');
+      B(x - radius - 1, bank - 42, radius * 2 + 2, 44, sitz);
+      R(x - radius + 1, bank - 40, radius * 2 - 2, 9, '#bdebf4');
+      R(x - 6, bank - 36, 12, 1, '#739bc0');
+      R(x - 1, bank - 38, 2, 5, '#739bc0');
+      R(x - radius + 1, bank - 8, radius * 2 - 2, 6, '#4889c1');
+      for (const dx of [-radius - 2, radius - 3]) {
+        R(x + dx, bank - 11, 5, 11, kante);
+        R(x + dx, bank - 12, 5, 2, '#c2d4e5');
+      }
+      const c = z.sitze[i];
+      if (!c) continue;
+      c.anim = z.t; c.dir = i % 2 ? -1 : 1;
+      const winkt = z.t - z.gruss < 1.4;
+      c.emote = winkt && Math.floor(z.t * 5) % 2 ? { kind: 'wave', t: z.t - z.gruss } : null;
+      g.save();
+      try {
+        g.translate(x, bank + 2); g.scale(2, 2);
+        A.drawChar(S, c);
+      } finally { g.restore(); }
+      const m = PS.Sim.metricsOf(c), gurt = bank + 3 - m.lh * 2;
+      R(x - m.bw, gurt, 2 * m.bw, 3, '#283862');
+      R(x - 2, gurt, 4, 3, '#cbdaec'); R(x, gurt + 1, 2, 1, kante);
+      if (winkt) A.map(x - 3, bank - 57 - Math.round((z.t - z.gruss) * 9), HEART.rows, HEART.pal);
+    }
+  }
+  // Start und Landung von außen, dazwischen ein Blick in die Sitzreihe.
+  function flugBild(g, S, V) {
+    const z = reise;
+    if (!z || z.S !== S) return;
+    const w = V.viewW, h = V.H, t = z.t, nacht = z.nacht;
+    const u = U.clamp(t / FLUGDAUER, 0, 1);
+    const a = U.clamp((Math.min(t, FLUGDAUER - t) - 0.65) / 2.2, 0, 1);
+    const hoehe = a * a * (3 - 2 * a), boden = Math.round(h * (0.78 + 0.4 * hoehe));
+    const x = Math.round((w - 240) * (0.15 + 0.7 * u));
+    const y = Math.round(h * (0.78 - hoehe * 0.14) - 84 + 2 * Math.sin(t * 3) * hoehe);
+    const hell = nacht ? C.skyNightBot : C.skyDayBot, dunkel = nacht ? C.skyNightTop : C.skyDayTop;
+    for (let i = 0; i < 16; i++) R(0, Math.floor(i * h / 16), w, Math.ceil(h / 16) + 1, U.mix(dunkel, hell, i / 15));
+    if (nacht) for (let i = 0; i < 34; i++) P((37 + i * 73) % w, (7 + i * 47) % h, C.white);
+    g.globalAlpha = nacht ? 0.23 : 0.8;
+    for (let i = 0; i < 8; i++) {
+      const dx = (i * 103 + w + 64 - (15 + (i % 3) * 8) * t) % (w + 64) - 64;
+      A.spr(FLUG + '.wolke', Math.round(dx), Math.round((i * 61) % (h - 25) + hoehe * 31));
+    }
+    g.globalAlpha = 1;
+    if (boden - 28 < h) {
+      R(0, boden - 20, w, 10, nacht ? C.grassDark : C.grass);
+      R(0, boden - 10, w, h, nacht ? C.inkSoft : C.greyDark);
+      R(0, boden - 10, w, 1, C.greyLight);
+      for (let i = -Math.floor(t * 53) % 40; i < w; i += 40) {
+        R(i, boden + 5, 23, 2, C.white);
+        R(i, boden - 12, 2, 2, C.yellow);
+      }
+    }
+    if (u > 0.3 && u < 0.7) kabine(g, S, z, w, h);
+    else flugzeug(z, x, y, t, u, hoehe);
+    flugLeiste(z, w, h, u);
+  }
+  function flugzeug(z, x, y, t, u, hoehe) {
+    if (hoehe < 0.38) for (const dx of [152, 203]) {
+      R(x + dx, y + 65, 2, 17, C.greyDark);
+      B(x + dx - 3, y + 77, 8, 7, C.inkSoft);
+      R(x + dx, y + 79, 2, 3, C.greyLight);
+    }
+    if (!A.spr(FLUG + '.reise', x, y)) {
+      B(x + 14, y + 29, 216, 37, C.white); R(x + 16, y + 56, 211, 4, C.blue);
+      R(x + 14, y + 10, 14, 23, C.blue); R(x + 207, y + 40, 20, 6, C.blue);
+    }
+    for (let i = 0; i < z.leute.length && i < 8; i++) {
+      const c = z.leute[i], m = PS.Sim.metricsOf(c);
+      const cx = x + 45 + (i + Math.floor((8 - z.sitze.length) / 2)) * 19;
+      const winkt = t - z.gruss < 1.3 || t < 1.2 || u > 0.82;
+      A.drawHead(c, cx - Math.floor(m.hw / 2), y + 49 - m.hh - (winkt ? Math.floor(t * 4) % 2 : 0), m.hw, m.hh, 'happy', c.look);
+      if (winkt) {
+        R(cx + 4, y + 47, 2, 3, c.look.skin);
+        R(cx + 4 + Math.floor(t * 6) % 2, y + 45, 2, 3, c.look.skin);
+      }
+    }
+    if (t - z.gruss < 1.3) A.map(x + 118, y + 20 - Math.floor((t - z.gruss) * 13), HEART.rows, HEART.pal);
+  }
+  // Fluglinie, Zielbild und separater Vorspulknopf sind auch ohne Text lesbar.
+  function flugLeiste(z, w, h, u) {
+    const sx = Math.round(w / 2) - 57, sy = h - 24;
+    B(sx, sy - 3, 114, 20, '#193759');
+    R(sx + 5, sy + 7, 80, 1, C.greyLight); R(sx + 5, sy + 7, Math.floor(80 * u), 1, C.yellow);
+    drawIcon(ICONS.flughafen, sx + 3 + Math.floor(77 * u), sy + 4, 1);
+    A.spr(FLUG + '.ziel.' + z.ziel.slice(ID.length + 1), sx + 90, sy);
+    B(w - 32, Math.round(h / 2) - 12, 25, 24, C.white);
+    for (let i = 0; i < 6; i++) for (const dx of [26, 19])
+      R(w - dx + i, Math.round(h / 2) - 5 + i, 1, 11 - i * 2, '#244674');
+    z.w = w; z.h = h;
+  }
+  const flugModus = {
+    blocksWorld: true,
+    exit: flugEnde,
+    down(p) {
+      const z = reise;
+      if (!z) return true;
+      if (p && p.sx >= z.w - 36 && Math.abs(p.sy - z.h / 2) < 17) PS.UI.popMode();
+      else if (z.t - z.gruss > 0.45) {
+        z.gruss = z.t;
+        PS.Sim.sfx('happy', { volume: 0.4 });
+      }
+      return true;
+    },
+    move() {}, up() {}, draw: flugBild,
+  };
   function drawIcon(ic, x, y, k) {
     for (let yy = 0; yy < ic.rows.length; yy++) {
       const row = ic.rows[yy];
@@ -658,6 +1551,18 @@
     id: 'freizeitorte', version: 1, coreApi: 2, title: 'Freizeit-Orte', canDisable: true,
     requires: ['grundhaus'], optional: ['haustiere', 'basteln', 'garten', 'gefuehle', 'geld'],
     types, placements, locations, items,
+    poses: Object.assign(poses, urlaubsPosen),
+    on: {
+      worldTapped(e) { kinoPlakat(e); flugSchalter(e); abstellen(e); strandAusflug(e); },
+      locationLeave(e) { hotelAbreise(e); flugStart(e); },
+      locationEnter(e) {
+        flugAnkunft(e);
+        if (e.to === 'strand' && zumMeer.delete(e.e.travel) && PS.UI.loc() === HOTEL)
+          PS.UI.showLocation(e.to, { target: { x: e.e.x, y: e.e.y - 8, arrival: true } });
+      },
+    },
+    tick: flugTick,
+    ui: { modes: { [FLUGMODUS]: flugModus } },
     save: { sanitize },
     api: { adopt, datum, destinations: DEST.slice() },
   });

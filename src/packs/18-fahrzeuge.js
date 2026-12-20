@@ -50,7 +50,7 @@
   const SCHMUTZ_SEK = 960;
   const BUS_DA = 1.6, BUS_EIN = 2.4, BUS_AB = 5.6, BUS_WEG = 7.2;
   const BUS_STRECKE = 140;
-  const BUSZIELE = ['stadt', 'kita'];
+  const BUSZIELE = ['stadt', 'kita', 'kita:schule'];
   const GARAGE_X = 506;                     // Garagenstreifen x 504–550 (Entscheidung 4)
   const ERWACHSEN = { erwachsen: true, senior: true };
 
@@ -656,9 +656,11 @@
     A2.R(x + 1, y + h - 9, w - 2, 5, STRASSE);
     A2.R(x + 4, y + h - 7, 6, 1, C.white); A2.R(x + 20, y + h - 7, 6, 1, C.white); A2.R(x + 36, y + h - 7, 6, 1, C.white);
   }
-  // Ortssymbol: HD-Bild icon.<L.icon> über A.icon, sonst die 7×7-Karte (Name, { rows, pal } oder Häuschen)
+  // Ortssymbol: wie auf der Landkarte das HD-Bild ui.ort.<id> (hd-8: auch die Freizeit-Orte), sonst icon.<L.icon> über
+  // A.icon, sonst die 7×7-Karte (Name, { rows, pal } oder Häuschen)
   function ortsIcon(A2, id, x, y) {
     const L = PS.Loc.get(id);
+    if (id !== PS.Loc.home && A.uiIcon && hat('ui.ort.' + id)) { A.uiIcon('ui.ort.' + id, x, y); return; }
     if (L && typeof L.icon === 'string' && hat('icon.' + L.icon)) { A2.icon(L.icon, x, y); return; }
     const ic = ortsSymbol(id);
     A2.map(x, y, ic.rows, ic.pal);

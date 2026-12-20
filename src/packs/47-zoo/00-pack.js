@@ -543,6 +543,9 @@
     actions, sounds, ambients, particles, icons,
 
     on: {
+      objectUseStart(e) {
+        if (e.fromUser && e.o.type === N('karte')) PS.Packs.api(ID).tierkarte(e.S, e.o, e.c);
+      },
       // Laternen gehen abends an und morgens aus (das Kind kann sie jederzeit selbst schalten)
       nightStart(e) { for (const o of e.S.objects) if (o.type === N('laterne')) o.state.on = true; },
       dayStart(e) {

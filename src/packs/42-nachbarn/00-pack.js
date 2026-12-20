@@ -168,6 +168,33 @@
     return addObj(S, { type: T('hamsterkaefig'), loc: ORT, level: 0, x: HAMSTER_X, id: T('hamster') });
   }
 
+  // Zwei Kinder können nebenan einziehen. Nur die unveränderte Grundausstattung
+  // ergänzen, nie beim Laden selbst eingerichtete Zimmer wieder zustellen.
+  function kinderbettErgaenzen(S) {
+    const d = data(S);
+    if (!d || d.phase !== 'bewohnt' || d.bettGeprueft) return;
+    const familie = bewohner(S);
+    const kinder = familie.filter(c => ['kleinkind', 'kind', 'teen'].includes(stage(c))).length;
+    const extra = T('kinderbett2');
+    if (kinder < 2 && familie.length < 4) return;
+    if (findObj(S, extra)) { d.bettGeprueft = true; return; }
+    const eins = findObj(S, T('kinderbett'));
+    if (!eins || locOf(eins) !== ORT || eins.level !== 1 || eins.x !== 242 || eins.held) return;
+    let plaetze = 0, kleine = 0;
+    for (const o of S.objects) {
+      if (locOf(o) !== ORT || !istBett(o)) continue;
+      const use = PS.R.types[o.type].use;
+      const n = use && use.slots ? use.slots.length : 1;
+      plaetze += n;
+      if (PS.World.hasTag(o, 'kinderbett')) kleine += n;
+    }
+    if (kleine >= 2 || plaetze >= Math.max(4, familie.length)) return;
+    if (PS.World.isFree(ORT, 1, 184, 30, S, null, 'bed_kid')) {
+      const o = addObj(S, { id: extra, type: 'bed_kid', loc: ORT, level: 1, x: 184 });
+      if (o) d.bettGeprueft = true;
+    }
+  }
+
   function schilderWeg(S) {
     for (const t of [T('schild_familie'), T('schild_leer')]) {
       for (const o of objsOf(S, t)) {
@@ -225,6 +252,7 @@
     removeObj(S, o);
     const neu = loc === ORT ? moebelStellen(S, i) : addObj(S, { type: MOEBEL[i][1], loc, level: o.level, x: o.x });
     if (loc === ORT) zimmerBunt(S, raum);
+    if (loc === ORT && i === 10) kinderbettErgaenzen(S);
     d.ausgepackt++;
     sfx(S, T('neighbor_box'), { pitch: U.rand(0.9, 1.1) });
     PS.Sim.sfx('sparkle', { at: loc });
@@ -314,6 +342,7 @@
     if (!neu.length) return false;
     d.phase = 'bewohnt';
     d.familien++;
+    kinderbettErgaenzen(S);
     for (const c of S.chars) {
       const h = heim(c);
       if (neu.indexOf(c) >= 0 || h === ORT || h === HEIM) PS.Feelings.cause(S, c, 'aufgeregt', { staerke: 2, quelle: ID });
@@ -339,19 +368,22 @@
     const d = data(S);
     if (!d || !d.wahl) return false;
     const w = findObj(S, T('wagen'));
-    const x0 = w ? w.x + 6 : GEO.HOUSE_L + 30;
+    // Beim Einzug stehen die Leute an verschiedenen Stationen. Am Wagen
+    // bleiben alle auf der begehbaren Wiese vor der Tür.
+    const plaetze = w ? [w.x - 6, w.x + 10, w.x + 26, w.x + 42] : [110, 228, 337, 153];
+    const platz = i => U.clamp(plaetze[i], GEO.WALK[0][0], GEO.WALK[0][1]);
     const neu = [];
     // aus der Ablage: wer zuletzt ausgezogen ist (gelöscht wird nie, 02 §4.10)
     const away = PS.Life.away(S);
     for (let i = away.length - 1; i >= 0 && !neu.length; i--) {
       const a = away[i];
       if (!a || !a.rec || a.reason !== 'auszug') continue;     // auch wer bei uns ausgezogen ist, zieht gern nebenan ein
-      const c = PS.Life.recall(S, a.rec.id, { loc: ORT, level: 0, x: x0 });
+      const c = PS.Life.recall(S, a.rec.id, { loc: ORT, level: 0, x: platz(0) });
       if (c) { PS.Life.setHome(S, c, ORT); neu.push(c); }
     }
     const plan = familieWuerfeln();
     for (let i = neu.length; i < plan.length; i++) {
-      const c = PS.Life.spawn(S, wuerfeln(S, plan[i]), { loc: ORT, level: 0, x: x0 + i * 8 });
+      const c = PS.Life.spawn(S, wuerfeln(S, plan[i]), { loc: ORT, level: 0, x: platz(i) });
       if (c) { if (c.home !== ORT) PS.Life.setHome(S, c, ORT); neu.push(c); }
     }
     if (neu.length) hamsterStellen(S);
@@ -584,7 +616,7 @@
     if (!wahl) phase = 'wahl';
     else if (phase === 'wahl') phase = wahl === 'leer' ? 'einrichten' : 'bewohnt';
     return {
-      wahl, phase,
+      wahl, phase, ...(d.bettGeprueft === true ? { bettGeprueft: true } : {}),
       bunt: int(d.bunt, 0, ALLE_BUNT, wahl === 'familie' ? ALLE_BUNT : 0),
       ausgepackt: int(d.ausgepackt, 0, 1000, 0),
       familien: int(d.familien, 0, 1e6, 0),
@@ -682,7 +714,7 @@
     },
 
     tickSlow,
-    loaded(S) { S._nachbarnLicht = []; },
+    loaded(S) { S._nachbarnLicht = []; kinderbettErgaenzen(S); },
 
     ui: {
       settings: {

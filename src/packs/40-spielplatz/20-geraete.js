@@ -309,11 +309,38 @@
     if (s.open > 0 || s.wiggle > 0) return FR.weht[Math.floor(S.time * 6) % 3];
     return Math.floor(S.time * 1.5) % 2 ? FR.weht[0] : FR.kletter;
   }
+  // Nur im Park und nur bei passendem Abstand. Beide Teile bleiben weiterhin einzeln verschiebbar.
+  function bruecke(S, turm) {
+    if (!turm || turm.loc !== ORT || turm.id !== N('klettergeruest') || turm.held || turm.fallY != null) return null;
+    const r = PS.Sim.findObj(S, N('rutsche'));
+    return r && r.loc === ORT && !r.held && r.fallY == null && r.x - turm.x === 44 ? r : null;
+  }
+  function steg(a, S) {
+    const turm = PS.Sim.findObj(S, N('klettergeruest'));
+    if (!bruecke(S, turm)) return;
+    const x = turm.x + 28, y = boden(turm) - 17;
+    for (let i = 0; i <= 20; i++) {
+      const dy = Math.round(-i * 0.45 + 2 * Math.sin(pi * i / 20));
+      R(x + i, y + dy, 1, 3, C.woodDark);
+      if (i % 3) R(x + i, y + dy, 1, 2, C.woodLight);
+      if (i % 5 === 0) R(x + i, y + dy - 8, 1, 8, C.wood);
+      P(x + i, y + dy - 8, C.woodDark);
+    }
+  }
   function kletterAnchor(S, c, o) {
     if (!o) return null;
     const k = useT(c), fy = boden(o);
     if (k < 2) { AN.x = o.x + 9; AN.y = fy - Math.round((17 * k) / 2); }
-    else { AN.x = o.x + 15; AN.y = fy - 17; }
+    else if (c.use.steg && bruecke(S, o)) {
+      const dx = Math.min(20, Math.max(0, (k - 3.2) * 13));
+      AN.x = o.x + Math.round(9 + Math.min(39, (k - 2) * 16));
+      AN.y = fy - 17 + Math.round(-dx * 0.45 + 2 * Math.sin(pi * dx / 20));
+      if (k >= 4.75) {
+        const q = Math.min(1, (k - 4.75) / 1.35);
+        AN.x = o.x + 48 + Math.round(26 * q);
+        AN.y = fy - Math.round(26 * Math.min(1, (1 - q) * 1.35));
+      }
+    } else { AN.x = o.x + 15; AN.y = fy - 17; }
     return AN;
   }
 
@@ -685,7 +712,24 @@
       use: {
         need: 'fun', rate: 12, dur: 7, pose: POSE.klettern, slots: [9], stages: ALLE, prefer: KINDER,
         appeal: lust,
-        start(S, c, o) { o.state._winkt = null; },
+          start(S, c, o) {
+            o.state._winkt = null;
+            const r = bruecke(S, o);
+            if (r && !(r.occ && r.occ[0])) { c.use.steg = true; c.dir = 1; }
+          },
+          tick(S, c, o) {
+            if (!c.use.steg) return;
+            const r = bruecke(S, o);
+            if (!r || (c.use.t < 4.75 && r.occ && r.occ[0])) { c.use.steg = false; return; }
+            if (c.use.t >= 4.75 && !c.use.rutscht) {
+              c.use.rutscht = true;
+              if (PS.Sim.isVisible(S, ORT)) sfx('whee', { pitch: 1.1 });
+            }
+            if (c.use.t >= 6.1 && !c.use.unten) {
+              c.use.unten = true; c.x = r.x + 30;
+              puff(S, o, 'star', c.x, c.y - 5, 4, { spread: 5 });
+            }
+          },
         end(S, c, o, interrupted) {
           if (interrupted) return;
           PS.Feelings.cause(S, c, 'stolz', { staerke: 2, quelle: ID });
@@ -865,10 +909,10 @@
     P_('parktor', TYP.parktor, 2),
     P_('laterne', TYP.laterne, 20),
     P_('bank', TYP.bank, 34),
-    P_('rutsche', TYP.rutsche, 66),
-    P_('wippe', TYP.wippe, 102),
-    P_('karussell', TYP.karussell, 148),
-    P_('klettergeruest', TYP.kletter, 184),
+    P_('klettergeruest', TYP.kletter, 66),
+    P_('rutsche', TYP.rutsche, 110),
+    P_('wippe', TYP.wippe, 143),
+    P_('karussell', TYP.karussell, 186),
     P_('trampolin', TYP.trampolin, 220),
     P_('schaukel', 'swing', 260),
     P_('sandkasten', 'sandbox', 296),
@@ -878,5 +922,16 @@
     P_('laterne2', TYP.laterne, 478),
   ];
 
-  PS.Packs.addTo(ID, { types, poses, placements });
+  PS.Packs.addTo(ID, { types, poses, placements,
+    render: [{ id: N('steg'), z: PS.Z.OBJECTS - 1, loc: ORT, draw: steg }],
+    loaded(S) {
+      // Ausschließlich die unveränderte alte Aufstellung nachrüsten.
+      const alt = [184, 66, 102, 148], neu = placements.slice(3, 7);
+      const objekte = neu.map(p => PS.Sim.findObj(S, p.id));
+      if (objekte.every((o, i) => o && o.loc === ORT && o.x === alt[i]) &&
+          !S.objects.some(o => o.loc === ORT && !objekte.includes(o) && o.x < 216 && o.x + PS.R.types[o.type].w > 66)) {
+        objekte.forEach((o, i) => { o.x = neu[i].x; });
+      }
+    },
+  });
 })(globalThis.PS = globalThis.PS || {});

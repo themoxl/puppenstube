@@ -36,7 +36,7 @@
   const UI_LISTS = ['buttons', 'hud', 'selHud', 'parentMenu'];
   const UI_KEYED = ['modes', 'settings'];
   // Feste Knopfplätze für Kinder (02 §4.16): Platz → Packs, die dort je einen Knopf haben dürfen
-  const SLOTS = { 'oben-rechts': ['album', 'musik-ruhig'], 'unten-links': ['einrichten', 'familien-editor'] };
+  const SLOTS = { 'oben-rechts': ['album', 'musik-ruhig', 'beziehungen'], 'unten-links': ['einrichten', 'familien-editor'] };
   const BANDS = ['notfall', 'routine', 'wunsch'];
   const RING_ON = ['char', 'pet', 'baby'];
   const CHAR_Z = ['unter', 'beine', 'koerper', 'arme', 'kopf', 'ueber'];
@@ -63,6 +63,7 @@
   const errs = [];
   const providers = {};           // Dienst → { id, impl }
   let order = [];                 // aktive Packs in Aktivierungsreihenfolge
+  const hookOrder = Object.create(null); // aktivierte Empfänger je Hook, keine Vollsuche pro Simulationsschritt
   let strict = false, activated = false;
 
   const isFn = (f) => typeof f === 'function';
@@ -468,6 +469,7 @@
       commit(p);
       p.active = true;
       order.push(p.id);
+      for (const hook of HOOKS) if (isFn(p.def[hook])) (hookOrder[hook] || (hookOrder[hook] = [])).push(p);
     }
     if (strict && errs.length) throw new Error('Pack-Fehler:\n  ' + errs.map((e) => e.id + ' ' + e.where + ': ' + e.msg).join('\n  '));
     PS.emit('activated', {});
@@ -503,19 +505,24 @@
    * Funktion eines Packs geschützt aufrufen. fn: Funktion oder Name eines Felds der Definition ('tick').
    * @returns {*} Ergebnis oder undefined (Pack aus, in Quarantäne oder Fehler)
    */
-  function call(id, fn) {
+  function call(id, fn, ...args) {
     const p = byId[id];
     if (!p || !p.active || p.quarantined) return undefined;
     const f = isFn(fn) ? fn : p.def[fn];
     if (!isFn(f)) return undefined;
-    const args = Array.prototype.slice.call(arguments, 2);
     try { return f.apply(p.def, args); } catch (err) { return fail(id, err, typeof fn === 'string' ? fn : 'call'); }
   }
 
   /** Hook (tick, tickSlow, newGame, added, loaded) aller aktiven Packs in Aktivierungsreihenfolge. */
-  function run(hook) {
-    const rest = Array.prototype.slice.call(arguments, 1);
-    for (const id of order) if (isFn(byId[id].def[hook])) call.apply(null, [id, hook].concat(rest));
+  function run(hook, ...args) {
+    const list = hookOrder[hook];
+    if (!list) return;
+    for (const p of list) {
+      if (!p.active || p.quarantined) continue;
+      const f = p.def[hook];
+      if (!isFn(f)) continue;
+      try { f.apply(p.def, args); } catch (err) { fail(p.id, err, hook); }
+    }
   }
 
   function list() {

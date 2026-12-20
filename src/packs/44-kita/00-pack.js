@@ -1,15 +1,14 @@
-// Pack „Kita & Schule“ (01 §3 Nr. 21, Welle 2, Ordner-Pack). Neuer Ort 'kita' mit Garderobe, Gruppenraum,
-// Ruheraum, Schulzimmer und Außengelände.
+// Pack „Kita & Schule“: Kita mit Spielecken und Vorschulraum, eigene Schule mit Klassenzimmer und Hof.
 //
 // Tut: An Kita-Tagen (Standard werktags, 5 von 7, Elternschalter) packt ein Erwachsener morgens die Brotdose,
-//      bringt die Kind-Figuren in die Kita und winkt am Fenster. Dort gibt es Morgenkreis mit Klatschlied,
+//      begleitet die Kleinkinder in die Kita und die Kinder zur Schule. In der Kita gibt es einen Morgenkreis,
 //      Spielecken, Mittagessen (Brotdose oder Essenswagen), Mittagsschlaf und Hofpause. Nachmittags holt ein
 //      Erwachsener ab: Die Kind-Figur rennt in die Arme und bringt ein selbst gemaltes Bild mit, das sie zu
-//      Hause aufhängt. Teens gehen allein zur Schule (Schulzimmer: Bildertafel, Perlenrahmen, Turnmatte).
-//      Eine Fachkraft und vier feste Kita-Kinder kommen morgens und gehen abends heim (Ablage, Gäste).
+//      Hause aufhängt. Teens gehen allein zur Schule. Zwei Betreuungspersonen und vier feste Spielkameraden
+//      kommen morgens und gehen abends heim (Ablage, Gäste).
 //      Mit dem Freunde-Pack sind drei davon dieselben Gesichter wie auf der Einladungs-Pinnwand.
 //      Keine Noten, kein Lesen, keine Ziffern; die Trennung ist nie traurig, früher abholen geht immer.
-// Dateien: 00-pack.js (Logik, Aktionen, Hand-Dinge, Posen, Töne), 10-moebel.js (Typen), 20-ort.js (Ort, Plätze).
+// Dateien: 00-pack.js (Alltag), 10-moebel.js, 20-ort.js (Kita), 30-schule.js (Schule und Unterricht).
 // Bietet (PS.Packs.api('kita')): kitaTag(S), offen(S), inKita(S, c), leute(S), bringen(S, erwachsener).
 //   Ereignisse: 'kita:gebracht' {S, c, kinder}, 'kita:abgeholt' {S, c, kinder}, 'kita:bild' {S, c, motiv}.
 // Nutzt: PS.Cal.day/time/isWorkday, PS.Env.weather, PS.Life.stage/locOf/homeOf/groupOf/spawn/recall/leave/away/
@@ -24,7 +23,7 @@
 (function (PS) {
   'use strict';
   const U = PS.U, C = PS.C;
-  const ID = 'kita';
+  const ID = 'kita', SCHULE = 'kita:schule';
 
   // Namen (Typen deutsch, Töne englisch)
   const T = {
@@ -63,13 +62,14 @@
   const BILDER_MAX = 4;       // Bilderwand
   const FENSTER_X = 90, ABHOL_X = 72;
 
-  // Fachkraft und vier feste Kita-Kinder (eigene Aussehen, keine Namen)
+  // Beide Betreuungspersonen zuerst, damit sie auch bei wenig freien Figurenplätzen da sind.
   const LEUTE = [
     { rolle: 'fachkraft', stage: 'erwachsen', look: { skin: '#c68a5c', hair: '#2e2326', hairStyle: 'long', outfit: 5 }, pitch: 215 },
+    { rolle: 'lehrkraft', ort: SCHULE, stage: 'erwachsen', look: { skin: '#e2a982', hair: '#5e3827', hairStyle: 'short', outfit: 2 }, pitch: 190 },
     { rolle: 'k1', stage: 'kind', look: { skin: '#9c6440', hair: '#2e2326', hairStyle: 'short', outfit: 2 }, pitch: 345 },
-    { rolle: 'k2', stage: 'kind', look: { skin: '#fbe3cf', hair: '#c8642e', hairStyle: 'pigtails', outfit: 3 }, pitch: 365 },
+    { rolle: 'k2', ort: SCHULE, stage: 'kind', look: { skin: '#fbe3cf', hair: '#c8642e', hairStyle: 'pigtails', outfit: 3 }, pitch: 365 },
     { rolle: 'k3', stage: 'kleinkind', look: { skin: '#e2a982', hair: '#8a4b2a', hairStyle: 'short', outfit: 6 }, pitch: 390 },
-    { rolle: 'k4', stage: 'kind', look: { skin: '#6e4430', hair: '#3b2a2a', hairStyle: 'pigtails', outfit: 1 }, pitch: 335 },
+    { rolle: 'k4', ort: SCHULE, stage: 'kind', look: { skin: '#6e4430', hair: '#3b2a2a', hairStyle: 'pigtails', outfit: 1 }, pitch: 335 },
   ];
 
   // ---------------------------------------------------------------------------
@@ -94,7 +94,9 @@
   const Life = PS.Life;
   const stage = (c) => Life.stage(c), locOf = (e) => Life.locOf(e), grp = (id) => Life.groupOf(id);
   const homeOf = (c) => Life.homeOf(c);
-  const atKita = (e) => grp(locOf(e)) === ID;
+  const campus = (loc) => loc === ID || loc === SCHULE;
+  const atKita = (e) => campus(locOf(e));
+  const ziel = (c) => stage(c) === 'kleinkind' ? ID : SCHULE;
   const atHome = (c) => homeOf(c) != null && grp(locOf(c)) === grp(homeOf(c));
   const sameHome = (a, b) => !!homeOf(a) && grp(homeOf(a)) === grp(homeOf(b));
   const free = (c) => c.mode !== 'travel' && c.mode !== 'held' && c.mode !== 'fall' && c.mode !== 'carried';
@@ -176,9 +178,10 @@
 
   // Freie Plätze für Fachkraft und Kita-Kinder: 8 je Ort, Ankommende zählen mit (Loc.count). Frei bleibt
   // Platz für die Kinder der Familien, die noch kommen, und für einen Erwachsenen zum Bringen oder Abholen.
-  function platz(S) {
-    let n = PS.LIMITS.charsPerLoc - 1 - PS.Loc.count(S, ID, 'chars');
-    for (const k of S.chars) if (!isRolle(k) && homeOf(k) != null && SPIELER.indexOf(stage(k)) >= 0 && !atKita(k) && k.mode !== 'travel') n--;
+  function platz(S, ort) {
+    let n = PS.LIMITS.charsPerLoc - 1 - PS.Loc.count(S, ort, 'chars');
+    for (const k of S.chars) if (!isRolle(k) && homeOf(k) != null && SPIELER.indexOf(stage(k)) >= 0 &&
+      ziel(k) === ort && locOf(k) !== ort && !(k.mode === 'travel' && k.travel && k.travel.to === ort)) n--;
     return n;
   }
 
@@ -187,10 +190,10 @@
     const d = dat(S);
     let n = 0;
     LEUTE.forEach((p, i) => {
-      const at = { loc: ID, level: 0, x: 10 + i * 5 };
+      const at = { loc: p.ort || ID, level: 0, x: p.ort ? 116 + i * 18 : 54 + i * 25 };
       const id = d.leute[p.rolle];
       const c = findChar(S, id);
-      if ((c && c.home == null) || platz(S) <= 0) return;   // schon da (oder woanders) bzw. kein Platz
+      if ((c && c.home == null) || (p.stage !== 'erwachsen' && platz(S, at.loc) <= 0)) return;
       let neu = null;
       const freund = p.rolle === 'k1' ? 0 : p.rolle === 'k2' ? 1 : p.rolle === 'k4' ? 2 : -1;
       const fr = freund >= 0 && PS.Packs.api('freunde');
@@ -213,7 +216,7 @@
       for (const k of ['hunger', 'energy']) if (k in neu.needs) neu.needs[k] = Math.max(neu.needs[k], 80);   // über Nacht daheim
       n++;
     });
-    if (n) sfx(S, SND.bell, ID);
+    if (n) for (const ort of [ID, SCHULE]) sfx(S, SND.bell, ort);
     return n;
   }
 
@@ -221,29 +224,28 @@
   function heimgehen(S) {
     const d = dat(S);
     let n = 0;
-    const warten = nochDa(S).length > 0;
     for (const p of LEUTE) {
       const c = findChar(S, d.leute[p.rolle]);
-      if (p.rolle === 'fachkraft' && warten) continue;
+      if (c && p.stage === 'erwachsen' && nochDa(S, locOf(c)).length) continue;
       if (c && c.home == null && atKita(c) && PS.Life.leave(S, c, 'heimweg', {})) n++;
     }
     return n;
   }
   // Kinder der Familien (nicht Kita-Kinder), die noch in der Kita sind
-  function nochDa(S) {
+  function nochDa(S, ort) {
     const out = [];
     for (const k of S.chars) {
-      if (isRolle(k) || homeOf(k) == null || GROSSE.indexOf(stage(k)) >= 0 || stage(k) === 'teen' || !atKita(k) || !free(k)) continue;
+      if (isRolle(k) || homeOf(k) == null || GROSSE.indexOf(stage(k)) >= 0 || stage(k) === 'teen' || locOf(k) !== ort || !free(k)) continue;
       out.push(k);
     }
     return out;
   }
   // Nach Kita-Schluss: Ist niemand gekommen, bringt die Fachkraft die Kinder einer Familie selbst heim (ab
   // ZEIT.abholen[1]); sind alle weg, geht sie auch. Ohne Fachkraft holt kern:abholen die Kinder abends ab.
-  function fachkraftAbends(S) {
-    const d = dat(S), f = findChar(S, d.leute.fachkraft);
+  function fachkraftAbends(S, rolle) {
+    const d = dat(S), f = findChar(S, d.leute[rolle]);
     if (!f || f.home != null || !atKita(f) || !free(f) || f._leave) return;
-    const da = nochDa(S);
+    const da = nochDa(S, locOf(f));
     if (!da.length) { PS.Life.leave(S, f, 'heimweg', {}); return; }
     const t = hours(S);
     if (t >= ZEIT.auf && t < ZEIT.abholen[1]) return;
@@ -303,7 +305,10 @@
     if (!mit.length) return false;
     puffAt(S, a, 'sparkle', 5, { spread: 6 }, 22);
     PS.Sim.say(a, 'happy', 2);
-    if (!reise(S, [a.id].concat(mit), ID)) {
+    // Bei Geschwistern geht die ganze Gruppe zuerst zur Kita. Nach dem Winken begleitet
+    // derselbe Erwachsene die Schulkinder weiter, sobald die Kleinen dort betreut sind.
+    const ort = mit.some((id) => ziel(findChar(S, id)) === ID) ? ID : SCHULE;
+    if (!reise(S, [a.id].concat(mit), ort)) {
       for (const id of mit) { const k = findChar(S, id); if (k) { kd(k).tag = -1; kd(k).weg = -1; } }
       return false;
     }
@@ -368,7 +373,7 @@
         const e = kd(c);
         for (const id of e.winkKinder || []) {
           const k = findChar(S, id);
-          if (!k || !atKita(k)) continue;
+          if (!k || locOf(k) !== locOf(c) || ziel(k) !== locOf(c)) continue;
           emote(k, 'wave', 1.2);
           PS.Sim.say(k, 'happy', 2);
           PS.Feelings.cause(S, k, 'gluecklich', { staerke: 1, quelle: ID });
@@ -380,6 +385,16 @@
       done(S, c) {
         const e = kd(c);
         const h = homeOf(c);
+        if (locOf(c) === ID && Array.isArray(e.winkKinder)) {
+          const weiter = e.winkKinder.filter((id) => {
+            const k = findChar(S, id);
+            return k && locOf(k) === ID && ziel(k) === SCHULE && free(k) && sameHome(c, k);
+          });
+          if (weiter.length) {
+            if (reise(S, [c.id].concat(weiter), SCHULE)) e.winkKinder = weiter;
+            return;
+          }
+        }
         // B5: Ohne Große bei den Kindern (Fachkraft noch nicht da) bleibt sie und winkt später noch einmal
         if (h && !PS.Sim.Cmd.travel(S, c, h, ALLTAG) && hours(S) < 12) return;
         e.winken = -1;
@@ -398,7 +413,8 @@
         const kinder = zuHolen(S, c);
         if (!kinder.length) return false;
         const ids = kinder.map((k) => k.id);
-        if (!PS.Sim.walkTo(S, c, { loc: ID, level: 0, x: ABHOL_X }, { action: ACT.abholen, kinder: ids, alltag: true })) return false;
+        const ort = kinder.some((k) => locOf(k) === ID) ? ID : SCHULE;
+        if (!PS.Sim.walkTo(S, c, { loc: ort, level: 0, x: ABHOL_X }, { action: ACT.abholen, kinder: ids, alltag: true })) return false;
         for (const k of kinder) kd(k).abholung = heute(S);
         return true;
       },
@@ -406,7 +422,7 @@
         const ids = goal && Array.isArray(goal.kinder) ? goal.kinder : [];
         for (let i = 0; i < ids.length; i++) {
           const k = findChar(S, ids[i]);
-          if (!k || !atKita(k) || !free(k)) continue;
+          if (!k || locOf(k) !== locOf(c) || !free(k)) continue;
           PS.Sim.walkTo(S, k, { loc: locOf(c), level: c.level, x: c.x + 7 + i * 5 }, { action: ACT.rennen, zu: c.id });
           PS.Sim.say(k, 'excited', 2);
         }
@@ -419,7 +435,8 @@
         const mit = [];
         for (const id of ids) {
           const k = findChar(S, id);
-          if (!k || grp(locOf(k)) !== grp(locOf(c))) continue;
+          // Die Gruppenreise sammelt Geschwister auch am zweiten Eingang ein.
+          if (!k || !atKita(k) || !free(k) || !sameHome(c, k)) continue;
           mit.push(k.id);
           puffAt(S, k, 'heart', 3, { vy: -16 }, 22);
           PS.Life.bump(S, c, k, 2);
@@ -435,8 +452,9 @@
         PS.Sim.say(c, 'happy', 3);
         sfx(S, 'happy', locOf(c));
         const h = homeOf(c);
-        if (h) reise(S, [c.id].concat(mit), h);
-        if (mit.length) PS.emit(ID + ':abgeholt', { S, c, kinder: mit });
+        if (h && reise(S, [c.id].concat(mit), h)) {
+          if (mit.length) PS.emit(ID + ':abgeholt', { S, c, kinder: mit });
+        } else for (const id of mit) kd(findChar(S, id)).abholung = -1;
       },
     },
     // Kind rennt dem Abholer in die Arme (nur über abholen gestartet)
@@ -460,13 +478,13 @@
         if (isRolle(c) || !homeOf(c)) return null;
         const h = hours(S), st = stage(c);
         const e = c.ext && isObj(c.ext.kita) ? c.ext.kita : {};
-        if (st === 'teen' && kitaTag(S) && inside(h, ZEIT.bringen) && atHome(c) && e.tag !== heute(S)) return { score: 60, target: ID };
+        if (st === 'teen' && kitaTag(S) && inside(h, ZEIT.bringen) && atHome(c) && e.tag !== heute(S)) return { score: 60, target: SCHULE };
         if (st === 'teen' && atKita(c) && e.tag === heute(S) && h >= 15.5) return { score: 60, target: homeOf(c) };
         return null;
       },
       run(S, c, plan) {
         if (!PS.Sim.Cmd.travel(S, c, plan.target, ALLTAG)) return false;
-        if (plan.target === ID) kd(c).tag = heute(S);
+        if (plan.target === SCHULE) kd(c).tag = heute(S);
         else kd(c).abholung = heute(S);
         PS.Sim.say(c, 'happy', 2);
         return true;
@@ -478,14 +496,14 @@
       plan(S, c, ctx) {
         if (!atKita(c) || !kitaTag(S)) return null;
         const rolle = isRolle(c), st = stage(c);
-        if (st === 'erwachsen' && kd(c).rolle !== 'fachkraft') return null;
+        if (st === 'erwachsen' && kd(c).rolle !== 'fachkraft' && kd(c).rolle !== 'lehrkraft') return null;
         const h = hours(S), e = kd(c), day = heute(S);
         const near = (type) => ctx.nearest(c, (o) => o.type === type, { free: true });
         if (!rolle && st !== 'erwachsen' && e.tag === day && e.rucksack !== day && h < 11) {
           const o = near(T.garderobe);
           if (o) return { score: 85, target: o.id, step: 'rucksack' };
         }
-        if (inside(h, ZEIT.kreis) && e.kreis !== day) {
+        if (locOf(c) === ID && inside(h, ZEIT.kreis) && e.kreis !== day) {
           const o = near(T.morgenkreis);
           if (o) return { score: 75, target: o.id, step: 'kreis' };
         }
@@ -779,7 +797,7 @@
 
   // ---------------------------------------------------------------------------
   PS.Packs.register({
-    id: ID, version: 1, coreApi: 2, title: 'Kita & Schule',
+    id: ID, version: 2, coreApi: 2, title: 'Kita & Schule',
     requires: ['grundhaus'],
     optional: ['uhr', 'geld', 'gefuehle', 'miteinander', 'charakter', 'fahrzeuge', 'berufe', 'basteln', 'kochen', 'wetter', 'freunde'],
     canDisable: true,
@@ -791,12 +809,17 @@
       // Wer an einem Kita-Tag in die Kita kommt, ist „heute da“ (auch wenn das Kind ihn selbst schickt)
       locationEnter(e) {
         const S = e.S, c = e.e;
-        if (!S || !c || !c.needs || S.chars.indexOf(c) < 0 || grp(e.to) !== ID || isRolle(c)) return;
+        if (!S || !c || !c.needs || S.chars.indexOf(c) < 0) return;
+        if (isRolle(c)) {
+          if (campus(e.from) && !campus(e.to) && !homeOf(c) && !offen(S)) PS.Life.leave(S, c, 'heimweg', {});
+          return;
+        }
+        if (!campus(e.to)) return;
         if (!homeOf(c) || !offen(S)) return;
         const st = stage(c);
         if (SPIELER.indexOf(st) >= 0) {
           kd(c).tag = heute(S);
-          sfx(S, SND.bell, ID, { volume: 0.6 });
+          sfx(S, SND.bell, e.to, { volume: 0.6 });
         }
       },
       hotspotTapped(e) {
@@ -814,15 +837,18 @@
       if (d.offen === heute(S) && d.zu !== heute(S) && (h >= ZEIT.zu || h < ZEIT.auf)) {
         d.zu = heute(S);
         heimgehen(S);
-        for (const o of S.objects) if (o.type === T.garderobe && grp(locOf(o)) === ID) o.state.haken = 0;
+        for (const o of S.objects) if (o.type === T.garderobe && atKita(o)) o.state.haken = 0;
       }
-      if (!offen(S)) fachkraftAbends(S);          // B5: wartet auf die letzten Kinder oder bringt sie heim
+      if (!offen(S)) {
+        fachkraftAbends(S, 'fachkraft');
+        fachkraftAbends(S, 'lehrkraft');
+      }
     },
 
     ui: {
       settings: {
         tage: { label: 'Kita und Schule', type: 'choice', choices: [['werktags', 'An Werktagen (5 von 7)'], ['aus', 'Aus']], default: 'werktags' },
-        leute: { label: 'Fachkraft und Kita-Kinder kommen', type: 'toggle', default: true },
+        leute: { label: 'Betreuung, Lehrkraft und andere Kinder kommen', type: 'toggle', default: true },
       },
     },
 
@@ -835,8 +861,8 @@
       /** Ein Erwachsener bringt die Kinder seiner Familie hin (z. B. aus fahrzeuge oder berufe) */
       bringen(S, a) { return bringen(S, a, null); },
       // intern für die übrigen Dateien des Packs (nicht für andere Packs)
-      _k: { ID, T, POSE, SND, PART, ICON, ACT, ZEIT, MOTIVE, BILDER_MAX, KINDER, SPIELER, dat, kd, stage, locOf, grp,
-        atKita, hours, heute, kitaTag, offen, sfx, puffObj, puffAt, rectOf, motiv, findChar, ankommen, heimgehen, sanitize, LEUTE },
+      _k: { ID, SCHULE, T, POSE, SND, PART, ICON, ACT, ZEIT, MOTIVE, BILDER_MAX, KINDER, SPIELER, dat, kd, stage, locOf, grp,
+        atKita, hours, heute, kitaTag, offen, sfx, puffObj, puffAt, rectOf, motiv, findChar, findObj, ankommen, heimgehen, sanitize, LEUTE },
     },
   });
 })(globalThis.PS = globalThis.PS || {});

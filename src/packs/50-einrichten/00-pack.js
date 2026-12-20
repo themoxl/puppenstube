@@ -294,12 +294,18 @@
 
   // Aufstellen, Kaufen, Wegräumen
   // Platz nach type.place: Gartendinge nach draußen, Zimmerdinge ins Haus (nächste passende Stelle)
-  function platzFuer(L, t, at) {
+  function platzFuer(S, L, t, at) {
     const levels = L.levels;
     const level = levels[at.level] ? at.level : 0;
     const want = t.place === 'aussen' ? true : t.place === 'innen' ? false : null;
-    if (want === null || t.wall || t.ceiling) return { level, x: at.x, moved: false };
+    const grund = L.id === 'grundstueck:landhaus' && PS.Packs.api('grundstueck');
+    if (!grund && (want === null || t.wall || t.ceiling)) return { level, x: at.x, moved: false };
     const ok = (lv, cx) => {
+      if (grund && grund.platzErlaubt) {
+        const x = Math.round(cx - t.w / 2);
+        return !!PS.Packs.call('grundstueck', grund.platzErlaubt, S, L.id, lv, x, t.w, t.wall || t.ceiling ? 'innen' : t.place) &&
+          PS.World.isFree(L.id, lv, x, t.w, S, null, t);
+      }
       const y = L.floorY(lv) - 4, a = cx - t.w / 2, b = cx + t.w / 2;
       return !!L.isOutdoor(a, y) === want && !!L.isOutdoor(b, y) === want;
     };
@@ -312,7 +318,7 @@
         }
       }
     }
-    return { level, x: at.x, moved: false };
+    return grund ? null : { level, x: at.x, moved: false };
   }
 
   // Gratis aufstellen (Kauf, Geschenk, Kiste: rec mit id/state/ext/base), fällt funkelnd aus at.y. → Objekt|null
@@ -321,7 +327,8 @@
     if (!t) return null;
     at = at || PS.UI.center();
     const L = PS.Loc.get(at.loc) || PS.Loc.get();
-    const p = platzFuer(L, t, { level: at.level | 0, x: typeof at.x === 'number' ? at.x : L.width / 2 });
+    const p = platzFuer(S, L, t, { level: at.level | 0, x: typeof at.x === 'number' ? at.x : L.width / 2 });
+    if (!p) return null;
     const x = U.clamp(Math.round(p.x - t.w / 2), 0, Math.max(0, L.width - t.w));
     const spec = { type, loc: L.id, level: p.level, x };
     if (rec && rec.id && !PS.Sim.findObj(S, rec.id)) spec.id = rec.id;

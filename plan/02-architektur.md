@@ -665,7 +665,7 @@ locations: [{
   - `PS.Sim.travelGroup(S, ids, to, { via, arriveAt, moveVia, dur })`: Alle reisen gemeinsam. Mit `moveVia: true` wechselt auch das `via`-Objekt den Ort, an `arriveAt` oder `entry` (Auto mit Insassen über `seats`). Während der Reise sendet der Kern `travelStart` mit `via`. Damit zeigt `fahrzeuge` sein Fahrt-Zwischenspiel als UI-Modus.
   - **Ortsgraph**: Kanten sind Portale und die „Straße“ zwischen den `entry`-Punkten der Hauptorte. `walkTo` in einen anderen Ort sucht den Weg mit Breitensuche (bei 16 Orten billig).
 - **Grenzen und grobe Simulation (KW3)**:
-  - Höchstens 24 Orte aus Packs (Kernpflege; vorher 16), 24 Figuren insgesamt und 8 je Ort.
+  - Höchstens 40 Orte aus Packs (hd-10; plan/10: 32, Kernpflege: 24, vorher 16), 24 Figuren insgesamt und 8 je Ort.
   - Eine Reise in einen vollen Ort wird über `travelAllowed` freundlich abgelehnt: Die Figur winkt und bleibt. Kein Fehlerton.
   - Orte, die nicht angezeigt werden (`S._viewLoc` ist ein Laufzeitfeld, die UI setzt es), rechnet der Kern nur alle 0,5 s mit gesammeltem `dt`. Dort gibt es keine Partikel, keine Töne, keine `fx` und keine Plapper-Stimmen.
   - `PS.Sim.isVisible(S, loc)` sagt Packs, ob sie Effekte erzeugen sollen.
@@ -822,7 +822,7 @@ ui: {
 
 | Grenze | Wert |
 |---|---|
-| Orte (`locs`) | 24 aus Packs, dazu der Kern-Ort `zuhause` (Kernpflege, §13; R-Ende: 16) |
+| Orte (`locs`) | 40 aus Packs, dazu der Kern-Ort `zuhause` (hd-10: mit allen Packs 32 belegt; plan/10: 32; Kernpflege, §13: 24; R-Ende: 16) |
 | Figuren gesamt (`chars`) / je Ort (`charsPerLoc`) | 24 / 8 |
 | Figuren in der Ablage (`away`) | 24 |
 | Tiere gesamt / je Ort | 12 / 6 |

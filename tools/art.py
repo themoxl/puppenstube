@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aseprite  # noqa: E402
 import png  # noqa: E402
 
-ART_VERSION = "2"          # 2: Skyline-Packer, ganzseitige Ortsvarianten auf eigener Seite (hd-int)
+ART_VERSION = "3"          # 3: Breite je Seite passend zu den enthaltenen Bildern
 ROOT = Path(__file__).resolve().parent.parent
 CORE_ID = "core"                       # Id der Kern-Grafik (src/core-art) in PS.ArtData
 CORE_ART = ("src", "core-art", "art")
@@ -578,10 +578,15 @@ def build_pack(pid, sheets):
             uniq.setdefault(key, (tw, th, data))
             placed.append((name, f, m, ox, oy, key))
         widest = max(v[0] for v in uniq.values())
-        width = max(PAGE_W, widest)
-        pw, ph, pos = skyline([(k, v[0], v[1]) for k, v in uniq.items()], width)
-        if ph > PAGE_MAX and width < PAGE_MAX:
-            pw, ph, pos = skyline([(k, v[0], v[1]) for k, v in uniq.items()], PAGE_MAX)
+        # Auf kleinen Blättern blieb rechts neben hohen Einzelbildern viel Luft.
+        # Auch für die nachgeladenen Ortsseiten zählt die dekodierte Fläche.
+        max_w = BUDGET["ort_w"] if g else PAGE_MAX
+        max_h = 2 * BUDGET["ort_h"] + GAP if g else PAGE_MAX
+        widths = {widest, 256, 384, 512, 768, PAGE_W, 1280, max_w}
+        items = [(k, v[0], v[1]) for k, v in uniq.items()]
+        candidates = [skyline(items, w) for w in sorted(widths) if widest <= w <= max_w]
+        pw, ph, pos = min(candidates or [skyline(items, widest)],
+                          key=lambda p: (p[1] > max_h, p[0] * p[1], p[1]))
         if pw > PAGE_MAX or ph > PAGE_MAX:
             what = f"Ort {g[4:]}" if g else "Atlas"
             raise ArtError(f"{pid}: Pack zu groß ({what} bräuchte {pw}×{ph} px, höchstens {PAGE_MAX}×{PAGE_MAX}; "

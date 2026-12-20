@@ -420,19 +420,37 @@ function elefant(hoch) {
   return s;
 }
 
-/** Planschbecken 56×8 (+10 unter dem Boden): 112×36, Pivot (0,16). */
+// Mehr Platz unter dem Wasserspiegel, abgestufte Tiefe und feine Lichtreflexe.
+function wassergrund(s, w, top, hell) {
+  const breit = w - 8;
+  for (let k = 0; k < 3; k++) {
+    const col = k === 2 ? B[2] : k === 1 ? WA[2] : WA[3];
+    const y = top + k * 23;
+    if (hell && k === 2) break;
+    s.rect(4, y, breit, 23, col);
+    for (let i = 0; i < breit / 42; i++) {
+      const x = 7 + (i * 41 + k * 13) % (breit - 18), py = y + 4 + (i * 7 + k * 3) % 13;
+      const c = k === 2 ? WA[2] : WA[4];
+      s.rect(x, py, 5, 1, c).rect(x + 5, py - 1, 4, 1, c).set(x + 9, py - 2, c);
+      if (i % 2) s.rect(x + 7, py + 4, 5, 1, c);
+    }
+    if (k) s.dither(4, y - 4, breit, 4, col);
+  }
+}
+
+/** Planschbecken, Pivot (0,16). */
 function planschbecken() {
-  const s = new Sprite(112, 36);
+  const s = new Sprite(112, 100);
   s.part((p) => {
-    p.rect(0, 16, 112, 19, TILE[1]);
-    p.rect(0, 16, 112, 1, TILE[2]).rect(0, 16, 1, 19, TILE[2]);
-    for (let x = 0; x < 112; x += 16) p.set(x, 33, TILE[0]);
+    p.rect(0, 16, 112, 83, TILE[1]);
+    p.rect(0, 16, 112, 1, TILE[2]).rect(0, 16, 1, 83, TILE[2]);
+    for (let x = 0; x < 112; x += 16) p.set(x, 97, TILE[0]);
   }, TILE);
   s.rect(0, 15, 112, 1, null);                               // keine Umrisslinie über dem Wasser
-  s.rect(4, 16, 104, 15, WA[3]);                               // Wasser, flach und hell
+  s.rect(4, 16, 104, 79, WA[3]);
   s.rect(4, 16, 104, 2, WA[4]);
-  s.rect(4, 27, 104, 4, WA[2]);
-  s.dither(4, 25, 104, 2, WA[2], { only: WA[3] });
+  wassergrund(s, 112, 38, true);
+  s.rect(4, 84, 104, 11, WA[2]);
   s.rect(4, 18, 104, 1, WA[3]);
   for (const [x, y] of [[14, 21], [40, 23], [70, 20], [92, 22]]) s.rect(x, y, 4, 1, WA[4]).set(x + 4, y - 1, WA[4]);
   return s;
@@ -473,21 +491,21 @@ function rutsche() {
   return s;
 }
 
-/** Schwimmerbecken 128×8 (+18 unter dem Boden): 256×54, Pivot (0,18). korb = drei Ringe im Korb. */
+/** Schwimmerbecken, Pivot (0,18). korb = drei Ringe im Korb. */
 function becken(korb) {
-  const s = new Sprite(256, 54);
+  const s = new Sprite(256, 118);
   s.part((p) => {
-    p.rect(0, 18, 256, 35, TILE[1]);
-    p.rect(0, 18, 256, 1, TILE[2]).rect(0, 18, 1, 35, TILE[2]);
-    for (let x = 0; x < 256; x += 16) p.set(x, 51, TILE[0]);
+    p.rect(0, 18, 256, 99, TILE[1]);
+    p.rect(0, 18, 256, 1, TILE[2]).rect(0, 18, 1, 99, TILE[2]);
+    for (let x = 0; x < 256; x += 16) p.set(x, 115, TILE[0]);
   }, TILE);
   s.rect(0, 17, 220, 1, null);
-  s.rect(4, 18, 248, 31, WA[2]);                               // Wasser
+  s.rect(4, 18, 248, 95, WA[2]);
   s.rect(4, 18, 248, 2, WA[4]).rect(4, 20, 248, 2, WA[3]);
   s.dither(4, 22, 248, 2, WA[3], { only: WA[2] });
-  s.rect(4, 42, 248, 7, B[2]);
-  s.dither(4, 40, 248, 2, B[2], { only: WA[2] });
-  for (let x = 20; x < 236; x += 1) s.set(x, 46, ((x >> 3) & 1) ? B[1] : RD[1]);   // Bahnleine
+  wassergrund(s, 256, 25, false);
+  s.rect(4, 94, 248, 19, B[2]);
+  for (let x = 20; x < 236; x += 8) s.rect(x, 80, 7, 3, ((x >> 3) & 1) ? PO[3] : RD[2]);
   for (const [x, y] of [[30, 27], [74, 31], [118, 26], [160, 33], [204, 28]]) {     // ruhige Lichtkringel
     s.rect(x, y, 5, 1, WA[3]).set(x + 5, y - 1, WA[3]).set(x - 1, y + 1, WA[3]);
   }
@@ -506,10 +524,13 @@ function becken(korb) {
   for (const y of [21, 26]) s.rect(246, y, 4, 1, ST[3]);
   return s;
 }
-/** Tauchring am Grund 4×3 logisch (8×6). */
+/** Tauchring mit Lichtkante und Schatten. */
 function grundRing(i) {
-  const s = new Sprite(8, 6);
-  ring(s, 0, 0, RINGE[i]);
+  const s = new Sprite(18, 14), r = RINGE[i];
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 18; x++) {
+    const d = ((x - 8.5) / 9) ** 2 + ((y - 6.5) / 7) ** 2;
+    if (d <= 1 && d > 0.19) s.set(x, y, r[d > 0.78 || d < 0.29 ? 0 : y < 5 ? (x < 7 ? 4 : 3) : y > 8 ? 1 : 2]);
+  }
   return s;
 }
 /** Wasserball 4×4 logisch (8×8, Umriss inklusive). */
@@ -554,13 +575,13 @@ function hochstuhl(wob) {
   return s;
 }
 
-/** Wellenbecken 108×6 (+18): 216×48, Pivot (0,12). phase = null (ruhig) oder 0-3. */
+/** Wellenbecken, Pivot (0,12). phase = null (ruhig) oder 0-3. */
 function wellenbecken(phase) {
-  const s = new Sprite(216, 48);
+  const s = new Sprite(216, 112);
   s.part((p) => {
-    p.rect(0, 12, 216, 35, TILE[1]);
-    p.rect(0, 12, 216, 1, TILE[2]).rect(0, 12, 1, 35, TILE[2]);
-    for (let x = 0; x < 216; x += 16) p.set(x, 45, TILE[0]);
+    p.rect(0, 12, 216, 99, TILE[1]);
+    p.rect(0, 12, 216, 1, TILE[2]).rect(0, 12, 1, 99, TILE[2]);
+    for (let x = 0; x < 216; x += 16) p.set(x, 109, TILE[0]);
   }, TILE);
   s.rect(0, 11, 216, 1, null);
   for (let x = 4; x < 212; x++) {
@@ -571,12 +592,23 @@ function wellenbecken(phase) {
     if (a > 6) s.set(x, top + 1, PO[4]);
   }
   s.dither(4, 16, 208, 2, WA[3], { only: WA[2] });
-  s.rect(4, 36, 208, 8, B[2]);
-  s.dither(4, 34, 208, 2, B[2], { only: WA[2] });
+  wassergrund(s, 216, 18, false);
+  s.rect(4, 87, 208, 21, B[2]);
   s.part((p) => {                                              // Wellengitter
     p.rect(7, 21, 8, 15, ST[1]);
     for (const y of [23, 27, 31]) p.rect(8, y, 6, 2, ST[3]).rect(8, y + 1, 6, 1, ST[2]);
   }, ST);
+  return s;
+}
+function sprungbrett(feder) {
+  const s = hd(28, 20);
+  s.box(0, 34, 18, 6, TILE, { r: 1 });
+  for (const x of [3, 13]) s.rect(x, 6, 3, 28, ST[1]).rect(x, 6, 1, 28, ST[3]);
+  for (let y = 11; y < 34; y += 7) s.rect(6, y, 7, 2, ST[2]).rect(6, y, 7, 1, ST[4]);
+  for (let x = 0; x < 56; x++) {
+    const y = 1 + Math.round(feder * (Math.max(0, x - 15) / 40) ** 2);
+    s.rect(x, y, 1, 6, B[0]).rect(x, y + 1, 1, 3, x > 47 ? RD[2] : B[2]).set(x, y + 1, x > 47 ? RD[3] : WA[4]);
+  }
   return s;
 }
 function treibRing() {
@@ -841,6 +873,8 @@ add(dinge, 'mittel', N('elefant.offen'), elefant(true), { pivot: { x: 0, y: 42 }
 add(dinge, 'becken', N('planschbecken'), planschbecken(), { pivot: { x: 0, y: 16 } });
 add(dinge, 'klein', N('planschbecken.ente'), planschEnte(), { pivot: { x: 2, y: 5 } });
 add(dinge, 'gross', N('rutsche'), rutsche(), { pivot: { x: 0, y: 128 } });
+add(dinge, 'mittel', N('sprungbrett'), sprungbrett(0), { logical: [28, 20] });
+add(dinge, 'mittel', N('sprungbrett.feder'), sprungbrett(5), { logical: [28, 20] });
 add(dinge, 'becken', N('becken'), becken(false), { pivot: { x: 0, y: 18 } });
 add(dinge, 'becken', N('becken.korb'), becken(true), { pivot: { x: 0, y: 18 } });
 for (let i = 0; i < 5; i++) add(dinge, 'klein', N(`becken.ring.${i}`), grundRing(i));

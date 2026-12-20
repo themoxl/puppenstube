@@ -14,7 +14,7 @@
 //   jahrmarkt:karussell.figur.<i>.hinten dieselbe hinten: dunkler, schaut nach links (cos < 0)
 //                                        Pivot = (sx, y+38+bob) wie karuFigur
 //   jahrmarkt:karussell.licht            Lämpchen für den Glanz-Durchgang (licht-Hook, nachts)
-// Riesenrad 60×68 (drawRiesenrad; 48 Stellungen, radSchritt = floor(ph*3) % 48)
+// Riesenrad 68×86 (drawRiesenrad; 48 Stellungen, radSchritt = floor(ph*3) % 48)
 //   jahrmarkt:riesenrad                  Standbild (Stellung 0)
 //   jahrmarkt:riesenrad.gestell          A-Gestell, Querstrebe, Sockel (Teil, hinter dem Rad)
 //   jahrmarkt:riesenrad.rad.<n>          Kranz, 6 Speichen, Nabe für Stellung st % 8 = n (Tag jahrmarkt:riesenrad.rad)
@@ -294,30 +294,30 @@ function karussell() {
   return s;
 }
 
-// ---------------------------------------------------------------- Riesenrad 60×68
-const RCX = 61, RCY = 49;                         // Nabenmitte in HD (Pixelgrenze)
+// ---------------------------------------------------------------- Riesenrad 68×86
+const RCX = 69, RCY = 65;                         // Nabenmitte in HD (Pixelgrenze)
 
 function riesenradGestell() {
-  const s = hd(60, 68);
+  const s = hd(68, 86);
   s.part((p) => {
-    p.poly([[54, 50], [59, 50], [31, 129], [26, 129]], T.wood[1]);
-    p.poly([[63, 50], [68, 50], [96, 129], [91, 129]], T.wood[1]);
-    p.rect(40, 95, 42, 3, T.wood[1]);
+    p.poly([[61, 65], [68, 65], [31, 166], [24, 166]], T.wood[1]);
+    p.poly([[70, 65], [77, 65], [114, 166], [107, 166]], T.wood[1]);
+    p.rect(41, 126, 56, 4, T.wood[1]);
     p.shadeShape(T.wood[1], T.wood, { depth: 1, highlight: 1 });
   }, T.wood);
-  s.box(20, 126, 80, 10, T.blue, { light: 2 });
-  s.rect(22, 133, 76, 1, T.blue[1]);
-  for (let x = 28; x < 96; x += 12) s.set(x, 130, T.blue[3]).set(x + 1, 130, T.blue[3]);
+  s.box(18, 162, 102, 10, T.blue, { light: 2 });
+  s.rect(20, 169, 98, 1, T.blue[1]);
+  for (let x = 26; x < 115; x += 12) s.set(x, 166, T.blue[3]).set(x + 1, 166, T.blue[3]);
   return s;
 }
 
 function riesenradRad(st) {
-  const s = hd(60, 68);
+  const s = hd(68, 86);
   // Speichen (doppelt: Lichtkante oben links)
   for (let g = 0; g < 6; g++) {
     const a = (((st + g * 8) % 48) / 48) * Math.PI * 2;
     const c = Math.cos(a), sn = Math.sin(a);
-    const x0 = RCX - 0.5 + c * 5, y0 = RCY - 0.5 + sn * 5, x1 = RCX - 0.5 + c * 42, y1 = RCY - 0.5 + sn * 42;
+    const x0 = RCX - 0.5 + c * 5, y0 = RCY - 0.5 + sn * 5, x1 = RCX - 0.5 + c * 54, y1 = RCY - 0.5 + sn * 54;
     const nx = Math.abs(sn) > Math.abs(c) ? -1 : 0, ny = nx ? 0 : -1;
     s.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, T.steel[3]);
     s.line(x0, y0, x1, y1, T.steel[2]);
@@ -327,9 +327,9 @@ function riesenradRad(st) {
     for (let x = 0; x < s.w; x++) {
       const dx = x + 0.5 - RCX, dy = y + 0.5 - RCY, d = Math.hypot(dx, dy);
       const licht = (-dx - dy) / (d || 1) > 0.35;
-      if (d >= 41.5 && d < 45) {
-        s.set(x, y, d >= 44 ? T.pink[0] : d < 42.5 ? T.pink[1] : licht ? T.pink[3] : T.pink[2]);
-      } else if (d >= 25.5 && d < 26.5) {
+      if (d >= 53 && d < 57.5) {
+        s.set(x, y, d >= 56 ? T.pink[0] : d < 54 ? T.pink[1] : licht ? T.pink[3] : T.pink[2]);
+      } else if (d >= 34 && d < 35.5) {
         s.set(x, y, licht ? T.pink[2] : T.pink[1]);
       }
     }
@@ -360,12 +360,12 @@ function korb(ramp, mitBuegel = true) {
 }
 
 function riesenradLicht() {
-  const s = hd(60, 68);
+  const s = hd(68, 86);
   for (let k = 0; k < 12; k++) {
     const a = (k / 12) * Math.PI * 2;
-    lichtBirne(s, 2 * (30 + Math.round(Math.cos(a) * 22)), 2 * (24 + Math.round(Math.sin(a) * 22)));
+    lichtBirne(s, 2 * (34 + Math.round(Math.cos(a) * 28)), 2 * (32 + Math.round(Math.sin(a) * 28)));
   }
-  s.rect(60, 48, 2, 2, T.yellow[4]);
+  s.rect(68, 64, 2, 2, T.yellow[4]);
   return s;
 }
 
@@ -374,7 +374,7 @@ function riesenrad() {
   s.blit(riesenradRad(0));
   for (let g = 0; g < 6; g++) {
     const a = ((g * 8) / 48) * Math.PI * 2;
-    const gx = 30 + Math.round(Math.cos(a) * 22), gy = 24 + Math.round(Math.sin(a) * 22);
+    const gx = 34 + Math.round(Math.cos(a) * 28), gy = 32 + Math.round(Math.sin(a) * 28);
     s.blit(korb(GONDEL[g]), 2 * gx - 10, 2 * gy);
   }
   return s;
@@ -1105,11 +1105,11 @@ for (let i = 0; i < 3; i++) {
 }
 add(J('karussell.licht'), karussellLicht(), { logical: [52, 54] });
 // Riesenrad
-add(J('riesenrad'), riesenrad(), { logical: [60, 68] }); merk('gross', riesenrad());
-add(J('riesenrad.gestell'), riesenradGestell(), { logical: [60, 68] });
-for (let n = 0; n < 8; n++) add(J(`riesenrad.rad.${n}`), riesenradRad(n), { tag: J('riesenrad.rad'), duration: 333, logical: [60, 68] });
+add(J('riesenrad'), riesenrad(), { logical: [68, 86] }); merk('gross', riesenrad());
+add(J('riesenrad.gestell'), riesenradGestell(), { logical: [68, 86] });
+for (let n = 0; n < 8; n++) add(J(`riesenrad.rad.${n}`), riesenradRad(n), { tag: J('riesenrad.rad'), duration: 333, logical: [68, 86] });
 for (let g = 0; g < 6; g++) { add(J(`riesenrad.korb.${g}`), korb(GONDEL[g]), { pivot: { x: 10, y: 0 } }); merk('teile', korb(GONDEL[g])); }
-add(J('riesenrad.licht'), riesenradLicht(), { logical: [60, 68] });
+add(J('riesenrad.licht'), riesenradLicht(), { logical: [68, 86] });
 // Autoscooter
 add(J('autoscooter'), autoscooter(), { logical: [72, 36] }); merk('gross', autoscooter());
 add(J('autoscooter.bahn'), scooterBahn(null), { logical: [72, 36] });

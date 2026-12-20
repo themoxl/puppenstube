@@ -222,19 +222,24 @@
   const darfEinziehen = () => PS.Settings.get(ID, 'einziehen') !== false;
   const gruppe = (locId) => PS.Life.groupOf(locId);
   // Bewohner des Hauses: Zuhause in der Ortsgruppe von PS.Loc.home (Gäste: home null)
-  const istBewohner = (c) => !!c && PS.Life.homeOf(c) != null && gruppe(PS.Life.homeOf(c)) === gruppe(home());
+  const istBewohner = (c, S) => !!c && PS.Haushalt.istEigen(S, PS.Life.homeOf(c));
   function bewohner(S) {
     const out = [];
-    for (const c of S.chars) if (istBewohner(c)) out.push(c);
+    for (const c of S.chars) if (istBewohner(c, S)) out.push(c);
     return out;
   }
-  function eingang() {
-    const e = PS.Loc.get(home()).entry;
-    return { loc: home(), level: e.level, x: e.x };
+  function hauswahl(S) {
+    const loc = PS.UI && PS.UI.center && PS.UI.center().loc;
+    const c = findChar(S, S.selectedId), h = c && PS.Life.homeOf(c);
+    return PS.Haushalt.istEigen(S, loc) ? gruppe(loc) : PS.Haushalt.istEigen(S, h) ? gruppe(h) : home();
+  }
+  function eingang(loc) {
+    const L = PS.Loc.get(loc || home()), e = L.entry;
+    return { loc: L.id, level: e.level, x: e.x };
   }
   // Ein Platz mitten im Haus (Wohnzimmer, sonst ein Stück hinter dem Eingang)
-  function drinnen() {
-    const L = PS.Loc.get(home()), e = eingang();
+  function drinnen(loc) {
+    const L = PS.Loc.get(loc || home()), e = eingang(L.id);
     const rooms = (L && L.rooms) || [];
     for (const r of rooms) if (r.id === 'wohnen' && r.level === 0) return { loc: e.loc, level: 0, x: Math.round((r.x0 + r.x1) / 2) };
     return { loc: e.loc, level: e.level, x: Math.max(20, e.x - 70) };
@@ -420,8 +425,8 @@
     d.neu.push({ id: c.id, bis: now(S) + NEU_SEK, gruss: [] });
     if (d.neu.length > 4) d.neu.shift();
     if (neu) d.einzuege++;
-    for (const o of PS.Life.family(S, c)) if (o !== c && istBewohner(o)) PS.Feelings.cause(S, o, 'aufgeregt', { staerke: 1, quelle: ID });
-    PS.Sim.walkTo(S, c, drinnen(), { action: ACT_AUSPACKEN, fromUser: true });
+    for (const o of PS.Life.family(S, c)) if (o !== c && istBewohner(o, S)) PS.Feelings.cause(S, o, 'aufgeregt', { staerke: 1, quelle: ID });
+    PS.Sim.walkTo(S, c, drinnen(locOf(c)), { action: ACT_AUSPACKEN, fromUser: true });
     PS.emit(N('einzug'), { S, c, neu: !!neu });
   }
 
@@ -436,7 +441,8 @@
     s.look = lookKopie(s.look);
     s.voice = { pitch: U.clamp(Number(s.voice && s.voice.pitch) || 235, 80, 500) };
     if (!name(s.name)) delete s.name;
-    const c = PS.Life.spawn(S, s, Object.assign(eingang(), at && isFinite(at.x) ? { x: at.x } : null, { reason: 'editor' }));
+    if (!PS.Loc.get(s.home)) return null;
+    const c = PS.Life.spawn(S, s, Object.assign(eingang(s.home), at && isFinite(at.x) ? { x: at.x } : null, { reason: 'editor' }));
     if (!c) return null;
     setzeEigenschaften(S, c, spec.eigenschaften);
     ankunft(S, c, true);
@@ -458,7 +464,7 @@
       PS.Sim.sfx(SND_WILLKOMMEN, { at: c });
       PS.Sim.puff(S, locOf(c), KONFETTI, c.x, c.y - hoehe(c) - 4, 10, { spread: 12, vy: -30, g: 40, life: 1.8 });
       for (const o of PS.Life.family(S, c)) {
-        if (o === c || !istBewohner(o) || locOf(o) !== locOf(c)) continue;
+        if (o === c || !istBewohner(o, S) || locOf(o) !== locOf(c)) continue;
         puffAn(S, o, 'heart', 2, { spread: 4, vy: -18 });
         PS.Life.bump(S, c, o, 3);
       }
@@ -485,6 +491,7 @@
   function ohneGrosse(S, c, st) {
     let k = 0, g = 0;
     for (const x of bewohner(S)) {
+      if (gruppe(PS.Life.homeOf(x)) !== gruppe(PS.Life.homeOf(c))) continue;
       const s = x !== c ? PS.Life.stage(x) : st;
       if (s === 'erwachsen' || s === 'senior') g++; else if (s && s !== 'teen') k++;
     }
@@ -494,7 +501,7 @@
   /** Figur zieht aus: winkt, nimmt den Koffer, geht durch die Haustür in die Ablage. Die letzte bleibt (auch die
    *  letzte Große bei Kindern). */
   function ausziehen(S, c) {
-    if (!istBewohner(c) || bewohner(S).length <= 1 || ohneGrosse(S, c, null)) {
+    if (!istBewohner(c, S) || PS.Haushalt.bewohner(S, PS.Life.homeOf(c)).length <= 1 || ohneGrosse(S, c, null)) {
       if (c) { c.emote = { kind: 'wave', t: 0, dur: 1 }; PS.Sim.say(c, 'happy', 2); }
       return false;
     }
@@ -530,9 +537,10 @@
   /** Figur aus der Ablage zurückholen: kommt mit Koffer durch die Tür und wohnt wieder hier. */
   function zurueckholen(S, id) {
     if (!darfEinziehen()) return null;
-    const c = PS.Life.recall(S, id, { loc: home() });          // kommt durch die Haustür herein
+    const r = PS.Haushalt.person(S, id), loc = r && istBewohner(r, S) ? gruppe(PS.Life.homeOf(r)) : home();
+    const c = PS.Life.recall(S, id, { loc });          // kommt durch die Haustür herein
     if (!c) return null;
-    if (!istBewohner(c)) PS.Life.setHome(S, c, home());
+    if (!istBewohner(c, S)) PS.Life.setHome(S, c, loc);
     ankunft(S, c, false);
     return c;
   }
@@ -540,7 +548,7 @@
   /** Aussehen, Stimme, Lebensstufe und Eigenschaften einer Figur ändern (Funkel-Wechsel). */
   function umstylen(S, c, d) {
     if (!c || !obj(d)) return false;
-    if (STUFEN.indexOf(d.stage) >= 0 && istBewohner(c) && ohneGrosse(S, c, d.stage)) return false;   // B5
+    if (STUFEN.indexOf(d.stage) >= 0 && istBewohner(c, S) && ohneGrosse(S, c, d.stage)) return false;   // B5
     const l = lookKopie(d.look);
     c.look = c.look || {};
     for (const k of ['skin', 'hair', 'hairStyle', 'outfit', 'beard', 'accessories']) c.look[k] = l[k];
@@ -572,7 +580,8 @@
     const L = PS.LIMITS;
     if (S.chars.length >= L.chars) return false;
     let n = 0;
-    for (const c of S.chars) if (gruppe(locOf(c)) === gruppe(home())) n++;
+    const ziel = hauswahl(S);
+    for (const c of S.chars) if (gruppe(locOf(c)) === ziel) n++;
     return n < L.charsPerLoc;
   }
 
@@ -922,7 +931,7 @@
       return true;
     }
     const c = bau.charId && findChar(S, bau.charId);
-    if (c ? !umstylen(S, c, bau) : !bau.charId && !einziehen(S, specAus(bau))) {
+    if (c ? !umstylen(S, c, bau) : !bau.charId && !einziehen(S, Object.assign(specAus(bau), { home: hauswahl(S) }))) {
       bau.wackel = S.time || 0;                       // Grenze, letzte Große: Häkchen wackelt, kein Fehlerton
       PS.Sim.sfx('tap', { volume: 0.5 });
       return false;
@@ -984,11 +993,63 @@
   // Würfel = zufällige Figur, antippen = umstylen, nach unten ziehen = Koffer), 1 Haustier (noch einmal = Fellfarbe),
   // 2 Hausfarbe mit Einzugs-Haken (grau ohne Erwachsenen, eine Erwachsenen-Silhouette wackelt). Zurück-Pfeil: einen
   // Schritt zurück, im ersten abbrechen (mit Figuren erst beim zweiten Tipp). S bekommt sofort nur die Hausfarbe.
+  // HD-8: über den Figurenreiter Spielweise wählen. Bei Lebensgeschichte zusätzlich 3 Beziehungen: zwei
+  // Figuren antippen, Paar/Eltern zuweisen oder durch erneutes Tippen lösen. Der Haken zieht auch ohne Rollen ein.
+  // Modus und Rollen gelten bis zum Einzug nur im Entwurf; Änderung später ausschließlich über das Elternmenü.
   // QA start-1: nur Ton und Zahnrad, Tempo 0 bis zum Einzug, Haken nach Schrittwechsel 0,4 s taub.
   const GRUENDEN = N('gruenden'), MAX_FIG = 6, GROSS = ['erwachsen', 'senior'], RUHE = 0.4;
   const TIERART = { katze: 'katze', hund: 'haustiere:hund', hase: 'haustiere:hase' };
   let flow = null;
-  const hatGrosse = (f) => f.figuren.some((e) => GROSS.indexOf(e.spec.stage) >= 0);
+  const istGross = (e) => !!e && GROSS.indexOf(e.spec.stage) >= 0;
+  const hatGrosse = (f) => f.figuren.some(istGross);
+  const MODI = ['puppenstube', 'lebensgeschichte'];
+  const letzter = (f) => f.modus === MODI[1] ? 3 : 2;
+  function modusWahl(m) {
+    if (!flow || MODI.indexOf(m) < 0) return false;
+    flow.modus = m;
+    if (flow.schritt > letzter(flow)) schritt(letzter(flow));
+    PS.Sim.sfx(SND_BLAETTERN);
+    return true;
+  }
+  // Beziehungen im Entwurf verweisen auf stabile Figureneinträge statt auf veränderliche Listenindizes.
+  function rolleWahl(i) {
+    const e = flow && flow.figuren[i];
+    if (!e || flow.modus !== MODI[1]) return false;
+    const k = flow.wahl.indexOf(e);
+    if (k >= 0) flow.wahl.splice(k, 1);
+    else { if (flow.wahl.length === 2) flow.wahl.shift(); flow.wahl.push(e); }
+    PS.Sim.sfx('pop');
+    return true;
+  }
+  function rollePaar(art, a, b) {
+    if (!a || !b || a === b) return null;
+    if (art === 'partner' && istGross(a) && istGross(b)) return [a, b];
+    if (art === 'eltern' && istGross(a) !== istGross(b)) return istGross(a) ? [b, a] : [a, b];
+    return null;
+  }
+  function rollenBereinigen(f) {
+    for (const art of ['partner', 'eltern']) f[art] = f[art].filter(([a, b]) =>
+      f.figuren.indexOf(a) >= 0 && f.figuren.indexOf(b) >= 0 && !!rollePaar(art, a, b) &&
+      (art !== 'eltern' || !istGross(a)));
+    f.wahl = f.wahl.filter((a) => f.figuren.indexOf(a) >= 0);
+  }
+  function rollenInfo(f, art, a, b) {
+    const p = rollePaar(art, a, b);
+    if (!p) return { erlaubt: false, i: -1 };
+    const i = f[art].findIndex(([x, y]) => x === p[0] && y === p[1] || art === 'partner' && y === p[0] && x === p[1]);
+    const frei = art === 'partner' ? !f.partner.some((x) => x.indexOf(a) >= 0 || x.indexOf(b) >= 0)
+      : f.eltern.filter((x) => x[0] === p[0]).length < 2;
+    return { erlaubt: i >= 0 || frei, i, p };
+  }
+  function rolle(art, i, j) {
+    if (!flow || flow.modus !== MODI[1] || (art !== 'partner' && art !== 'eltern')) return false;
+    const a = i == null ? flow.wahl[0] : flow.figuren[i], b = j == null ? flow.wahl[1] : flow.figuren[j];
+    const r = rollenInfo(flow, art, a, b);
+    if (!r.erlaubt) return voll();
+    if (r.i >= 0) flow[art].splice(r.i, 1); else flow[art].push(r.p);
+    PS.Sim.sfx('sparkle');
+    return true;
+  }
   const gh = () => PS.Packs.api('grundhaus') || {};
   function tierArten() {
     const out = [], k = PS.Packs.api('katze'), h = PS.Packs.has('haustiere') && PS.Packs.api('haustiere');
@@ -1007,6 +1068,7 @@
     const S = o.S || PS.state;
     if (!S || flow || !(PS.R.ui.modes && PS.R.ui.modes[GRUENDEN])) return false;
     flow = { S, onDone: o.onDone, onCancel: o.onCancel, schritt: 0, figuren: [], weg: [], arten: tierArten(),
+      modus: PS.Haushalt.modus(S), wahl: [], partner: [], eltern: [],
       tier: { i: 0, farbe: 0, seit: -9 }, haus: gh().hausfarbe ? gh().hausfarbe(S) : 0, hausSeit: -9, familie: '',
       ms0: jetztMs(), wackel: -9, arm: -9, zug: null, ende: false, schrittSeit: -9,
       tempo: PS.Time && PS.Time.speed ? PS.Time.speed(S) : 1 };
@@ -1042,12 +1104,13 @@
     const e = flow && flow.figuren[i];
     if (!e) return false;
     PS.Sim.sfx(SND_BLAETTERN);
-    return oeffneBaukasten(S, null, { gruenden: { spec: e.spec, fertig(spec) { e.spec = spec; e.seit = zeit(); } } });
+    return oeffneBaukasten(S, null, { gruenden: { spec: e.spec, fertig(spec) { e.spec = spec; e.seit = zeit(); if (flow) rollenBereinigen(flow); } } });
   }
   function entfernen(i) {
     const e = flow && flow.figuren[i];
     if (!e) return false;
     flow.figuren.splice(i, 1);
+    rollenBereinigen(flow);
     flow.weg.push(e.spec);
     PS.Sim.sfx(SND_KOFFER);
     return true;
@@ -1078,14 +1141,14 @@
   }
   function schritt(n) {
     if (!flow) return false;
-    n = U.clamp(n, 0, 2);
+    n = U.clamp(n, 0, letzter(flow));
     if (n > 0 && !hatGrosse(flow)) return voll();
     if (n !== flow.schritt) { flow.schritt = n; flow.arm = -9; flow.schrittSeit = zeit(); PS.Sim.sfx(SND_BLAETTERN); }
     return true;
   }
   function weiter(S) {
     if (!flow) return false;
-    return flow.schritt < 2 ? schritt(flow.schritt + 1) : einzug(S);
+    return flow.schritt < letzter(flow) ? schritt(flow.schritt + 1) : einzug(S);
   }
   // Zurück: Schritt zurück; im ersten Schritt abbrechen (mit Figuren erst nach einem zweiten Tipp binnen 3 s).
   // @returns {boolean} der Ablauf geht weiter
@@ -1123,15 +1186,28 @@
     if (PS.Time && PS.Time.set) PS.Time.set(S, f.tempo > 0 ? f.tempo : 1);
     const d = daten(S);
     if (f.familie) d.familie = f.familie; else delete d.familie;
-    const neu = [];
+    PS.Haushalt.setModus(S, f.modus);
+    const neu = [], zugeordnet = new Map();
     f.figuren.forEach((x, i) => {
       const c = einziehen(S, x.spec, { gruenden: true, x: Math.min(L.width - 8, e.x + 6 + i * 11) });
-      if (c) neu.push(c);
+      if (c) { neu.push(c); zugeordnet.set(x, c); }
     });
-    // Familienbande: die ersten zwei Erwachsenen sind ein Paar, die Kinder gehören zu ihnen
-    const eltern = neu.filter((c) => PS.Life.stage(c) === 'erwachsen').slice(0, 2);
-    if (eltern.length === 2) { eltern[0].fam.partner = eltern[1].id; eltern[1].fam.partner = eltern[0].id; }
-    for (const c of neu) if (GROSS.indexOf(PS.Life.stage(c)) < 0) c.fam.parents = eltern.map((p) => p.id);
+    if (f.modus === MODI[1]) {
+      rollenBereinigen(f);
+      for (const [a, b] of f.partner) {
+        const x = zugeordnet.get(a), y = zugeordnet.get(b);
+        if (x && y) { x.fam.partner = y.id; y.fam.partner = x.id; }
+      }
+      for (const e of f.figuren.filter((x) => !istGross(x))) {
+        const c = zugeordnet.get(e);
+        if (c) PS.Haushalt.elternSetzen(S, c, f.eltern.filter((p) => p[0] === e).map((p) => zugeordnet.get(p[1])).filter(Boolean));
+      }
+    } else {
+      // Klassische Puppenstube: die ersten beiden Erwachsenen bilden wie bisher das Elternpaar.
+      const eltern = neu.filter((c) => PS.Life.stage(c) === 'erwachsen').slice(0, 2);
+      if (eltern.length === 2) { eltern[0].fam.partner = eltern[1].id; eltern[1].fam.partner = eltern[0].id; }
+      for (const c of neu) if (GROSS.indexOf(PS.Life.stage(c)) < 0) c.fam.parents = eltern.map((p) => p.id);
+    }
     const a = f.arten[f.tier.i];
     if (a && a.art) {
       const pk = a.art === 'katze' ? 'katze' : 'haustiere', api = PS.Packs.api(pk), col = a.farben[f.tier.farbe] || null;
@@ -1154,7 +1230,13 @@
     gl.B = B;
     gl.x = TX0; gl.w = W - TX0 - 4; gl.h = U.clamp(Math.round(H * 0.4), 88, 100); gl.y = H - 25 - gl.h;
     gl.back = box(gl.x, gl.y - B - 3, B, B);
-    gl.tabs = [0, 1, 2].map((i) => box(gl.x + B + 6 + i * B, gl.y - B - 3, B, B));
+    gl.tabs = (f && f.modus === MODI[1] ? [0, 1, 2, 3] : [0, 1, 2]).map((i) => box(gl.x + B + 6 + i * B, gl.y - B - 3, B, B));
+    gl.modi = [];
+    gl.roleSlots = []; gl.roleButtons = [];
+    if (f && f.schritt === 0) {
+      const mw = Math.max(66, B * 2);
+      gl.modi = MODI.map((_, i) => box(gl.x + i * (mw + 4), gl.y - 2 * B - 7, mw, B));
+    }
     gl.check = box(gl.x + gl.w - B - 5, gl.y + gl.h - B - 5, B, B);
     gl.aa = box(gl.x + gl.w - 20, gl.y + 4, 14, 12);
     gl.slots = []; gl.tiles = []; gl.plus = gl.wuerfel = gl.koffer = gl.geist = null;
@@ -1166,6 +1248,10 @@
       if (!hatGrosse(f)) { gl.geist = box(x, fy - 58, SW, 60); x += SW; }
       for (let i = 0; i < f.figuren.length; i++) { gl.slots.push(box(x, fy - 62, SW, 64)); x += SW; }
       if (f.figuren.length < MAX_FIG) { gl.plus = box(x + 4, fy - 48, 40, 44); gl.wuerfel = box(x + 48, fy - B, B, B); }
+    } else if (f.schritt === 3) {
+      const sw = Math.min(42, Math.floor((gl.w - 16) / Math.max(1, f.figuren.length)));
+      gl.roleSlots = f.figuren.map((_, i) => box(gl.x + 8 + i * sw, gl.y + 4, sw - 1, gl.h - B - 14));
+      gl.roleButtons = [0, 1].map((i) => box(gl.x + 8 + i * (2 * B + 4), gl.y + gl.h - B - 5, 2 * B, B));
     } else {
       const n = f.schritt === 1 ? f.arten.length : 6, tw = f.schritt === 1 ? 58 : 46, gap = 4;
       const avail = gl.w - B - 18, w = Math.min(tw, Math.floor((avail - (n - 1) * gap) / n));
@@ -1227,10 +1313,18 @@
     if (!f || PS.UI.mode() !== GRUENDEN) return;                  // Baukasten offen: der zeichnet
     const A = PS.Art, L = gLayout(V), x = L.x, y = L.y, w = L.w, h = L.h, fy = y + h - 9;
     knopfGross(A, { x: L.back.x + wackeln(f.arm, 3), y: L.back.y, w: L.back.w, h: L.back.h }, 'ui.spiele.zurueck');
-    const icons = [N('familie'), N('tier'), N('haus')];
-    for (let i = 0; i < 3; i++) {
+    const icons = [N('familie'), N('tier'), N('haus'), N('herz')];
+    for (let i = 0; i < L.tabs.length; i++) {
       const r = L.tabs[i], an = i === f.schritt, wk = i > 0 && !hatGrosse(f) ? wackeln(f.wackel) : 0;
       knopf(A, r.x + ((r.w - 16) >> 1) + wk, r.y + ((r.h - 17) >> 1) - (an ? 2 : 0), icons[i], an);
+    }
+    for (let i = 0; i < L.modi.length; i++) {
+      const r = L.modi[i], an = f.modus === MODI[i];
+      A.tileBox(r.x, r.y, r.w, r.h);
+      markiert(A, r.x, r.y, r.w, r.h, an);
+      knopf(A, r.x + 4, r.y + 1, N(i === 0 ? 'haus' : 'herz'), an);
+      knopf(A, r.x + r.w - 20, r.y + 1, N(i === 0 ? 'familie' : 'stufe'), an);
+      if (PS.Titel && PS.Titel.gruendenLabel) PS.Titel.gruendenLabel(MODI[i], r);
     }
     A.panelBox(x, y, w, h);
     if (f.schritt === 0) {
@@ -1261,6 +1355,24 @@
         if (an && a.farben.length > 1) for (let j = 0; j < a.farben.length; j++) A.box(r.x + 4 + j * 7, r.y + 4, 6, 6, a.farben[j]);
         if (an && a.farben.length > 1) A.R(r.x + 4 + f.tier.farbe * 7, r.y + 11, 6, 1, C.ink);
       }
+    } else if (f.schritt === 3) {
+      for (let i = 0; i < L.roleSlots.length; i++) {
+        const r = L.roleSlots[i], e = f.figuren[i];
+        A.tileBox(r.x, r.y, r.w, r.h);
+        markiert(A, r.x, r.y, r.w, r.h, f.wahl.indexOf(e) >= 0);
+        figurKachel(A, S, r.x, r.y, r.w, r.h, e.spec.stage, e.spec.look, e.spec.voice);
+        if (f.partner.some((p) => p.indexOf(e) >= 0)) symbol(A, N('herz'), r.x + 3, r.y + 3);
+        if (f.eltern.some((p) => p.indexOf(e) >= 0)) symbol(A, N('familie'), r.x + r.w - 11, r.y + 3);
+      }
+      ['partner', 'eltern'].forEach((art, i) => {
+        const r = L.roleButtons[i], info = rollenInfo(f, art, f.wahl[0], f.wahl[1]);
+        A.tileBox(r.x, r.y, r.w, r.h);
+        markiert(A, r.x, r.y, r.w, r.h, info.i >= 0);
+        g.globalAlpha = info.erlaubt ? 1 : 0.4;
+        knopf(A, r.x + ((r.w - 16) >> 1), r.y + 1, N(i === 0 ? 'herz' : 'familie'), info.i >= 0);
+        if (PS.Titel && PS.Titel.gruendenLabel) PS.Titel.gruendenLabel(art, r);
+        g.globalAlpha = 1;
+      });
     } else {
       for (let i = 0; i < L.tiles.length; i++) {
         const r = L.tiles[i], an = i === f.haus;
@@ -1273,7 +1385,7 @@
     // Haken (grau ohne Erwachsenen); auf dem letzten Schritt mit Koffer: Einzug
     const ok = hatGrosse(f), wk = ok ? 0 : wackeln(f.wackel);
     knopfGross(A, { x: L.check.x + wk, y: L.check.y, w: L.check.w, h: L.check.h }, 'ui.spiele.haken', !ok);
-    if (f.schritt === 2) kofferBild(A, L.check.x - 9, L.check.y + L.check.h - 9);
+    if (f.schritt === letzter(f)) kofferBild(A, L.check.x - 9, L.check.y + L.check.h - 9);
   }
 
   // Finger
@@ -1283,15 +1395,19 @@
     const S = f.S, sx = p.sx, sy = p.sy, L = gl;
     f.zug = null;
     if (trifft(L.back, sx, sy, 2)) { zurueck(); return true; }
-    for (let i = 0; i < 3; i++) if (trifft(L.tabs[i], sx, sy, 1)) { schritt(i); return true; }
+    for (let i = 0; i < L.tabs.length; i++) if (trifft(L.tabs[i], sx, sy, 1)) { schritt(i); return true; }
     if (f.schritt === 2 && trifft(L.aa, sx, sy, 3)) { halten.seit = jetztMs(); halten.was = 'familie'; return true; }
     if (trifft(L.check, sx, sy, 3)) { if (zeit() - f.schrittSeit >= RUHE) weiter(S); return true; }
     if (f.schritt === 0) {
+      for (let i = 0; i < L.modi.length; i++) if (trifft(L.modi[i], sx, sy)) { modusWahl(MODI[i]); return true; }
       for (let i = 0; i < L.slots.length; i++) if (trifft(L.slots[i], sx, sy)) { f.zug = { i, sx0: sx, sy0: sy, dx: 0, dy: 0, ziehen: false }; return true; }
       if (trifft(L.plus, sx, sy, 2)) neueFigur(S);
       else if (trifft(L.wuerfel, sx, sy, 2)) zufallsDazu(S);
       else if (trifft(L.koffer, sx, sy, 2)) ausKoffer();
       else if (trifft(L.geist, sx, sy)) neueFigur(S, 'erwachsen');
+    } else if (f.schritt === 3) {
+      for (let i = 0; i < L.roleSlots.length; i++) if (trifft(L.roleSlots[i], sx, sy)) { rolleWahl(i); return true; }
+      for (let i = 0; i < L.roleButtons.length; i++) if (trifft(L.roleButtons[i], sx, sy)) { rolle(i === 0 ? 'partner' : 'eltern'); return true; }
     } else {
       for (let i = 0; i < L.tiles.length; i++) {
         if (!trifft(L.tiles[i], sx, sy, 1)) continue;
@@ -1341,7 +1457,7 @@
           const chars = (S && S.chars) || [];
           for (let i = 0; i < chars.length && n < 4; i++) {
             const c = chars[i];
-            if (!istBewohner(c) || !c.look) continue;
+            if (!istBewohner(c, S) || !c.look) continue;
             // winken: Hand hoch, wippt je Porträt versetzt (Frame-Tag 250 ms); Mädchen/Frau mit Wimpern (nicht Baby)
             const out = outfitListe()[c.look.outfit];
             const f = SPR.portraet + (geschlecht(c.look) === 'w' && PS.Life.stage(c) !== 'baby' ? '.wimpern' : '');
@@ -1549,7 +1665,7 @@
         if (!e || e.handled || !e.c || !e.S) return;
         const S = e.S, c = e.c;
         if (istHaustuer(e.onHotspot)) {
-          if (!istBewohner(c)) return;                              // Gäste: Sache von besuch
+          if (!istBewohner(c, S)) return;                              // Gäste: Sache von besuch
           e.handled = true;
           ausziehen(S, c);
           return;
@@ -1724,10 +1840,11 @@
       setzeGeschlecht: (d, g) => (obj(d) && obj(d.look) && (g === 'w' || g === 'm') ? (setzeGeschlecht(d, g), true) : false),
       // Familie gründen (plan/06 §3) und Namen (Eltern)
       gruenden, setzeName, namensFeld,
-      gruendenStand: () => (flow ? { schritt: flow.schritt, figuren: flow.figuren.map((e) => e.spec), weg: flow.weg.length,
+      gruendenStand: () => (flow ? { schritt: flow.schritt, modus: flow.modus,
+        rollen: { partner: flow.partner.map((p) => p.map((e) => flow.figuren.indexOf(e))), eltern: flow.eltern.map((p) => p.map((e) => flow.figuren.indexOf(e))) }, figuren: flow.figuren.map((e) => e.spec), weg: flow.weg.length,
         tier: flow.arten[flow.tier.i] ? { art: flow.arten[flow.tier.i].art, farbe: flow.arten[flow.tier.i].farben[flow.tier.farbe] || null } : null,
         arten: flow.arten.map((a) => a.art), haus: flow.haus, familie: flow.familie, erwachsen: hatGrosse(flow) } : null),
-      gruendenSchritte: { dazu, neueFigur, zufallsDazu, umstylenInReihe, entfernen, ausKoffer, tierWahl, hausWahl, schritt, weiter,
+      gruendenSchritte: { modusWahl, rolleWahl, rolle, dazu, neueFigur, zufallsDazu, umstylenInReihe, entfernen, ausKoffer, tierWahl, hausWahl, schritt, weiter,
         zurueck, abbrechen, einzug, familie(n) { if (flow) flow.familie = name(n); }, layout: gLayout },
     },
   });

@@ -111,13 +111,13 @@
    * Bedürfnis setzen, begrenzt auf [min, 100]; sendet needLow (fällt unter low) bzw. needFull (erreicht 100).
    * @returns {number} neuer Wert
    */
-  function setNeed(S, c, n, v) {
+  function setNeed(S, c, n, v, d = PS.R.needs[n]) {
     const prev = c.needs[n];
-    const min = needMin(n);
+    const min = d && isNum(d.min) ? d.min : 5;
     v = v < min ? min : v > 100 ? 100 : v;
     c.needs[n] = v;
     if (isNum(prev)) {
-      const low = needLow(n);
+      const low = d && isNum(d.low) ? d.low : LOW;
       if (prev >= low && v < low) PS.emit('needLow', { S, c, need: n });
       else if (prev < 100 && v >= 100) PS.emit('needFull', { S, c, need: n });
     }
@@ -877,8 +877,8 @@
     for (let i = 0; i < NEEDS.length; i++) {
       const n = NEEDS[i];
       if (!isNum(c.needs[n])) ensureNeeds(c);
-      if (ads.names.indexOf(n) >= 0 || !needApplies(c, n)) continue;
       const d = PS.R.needs[n];
+      if (ads.names.indexOf(n) >= 0 || (d && d.stages && d.stages.indexOf(PS.Life.stage(c)) < 0)) continue;
       let rate = d && isNum(d.decay) ? d.decay : DECAY[n] || 0;
       if (d && d.decayMod) {
         const m = hook(needOwner(n), d, d.decayMod, 'needs.decayMod', S, c, dl);
@@ -886,7 +886,7 @@
       }
       if (condMul) rate *= condMul(c, n);
       if (filtered) rate = PS.filter('needDecay', rate, { S, c, need: n, dl });
-      if (isNum(rate) && rate > 0) setNeed(S, c, n, c.needs[n] - rate * dt);
+        if (isNum(rate) && rate > 0) setNeed(S, c, n, c.needs[n] - rate * dt, d);
     }
   }
 
@@ -939,7 +939,7 @@
     // Gedanken- und Stimmungsblase verschwinden nach 2,6 s, auch unterwegs
     if (c.bubble) { c.bubble.t += rdt; if (c.bubble.t > 2.6) c.bubble = null; }
 
-    if (!regie || !PS.Regie.isFamily(c)) decayNeeds(S, c, dt, dl);
+    if (!regie || !PS.Regie.isFamily(c, S)) decayNeeds(S, c, dt, dl);
     if (c.cond && Sim._internal.condTick) {
       Sim._internal.condTick(S, c, dt);           // Zustände: Ende nach dauerMax, Schniefen (27-zustaende.js)
       if (S.chars.indexOf(c) < 0) return;
@@ -1289,8 +1289,9 @@
     const place = (v) => (L.placeX || W.placeX)(level, v, t.w);
     const x0 = place(x);
     const big = BIG(t);
-    if (!big && !(t && (t.use || t.receive || t.portal))) return x0;
     const lid = L.id;
+    const grund = lid === 'grundstueck:landhaus' && PS.Packs.api('grundstueck');
+    if (!grund && !big && !(t && (t.use || t.receive || t.portal))) return x0;
     const blocks = [], doors = [];
     if (big) {
       for (const b of S.objects) {
@@ -1304,6 +1305,7 @@
       if (h && h.level === level && (KEEP_FREE_HS.indexOf(h.id) >= 0 || h.keepFree) && isNum(h.x0) && isNum(h.x1)) doors.push(h.x0, h.x1);
     }
     const hit = (v) => {
+      if (grund && grund.platzErlaubt && !PS.Packs.call('grundstueck', grund.platzErlaubt, S, lid, level, v, t.w, t.wall || t.ceiling ? 'innen' : t.place)) return true;
       for (let i = 0; i < blocks.length; i += 2) {
         const ov = Math.min(v + t.w, blocks[i + 1]) - Math.max(v, blocks[i]);
         if (ov > Math.min(t.w, blocks[i + 1] - blocks[i]) * 0.4) return true;
@@ -1318,7 +1320,7 @@
         if (!hit(v)) return v;
       }
     }
-    return x0;
+    return grund && hit(x0) ? null : x0;
   }
 
   const Cmd = {
@@ -1431,7 +1433,9 @@
       const t = types[o.type], L = Lof(o);
       const at = L.landing(x, y);
       o.level = at.level;
-      o.x = freeX(S, o, t, L, at.level, Math.round(x - t.w / 2));
+      const platz = freeX(S, o, t, L, at.level, Math.round(x - t.w / 2));
+      if (platz === null && o.home) { o.level = o.home.level; o.x = o.home.x; }
+      else if (platz !== null) o.x = platz;
       o.held = false;
       o.home = null;
       // aus der Höhe herunterfallen

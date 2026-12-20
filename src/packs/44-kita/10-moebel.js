@@ -551,6 +551,7 @@
       tap(S, o, r) {
         o.state.wiggle = 2;
         K.sfx(S, SND.bell, o.loc);
+          if (o.loc === K.SCHULE) K.klingeln(S);
         if (PS.Sim.isVisible(S, o.loc)) PS.Sim.puff(S, o.loc, 'note', r.x + 5, r.y + 2, 1, { vy: -14 });
       },
     },

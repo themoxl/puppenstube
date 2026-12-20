@@ -526,7 +526,7 @@ test('10 Prüfungen der 2. Fassung: Knopfplätze, HUD ≤ 60, ring, KW10, Zustä
   const PS = g.PS;
   assert.deepStrictEqual(errorsOf(g), []);
   // Kinder-Knöpfe nur auf vergebenen Plätzen (02 §4.16; PS.Packs prüft das beim Registrieren)
-  const SLOTS = { 'oben-rechts': ['album', 'musik-ruhig'], 'unten-links': ['einrichten', 'familien-editor'] };
+  const SLOTS = { 'oben-rechts': ['album', 'musik-ruhig', 'beziehungen'], 'unten-links': ['einrichten', 'familien-editor'] };
   assert.ok(PS.R.ui.buttons.length <= LIMITS.buttons);
   for (const b of PS.R.ui.buttons) {
     const owner = PS.Packs.owner('buttons', b.id);

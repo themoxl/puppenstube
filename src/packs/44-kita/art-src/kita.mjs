@@ -802,6 +802,56 @@ function iconBild() {
   return s;
 }
 
+// Schulbank mit zwei Heften, Kreidetafel, Farblabor und Hüpfspiel im Pausenhof.
+function schulbank(n) {
+  const s = hd(42, 12);
+  for (const x of [5, 74]) stab(s, x, 12, 5, 11, WOODD);
+  s.box(4, 11, 76, 8, R.wood).rect(41, 12, 2, 6, R.wood[1]);
+  s.box(0, 6, 84, 7, PINE, { r: 1 });
+  for (const x of [9, 53]) {
+    s.box(x, 2, 22, 7, [R.teal, R.red, R.blue][n], {r: 1});
+    s.rect(x + 2, 2, 18, 5, R.cream[4]).rect(x + 10, 2, 1, 5, R.cream[1]);
+    s.rect(x + 3, 4, 5, 1, R.blue[3]).rect(x + 12, 4, 6, 1, R.pink[3]);
+    s.line(x + 17, 7, x + 24, 1, R.orange[0]).line(x + 17, 8, x + 24, 2, R.yellow[2]);
+    s.rect(x + 6, 14, 8, 2, R.walnut[1]).rect(x + 6, 14, 8, 1, R.walnut[3]);
+  }
+  return s;
+}
+function lehrtafel(n) {
+  const s = hd(58, 28);
+  s.box(0, 0, 116, 56, WOODD, { r: 2 }).rect(4, 4, 108, 46, BOARD[2]);
+  s.rect(4, 4, 108, 2, BOARD[0]).rect(4, 6, 2, 44, BOARD[0]);
+  s.rect(7, 50, 102, 3, R.wood[3]).rect(10, 48, 9, 2, R.cream[3]).rect(22, 48, 6, 2, R.pink[3]);
+  s.rect(90, 45, 16, 5, R.steel[1]).rect(90, 44, 16, 4, R.orange[2]);
+  const motive = [['sonne', 'blume', 'regenbogen'], ['katze', 'haus', 'katze'], ['blume', 'sonne', 'blume']];
+  motive[n].forEach((m, i) => motiv(s, m, 12 + i * 33, 17, KREIDE, 2));
+  for (const x of [12, 45, 78]) s.line(x, 37, x + 22, 37, R.cream[4]);
+  return s;
+}
+function labor(n) {
+  const s = hd(42, 22);
+  for (const x of [5, 74]) stab(s, x, 32, 5, 11, WOODD);
+  s.box(3, 26, 78, 13, R.teal).box(0, 22, 84, 6, PINE);
+  for (let i = 0; i < 3; i++) {
+    const x = 14 + i * 27, r = [R.pink, R.teal, R.yellow][(n + i) % 3];
+    s.part((p) => {
+      p.rect(x - 3, 7, 7, 8, R.glass[3]).ellipse(x, 16, 7, 6, R.glass[3]);
+      p.ellipse(x, 17, 6, 4, r[2]).rect(x - 5, 14, 11, 1, r[3]).rect(x - 4, 7, 9, 2, R.glass[2]);
+      p.rect(x - 4, 15, 2, 3, R.cream[4]);
+    }, R.glass);
+    s.ellipse(x - 3, 3, 2, 2, r[3]).set(x - 4, 2, r[4]).set(x + 2, 1, r[2]);
+    s.box(x - 9, 29, 19, 9, R.teal).rect(x - 3, 32, 7, 1, R.cream[2]);
+  }
+  return s;
+}
+function huepffeld() {
+  const s = hd(50, 6);
+  [R.pink, R.teal, R.yellow, R.lilac, R.blue].forEach((r, i) => {
+    const x = 2 + i * 20;
+    s.box(x, 1, 16, 10, r, { r: 2 }).ellipse(x + 8, 5, 3, 2, r[4]);
+  });
+  return s;
+}
 // ------------------------------------------------------------------ Blatt bauen
 const sheet = new SheetBuilder('kita');
 // plan/04 §2.3: Frame-Namen tragen die Typ-Id samt Präfix ('kita:garderobe'), Doppelpunkte sind erlaubt.
@@ -817,6 +867,12 @@ function add(name, sprite, { tag = null, pivot = null, duration = 100, logical =
   sheet.items.push({ name, sprite, tag, pivot, duration });
 }
 const P = (s) => ({ x: 0, y: s.h });                          // Pivot unten links bei Überhang
+for (let n = 0; n < 3; n++) {
+  add('kita:schulbank.' + n, schulbank(n), { logical: [42, 12] });
+  add('kita:lehrtafel.' + n, lehrtafel(n), { logical: [58, 28] });
+  add('kita:farbenlabor.' + n, labor(n), { logical: [42, 22] });
+}
+add('kita:huepffeld', huepffeld(), { logical: [50, 6] });
 
 add('kita:garderobe', garderobe(0), { logical: [30, 24] });
 for (let n = 1; n < 16; n++) add(`kita:garderobe.haken${n}`, garderobe(n), { logical: [30, 24] });
@@ -865,6 +921,14 @@ add('icon.kita:ort', iconOrt());
 add('icon.kita:hand', iconHand());
 add('icon.kita:brotdose', iconDose());
 add('icon.kita:bild', iconBild());
+const schuleIcon = new Sprite(14, 14);
+schuleIcon.ascii([
+  '......f.......', '......fff.....', '......f.......', '.....ooo......',
+  '....oowoo.....', '...oowdwoo....', '..bbboooobb...', '.bbbbbbbbbbb..',
+  '.dddddddddddd.', '..bwwbbbbbwwb.', '..bwwbddbbwwb.', '..bbbbddbbbbb.',
+  '..bbbbddbbbbb.', '.dddddddddddd.',
+], { f: 'red2', o: 'orange2', w: 'cream4', d: 'blue0', b: 'blue2' });
+add('ui.ort.kita:schule', schuleIcon, { logical: [7, 7] });
 
 const out = sheet.write(artDir(import.meta.url));
 console.log(`kita: ${sheet.items.length} Frames, ${out.size ? JSON.stringify(out.size) : ''} -> ${out.png}`);

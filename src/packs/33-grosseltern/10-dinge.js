@@ -400,6 +400,60 @@
 
   // Memorytisch 20×12: Tisch mit Karten; eine Karte dreht sich; Memory spielen (zu zweit)
   const BILDER = [C.red, C.yellow, C.green, C.red, C.yellow, C.green];
+  // Ohne ausgewählte Figur dürfen die Kinder die sechs Karten selbst umdrehen.
+  // Ein Fehlversuch bleibt bis zum nächsten Tipp sichtbar, ganz ohne Zeitdruck.
+  function kartenRunde(S, o) {
+    const panel = PS.UI && PS.UI.panel;
+    if (!panel || panel.isOpen()) return;
+    const karten = [0, 0, 1, 1, 2, 2];
+    for (let i = 5; i > 0; i--) {
+      const j = U.randi(0, i);
+      [karten[i], karten[j]] = [karten[j], karten[i]];
+    }
+    const gefunden = new Set(), offen = [];
+    const symbole = [
+      ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+      ['...r...', '..rrr..', '.rrrrr.', 'rrrrrrr', '..rrr..', '..r.r..'],
+      ['..rrr..', '.rrrrr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..'],
+    ];
+    const felder = karten.map((wert, i) => ({
+      id: N('paar_' + i),
+      draw(a, x, y, w, h) {
+        const fertig = gefunden.has(i), auf = fertig || offen.includes(i);
+        const cx = x + Math.floor(w / 2), cy = y + Math.floor(h / 2);
+        a.box(cx - 16, cy - 18, 32, 36, fertig ? '#d4f1c0' : auf ? '#fff4da' : '#6693c8');
+        if (auf) {
+          symbole[wert].forEach((reihe, dy) => {
+            for (let dx = 0; dx < 7; dx++) if (reihe[dx] === 'r') a.R(cx - 10 + dx * 3, cy - 9 + dy * 3, 3, 3, BILDER[wert]);
+          });
+          if (fertig) { a.R(cx + 7, cy + 10, 3, 3, C.grassDark); a.R(cx + 10, cy + 7, 3, 4, C.grassDark); }
+        } else {
+          for (let n = -1; n <= 1; n++) for (let m = -1; m <= 1; m++) a.R(cx + 8 * n - 2, cy + 9 * m - 2, 4, 4, '#d6efff');
+        }
+      },
+      tap() {
+        if (gefunden.size === 6) { panel.close(); return; }
+        if (gefunden.has(i)) return;
+        if (offen.length === 2) offen.length = 0;
+        if (offen.includes(i)) return;
+        offen.push(i);
+        sfx(CARD);
+        o.state.karte = i; o.state.open = 1.4;
+        if (offen.length !== 2 || karten[offen[0]] !== wert) return;
+        for (const index of offen) gefunden.add(index);
+        offen.length = 0;
+        sfx('happy');
+        if (gefunden.size === 6) {
+          const d = G.daten(S);
+          if (++d.spiele === 5) G.sticker(S, 'memory');
+          for (const c of S.chars) if (locOf(c) === locOf(o) && Math.abs(c.x - o.x) < 70) {
+            puff(S, locOf(c), 'heart', c.x, c.y - 20, 3, { vy: -16 });
+          }
+        }
+      },
+    }));
+    panel.open({ id: N('karten'), pack: ID, stay: true, tabs: [{ icon: N('kuchen'), items: felder }] });
+  }
   types[NM.memorytisch] = {
     w: 20, h: 12, movable: true, layer: PS.LAYER.FURN, place: 'beides',
     tags: ['tisch', 'spielen', 'lernen'], skill: 'lernen', state: { karte: 0 },   // karte 0..5 (nur Bild)
@@ -423,6 +477,7 @@
     tap(S, o, r) {
       o.state.karte = (Math.floor(o.state.karte || 0) + 1) % 6;
       o.state.open = 1.4;
+      kartenRunde(S, o);
       sfx(CARD);
       puff(S, locOf(o), 'sparkle', r.cx, r.y, 2, { spread: 6 });
     },

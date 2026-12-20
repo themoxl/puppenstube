@@ -54,7 +54,7 @@
     if (u.mode()) return { scene: 'mode' };  // Bild-Editor etc. nicht umgehen
     if (u.panel.isOpen()) return { scene: 'panel' };
     return {
-      scene: 'game', loc: v.loc, selected: s.selectedId, zoom: v.zoom === 2, regie: PS.Regie.active(s),
+      scene: 'game', loc: v.loc, selected: s.selectedId, zoom: v.zoom > 1, zoomLevel: v.zoom || 1, regie: PS.Regie.active(s),
       locations: PS.Loc.list().map((id) => choice(id, place(id))),
       chars: figures(s).map((c) => choice(c.id, person(c) + ' · ' + place(where(c)) + (available(c) ? '' : ' (gerade nicht verfügbar)'), !available(c))),
       objects: named(things(s).map((o) => choice(o.id, objName(o)))),
@@ -103,7 +103,11 @@
       if (e) { u.centerWorld(e.x, e.y); u._tap({ kind: 'cat', e }, { x: e.x, y: e.y }); return done((e.name || word(e.id)) + ' angetippt.'); }
     }
     if (action === 'none') { s.selectedId = null; return done('Figurenauswahl aufgehoben.'); }
-    if (action === 'zoom') { u.setZoom(!m.zoom); return done(m.zoom ? 'Übersicht.' : 'Nahansicht.'); }
+    if (action === 'zoom') {
+      const z = m.zoomLevel === 2 ? 1 : m.zoomLevel + 0.5;
+      u.setZoom(z);
+      return done(z === 1 ? 'Übersicht.' : z === 1.5 ? 'Anderthalbfache Größe.' : 'Doppelte Größe.');
+    }
     if (action === 'regie') {
       if (PS.Regie.set(s, !m.regie)) return done(m.regie ? 'Familie spielt selbstständig.' : 'Regiemodus aktiv.');
       return failure('Regiemodus konnte nicht umgestellt werden.');
@@ -111,7 +115,7 @@
     if (action === 'center') { u.focus(); return done('Ansicht zentriert.'); }
     if (action === 'pan' && ['left', 'right', 'up', 'down'].includes(id)) {
       const p = u.center(), dx = v.viewW / (v.zoom || 1) / 3, dy = v.H / (v.zoom || 1) / 3;
-      u.centerWorld(p.x + (id === 'left' ? -dx : id === 'right' ? dx : 0), p.y + (id === 'up' ? -dy : id === 'down' ? dy : 0));
+      u.centerWorld(p.x + (id === 'left' ? -dx : id === 'right' ? dx : 0), p.y + (id === 'up' ? -dy : id === 'down' ? dy : 0), true);
       return done('Ansicht verschoben.');
     }
     if (action === 'day') { u._press('day'); return done('Tag/Nacht umgestellt.'); }
@@ -226,7 +230,8 @@
         const row = el('div'); row.className = 'ps-a11y-row';
         button(row, '← Links', 'pan', 'left'); button(row, 'Rechts →', 'pan', 'right');
         if (m.zoom) { button(row, '↑ Hoch', 'pan', 'up'); button(row, 'Runter ↓', 'pan', 'down'); }
-        button(row, 'Mitte', 'center'); button(row, m.zoom ? 'Übersicht' : 'Nahansicht', 'zoom');
+        button(row, 'Mitte', 'center');
+        button(row, m.zoomLevel === 2 ? 'Übersicht' : m.zoom ? 'Doppelte Größe' : 'Anderthalbfache Größe', 'zoom');
         button(row, m.regie ? 'Regie: an (ausschalten)' : 'Regie: aus (einschalten)', 'regie');
         button(row, 'Tag / Nacht', 'day'); controls.appendChild(row);
       }

@@ -16,7 +16,9 @@
   PS.LAYER = { WALL: 0, BACK: 1, TALL: 2, FURN: 3, SMALL: 4, HELD: 9 };
   // Grenzen (02 §4.19). Überschreitungen liefern null bzw. lehnen ab; das Kind sieht nur ein Wackeln.
   PS.LIMITS = Object.freeze({
-    locs: 32,                 // Orte: acht zusätzliche Freizeit-Orte, ein freier Platz für Erweiterungen
+    // Orte aus Packs (dazu zuhause). hd-10: 32 → 40, denn mit allen Packs sind seit plan/12 (Grundstück, Dorf) alle
+    // 32 Plätze belegt; Vertragstest 10 verlangt mindestens einen freien Platz für Erweiterungen
+    locs: 40,
     chars: 24,                // Figuren gesamt
     charsPerLoc: 8,           // Figuren je Ort
     away: 24,                 // Figuren in der Ablage

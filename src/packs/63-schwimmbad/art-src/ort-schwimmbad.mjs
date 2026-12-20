@@ -28,7 +28,7 @@
 import { Sprite, RAMPS } from '../../../../tools/pixel/lib.mjs';
 import { SheetBuilder, artDir } from '../../../../tools/pixel/sheet.mjs';
 
-const BREITE = 640, BODEN = 190, DECKE = 64, TOP = 48, MAX_H = 264;
+const BREITE = 640, BODEN = 158, DECKE = 64, TOP = 48, MAX_H = 264;
 const W = 2 * BREITE, H = 2 * MAX_H;
 const X = (lx) => Math.round(lx * 2);
 const Y = (ly) => Math.round((ly + TOP) * 2);
@@ -340,7 +340,7 @@ function ortsbild() {
     .forEach(([x, y, k, links]) => fisch(s, x, y, F[k], links));
 
   // Boden: Fliesen (Fugen x 6+12k, y 200/211), Kante zur Wand
-  fliesen(s, 0, Y(BODEN) + 2, W, H, BODEN_F, { gx0: X(6), sx: 24, rows: [Y(200), Y(211)], glanz: 5 });
+  fliesen(s, 0, Y(BODEN) + 2, W, H, BODEN_F, { gx0: X(6), sx: 24, gy0: Y(BODEN + 10), sy: 22, glanz: 5 });
   s.rect(0, Y(BODEN), W, 1, 'water3').rect(0, Y(BODEN) + 1, W, 1, 'tileDark');
   s.rect(0, Y(BODEN) + 2, W, 1, 'glass3');                    // Kontaktschatten an der Wand
 

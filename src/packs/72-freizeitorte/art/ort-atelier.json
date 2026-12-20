@@ -1,0 +1,44 @@
+{
+ "frames": {
+  "ort.freizeitorte:atelier": {"frame":{"x":0,"y":0,"w":700,"h":528},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":700,"h":528},"sourceSize":{"w":700,"h":528},"duration":100},
+  "ort.freizeitorte:atelier.fenster1.nacht": {"frame":{"x":488,"y":666,"w":136,"h":66},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":136,"h":66},"sourceSize":{"w":136,"h":66},"duration":100},
+  "ort.freizeitorte:atelier.fenster2.nacht": {"frame":{"x":625,"y":666,"w":136,"h":66},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":136,"h":66},"sourceSize":{"w":136,"h":66},"duration":100},
+  "ort.freizeitorte:atelier.fenster3.nacht": {"frame":{"x":0,"y":779,"w":136,"h":66},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":136,"h":66},"sourceSize":{"w":136,"h":66},"duration":100},
+  "ort.freizeitorte:atelier.eingang": {"frame":{"x":137,"y":779,"w":40,"h":64},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":40,"h":64},"sourceSize":{"w":40,"h":64},"duration":100},
+  "ort.freizeitorte:atelier.staffelei.rosa": {"frame":{"x":233,"y":529,"w":124,"h":112},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":124,"h":112},"sourceSize":{"w":124,"h":112},"duration":100},
+  "ort.freizeitorte:atelier.staffelei.tuerkis": {"frame":{"x":358,"y":529,"w":124,"h":112},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":124,"h":112},"sourceSize":{"w":124,"h":112},"duration":100},
+  "ort.freizeitorte:atelier.staffelei.gelb": {"frame":{"x":483,"y":529,"w":124,"h":112},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":124,"h":112},"sourceSize":{"w":124,"h":112},"duration":100},
+  "ort.freizeitorte:atelier.staffelei.blau": {"frame":{"x":608,"y":529,"w":124,"h":112},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":124,"h":112},"sourceSize":{"w":124,"h":112},"duration":100},
+  "ort.freizeitorte:atelier.staffelei.lila": {"frame":{"x":0,"y":666,"w":124,"h":112},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":124,"h":112},"sourceSize":{"w":124,"h":112},"duration":100},
+  "ort.freizeitorte:atelier.malkasten": {"frame":{"x":423,"y":779,"w":34,"h":32},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":34,"h":32},"sourceSize":{"w":34,"h":32},"duration":100},
+  "ort.freizeitorte:atelier.toepfern.roh": {"frame":{"x":125,"y":666,"w":120,"h":80},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":80},"sourceSize":{"w":120,"h":80},"duration":100},
+  "ort.freizeitorte:atelier.toepfern.gelb": {"frame":{"x":246,"y":666,"w":120,"h":80},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":80},"sourceSize":{"w":120,"h":80},"duration":100},
+  "ort.freizeitorte:atelier.toepfern.blau": {"frame":{"x":367,"y":666,"w":120,"h":80},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":120,"h":80},"sourceSize":{"w":120,"h":80},"duration":100},
+  "ort.freizeitorte:atelier.ausstellung": {"frame":{"x":0,"y":529,"w":232,"h":136},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":232,"h":136},"sourceSize":{"w":232,"h":136},"duration":100},
+  "ort.freizeitorte:atelier.bild.haus": {"frame":{"x":178,"y":779,"w":48,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":40},"sourceSize":{"w":48,"h":40},"duration":100},
+  "ort.freizeitorte:atelier.bild.boot": {"frame":{"x":227,"y":779,"w":48,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":40},"sourceSize":{"w":48,"h":40},"duration":100},
+  "ort.freizeitorte:atelier.bild.sonne": {"frame":{"x":276,"y":779,"w":48,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":40},"sourceSize":{"w":48,"h":40},"duration":100},
+  "ort.freizeitorte:atelier.bild.ballon": {"frame":{"x":325,"y":779,"w":48,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":40},"sourceSize":{"w":48,"h":40},"duration":100},
+  "ort.freizeitorte:atelier.bild.schloss": {"frame":{"x":374,"y":779,"w":48,"h":40},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":48,"h":40},"sourceSize":{"w":48,"h":40},"duration":100},
+  "ui.ort.freizeitorte:atelier": {"frame":{"x":458,"y":779,"w":14,"h":14},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":14,"h":14},"sourceSize":{"w":14,"h":14},"duration":100}
+ },
+ "meta": {
+  "app": "puppenstube tools/pixel",
+  "version": "1.0",
+  "image": "ort-atelier.png",
+  "format": "RGBA8888",
+  "size": {"w":761,"h":845},
+  "scale": "1",
+  "frameTags": [],
+  "slices": [
+   {"name":"ort.freizeitorte:atelier.fenster1.nacht","color":"#0000ffff","keys":[{"frame":1,"bounds":{"x":0,"y":0,"w":136,"h":66},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.fenster2.nacht","color":"#0000ffff","keys":[{"frame":2,"bounds":{"x":0,"y":0,"w":136,"h":66},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.fenster3.nacht","color":"#0000ffff","keys":[{"frame":3,"bounds":{"x":0,"y":0,"w":136,"h":66},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.bild.haus","color":"#0000ffff","keys":[{"frame":15,"bounds":{"x":0,"y":0,"w":48,"h":40},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.bild.boot","color":"#0000ffff","keys":[{"frame":16,"bounds":{"x":0,"y":0,"w":48,"h":40},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.bild.sonne","color":"#0000ffff","keys":[{"frame":17,"bounds":{"x":0,"y":0,"w":48,"h":40},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.bild.ballon","color":"#0000ffff","keys":[{"frame":18,"bounds":{"x":0,"y":0,"w":48,"h":40},"pivot":{"x":0,"y":0}}]},
+   {"name":"ort.freizeitorte:atelier.bild.schloss","color":"#0000ffff","keys":[{"frame":19,"bounds":{"x":0,"y":0,"w":48,"h":40},"pivot":{"x":0,"y":0}}]}
+  ]
+ }
+}

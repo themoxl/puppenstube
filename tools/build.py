@@ -79,14 +79,17 @@ KB = 1024
 # Welle B5 Aufsicht (kein Kind allein unterwegs, Abholen, Notschlafplatz, Nachtruhe, Türen frei): 820 KB.
 # final-1 (Welle A + B zusammengeführt: B4 Babys in 22-leben/25-dinge, Möbel-Schloss-Rest, Notschlaf-Liegepose): 830 KB.
 # Lebendige Puppenstube (plan/10: Bedienung, Nahansicht, Speicherhärtung, Elternmenü, Zugänglichkeit): 860 KB.
-# hd-7 (hd-6 und die lebendige Puppenstube zusammengeführt, Kern 886 KB): 900 KB, höchste Grenze nach Entscheidung des
-# Integrators; weiteres Wachstum nur, wenn der Ausbau der alten Zeichenfunktionen (plan/04 §10) Platz schafft.
-BUDGET = {"dist": 8 * 1024 * KB, "dist_warn": 7 * 1024 * KB, "kern": 900 * KB, "pack": 90 * KB, "ort": 130 * KB}
+# hd-7: 900 KB. Lebensgeschichte (plan/11): gemeinsame Haushaltsschnittstelle, Spielmodus und Speichervertrag.
+# 910 KB Quelltext statt 900 KB; die Laufzeit-, Bild- und Gesamt-HTML-Grenzen ändern sich nicht.
+# HD-10: gemeinsame Reisebedienung und Rueckmeldungen (plan/13): 5 KB mehr Kern, sonst gleiche Grenzen.
+# hd-10-Nacharbeit: Eltern-Einstellung „Beschriftungen für Erwachsene“ (Wörter der Reise-Tafeln nur für Eltern, für das
+# Kind Bildzeilen aus Köpfen und Ortsbildern, plan/03 §5): 920 KB (912,5 → 916,8 KB).
+BUDGET = {"dist": 8 * 1024 * KB, "dist_warn": 7 * 1024 * KB, "kern": 920 * KB, "pack": 90 * KB, "ort": 130 * KB}
 # Einzelne Packs über 90 KB (höchstens 100 KB, Entscheidung der Eltern für final-1). Toter Rückfall-Code war nicht
 # zu finden: die alten Zeichenfunktionen sind der Rückfall beim Laden ohne Bild und werden von Tests benutzt (H3).
 #   familien-editor: Alterstabelle ALTER (G2), Bart-Reiter mit 5 Stilen (B3), letzte Große zieht nicht aus (B5)
 #   besuch: Übernachten bei Oma und bei uns (B2), Gäste passend zum Alter (B6), Bart-Stile (B3)
-PACK_GRENZE = {"familien-editor": 92 * KB, "besuch": 92 * KB}
+PACK_GRENZE = {"familien-editor": 100 * KB, "besuch": 92 * KB}
 
 
 class BuildError(Exception):

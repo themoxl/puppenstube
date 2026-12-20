@@ -234,7 +234,7 @@
 
   // Dieselbe Figur kann die Kita besuchen und nachmittags als Gast wiederkommen. Bei einem
   // Kita-Besuch läuft keine Besuchsuhr; die Kita selbst kümmert sich um den Feierabend.
-  const inKita = (c) => !!c && locOf(c) === 'kita';
+  const inKita = (c) => !!c && (locOf(c) === 'kita' || locOf(c) === 'kita:schule');
   function kitaAnkommen(S, k, at) {
     const rec = D(S).kinder[k];
     if (!rec) return null;

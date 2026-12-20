@@ -10,7 +10,8 @@ Das Spiel ist **eine einzige Datei** (`dist/puppenstube.html`). Es läuft ohne S
 - **Auf dem Tablet als App:** Die Adresse oben in Safari (iPad) oder Chrome (Android) öffnen, dann
   „Zum Home-Bildschirm“ bzw. „App installieren“. Danach läuft das Spiel offline wie eine App.
 - **Als eine Datei:** <https://themoxl.github.io/puppenstube/puppenstube.html> speichern und im Browser öffnen
-  (am besten am PC oder unter Android).
+  (am besten am PC oder unter Android). Diese Einzeldatei lässt sich nicht als App installieren, dafür die Adresse
+  ohne `puppenstube.html` nehmen.
 
 Spielstände bleiben nur auf dem jeweiligen Gerät. Es gibt kein Konto, keine Werbung, keine Käufe, kein Tracking und
 keine Verbindung zu einem Server.
@@ -19,6 +20,8 @@ keine Verbindung zu einem Server.
 
 [PolyForm Noncommercial 1.0.0](LICENSE): Spielen, Weitergeben und Verändern sind für nicht-kommerzielle Zwecke
 erlaubt (privat, Familie, Schule, gemeinnützig). Verkaufen oder sonst kommerziell nutzen ist nicht erlaubt.
+
+Unterstützen (freiwillig): <https://ko-fi.com/maximiliankaiser>
 
 ## Stand: `hd-7` (20.12.2026)
 
@@ -648,6 +651,7 @@ Rückmeldung steht unten und bleibt sichtbar.
 | Spielweisen | „Ruhige Puppenstube“ (Regie, keine Termine, seltene Überraschungen, alles gratis), „Familienalltag“ (Zeit, Arbeit, Kita, sanftes Geld, ab und zu Besuch), „Viel entdecken“ (viele Besuche, Feste und Ausflüge, Möbel gratis). Sie ändern nur Einstellungen, nie Spiele oder Pakete. |
 | Lautstärken | Musik (dieselbe wie die Balken des Musik-Knopfs, Vorgabe Leise), Umgebung und Natur, Spielgeräusche und Stimmen (je Aus bis 100 %). Der Ton-Knopf oben rechts schaltet weiter alles stumm. |
 | Möbel-Schloss | „Möbel-Schloss zu“: derselbe Zustand wie der Knopf, je Spiel (nicht beim Gründen und ohne Spiel). |
+| Über die Puppenstube | Kurzer Text (kostenlos, ohne Werbung und Käufe), Knopf „Unterstützen auf Ko-fi“ (https://ko-fi.com/maximiliankaiser, öffnet den Browser) und Link zu Quellcode und Lizenz. Nur hier im Elternmenü, nie im Kinderbereich, keine Hinweise oder Popups im Spiel. |
 
 ## Pakete
 

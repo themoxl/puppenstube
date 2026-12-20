@@ -26,7 +26,10 @@
     '#eltern .k{display:flex;flex-wrap:wrap;gap:0 6px}' +
     '#eltern .k button{width:auto;flex:1 1 auto;margin:6px 0;padding:10px 12px;font-size:16px}' +
     '#eltern button:disabled{opacity:.5}#eltern p.z{margin:4px 0}' +
-    '#eltern .k input{flex:1 1 10em;min-width:0;font:inherit;padding:10px;border:2px solid;border-radius:10px;user-select:text;-webkit-user-select:text}';
+    '#eltern .k input{flex:1 1 10em;min-width:0;font:inherit;padding:10px;border:2px solid;border-radius:10px;user-select:text;-webkit-user-select:text}' +
+    '#eltern a.kofi{display:inline-block;margin:6px 0;padding:10px 14px;border-radius:10px;background:#ff5e5b;color:#fff;font-weight:700;text-decoration:none}';
+  // „Über die Puppenstube“: nur hier, hinter dem Halten des Zahnrads – nie im Kinderbereich, kein Hinweis im Spiel
+  const KOFI = 'https://ko-fi.com/maximiliankaiser', QUELLE = 'https://github.com/themoxl/puppenstube';
   // Kern-Einstellungen stehen nur noch im Pack kern (03-kern-inhalt.js, ui.settings); Kernpflege K4 hat die Dublette
   // von hier entfernt. Der leere Rückfall bleibt für Aufrufer, die ihn lesen.
   const CORE_SETTINGS = {};
@@ -689,6 +692,15 @@
         el('p', null, 'Wirkt ab dem nächsten Start. Daten bleiben im Spielstand.', null, p);
         for (const pk of g.packs) check(p, pk.title + (pk.quarantined ? ' (Fehler, ruht bis zum Neustart)' : pk.on !== pk.active ? ' (nach Neustart)' : ''), pk.on, { pack: pk.id });
       }
+    });
+    if (!query || matches('Über die Puppenstube unterstützen Ko-fi Spende Lizenz Quellcode GitHub')) abschnitt('ueber', 'Über die Puppenstube', (p) => {
+      el('p', null, 'Die Puppenstube ist kostenlos, ohne Werbung, ohne Käufe und ohne Konto. Spielstände bleiben auf diesem Gerät.', null, p);
+      el('p', null, 'Wer die Arbeit daran unterstützen möchte, kann das freiwillig auf Ko-fi tun (öffnet den Browser).', null, p);
+      const a = el('a', 'kofi', 'Unterstützen auf Ko-fi ☕', null, p);
+      Object.assign(a, { href: KOFI, target: '_blank', rel: 'noopener noreferrer' });
+      const q = el('p', 'klein', 'Quellcode und Lizenz (PolyForm Noncommercial 1.0.0): ', null, p);
+      const g = el('a', null, 'github.com/themoxl/puppenstube', null, q);
+      Object.assign(g, { href: QUELLE, target: '_blank', rel: 'noopener noreferrer' });
     });
     if (!query || matches('Technische Informationen Version Fehler Inhalte')) abschnitt('technik', 'Technische Informationen', (p) => el('p', 'klein', m.info, null, p));
     if (!n) el('p', null, 'Keine passende Einstellung oder kein passender Inhalt gefunden.', null, inhalt);

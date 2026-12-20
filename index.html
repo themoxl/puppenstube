@@ -805,6 +805,7 @@ jahreszeiten: { label: 'Jahreszeiten', type: 'choice', choices: [['8tage', 'alle
 ausfluege: { label: 'Figuren machen allein Ausflüge', type: 'toggle', default: true },
 sparmodus: { label: 'Sparmodus (weniger Funkeln und Wolken, für ältere Tablets)', type: 'toggle', default: false },
 ortsleiste: { label: 'Ortsleiste links zeigen', type: 'toggle', default: false },
+personenleiste: { label: 'Personenleiste unten (Köpfe aller, die da sind: antippen, dann ein Ding antippen)', type: 'toggle', default: true },
 beschriftung: { label: 'Beschriftungen für Erwachsene (Ortsnamen und Wörter in Landkarte und Reise-Hinweisen)', type: 'toggle', default: false },
 moebelSchloss: { label: 'Möbel-Schloss zu (Möbel stehen fest; Spielzeug, Figuren und Tiere bleiben beweglich)', type: 'toggle', default: true },
 };
@@ -1229,6 +1230,7 @@ let n = 0;
 for (const e of entsOf(S, what)) if (!isAway(e) && locId(e) === loc) n++;
 return n;
 }
+const heimkehr = (S, e, to) => isChar(S, e) && ('home' in e ? e.home : Loc.home) === to;
 function denied(opts, reason) {
 if (opts && isFn(opts.onDenied)) opts.onDenied(reason);
 return false;
@@ -1237,8 +1239,8 @@ function roomFor(S, ents, to, opts) {
 let nc = 0, np = 0;
 for (const e of ents) {
 if (countsFor(e, to, S)) continue;
-if (isChar(S, e)) nc++; else np++;
-for (const r of S.chars || EMPTY) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S)) nc++;
+if (isChar(S, e)) { if (!heimkehr(S, e, to)) nc++; } else np++;
+for (const r of S.chars || EMPTY) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S) && !heimkehr(S, r, to)) nc++;
 for (const r of petList(S)) if (r.mode === 'carried' && r.carrier && r.carrier.id === e.id && !countsFor(r, to, S)) np++;
 }
 const LIM = PS.LIMITS;
@@ -4229,7 +4231,7 @@ const rec = list[idx].rec;
 const loc = at.loc != null ? at.loc : homeOf(rec) != null && PS.Loc.get(homeOf(rec)) ? homeOf(rec) : PS.Loc.home;
 const L = PS.Loc.get(loc);
 if (!L) return null;
-if (S.chars.length >= LIM().chars || fullAt(S, loc)) return null;
+if (S.chars.length >= LIM().chars || (fullAt(S, loc) && homeOf(rec) !== loc)) return null;
 const c = fromRecord(S, rec);
 c.loc = loc;
 c.level = levelOk(L, at.level) ? at.level : L.entry.level;
@@ -5658,6 +5660,7 @@ var ctx = null, master = null, muted = forceMute, muteSet = false, active = 0, l
 var keys = { music: 'tonMusik', ambient: 'tonUmgebung', actions: 'tonAktionen' };
 var defaults = { music: '50', ambient: '100', actions: '100' };
 var levels = { music: 0.5, ambient: 1, actions: 1 }, buses = {};
+var RADIO = 100 / Number(defaults.music);
 var choices = [['0', 'Aus'], ['25', '25 %'], ['50', '50 %'], ['75', '75 %'], ['100', '100 %']];
 var musicChoices = [['0', 'Aus'], ['25', 'Sehr leise'], ['50', 'Leise'], ['75', 'Mittel'], ['100', 'Laut']];
 var unlockSrc = null;   // the one pending silent unlock sample (plan/07 §5: never more than one)
@@ -6109,7 +6112,7 @@ wake();
 var n = ctx.currentTime;
 R.gain = ctx.createGain();
 R.gain.gain.setValueAtTime(0.0001, n);
-R.gain.gain.linearRampToValueAtTime(1, n + 0.3);
+R.gain.gain.linearRampToValueAtTime(RADIO, n + 0.3);
 R.gain.connect(buses.music);
 R.step = 0;
 R.next = n + 0.1;
@@ -6380,6 +6383,7 @@ _voices: voices,
 _packSounds: packSounds,
 _babbleInto: babbleInto,
 _radioInto: radioInto,
+_radioGain: RADIO,
 _pickWeighted: pickWeighted
 };
 if (PS.Packs && PS.Packs.addTo) {
@@ -9052,11 +9056,12 @@ for (const rec of ctx.prev.chars) adopt(S, 'chars', rec);
 const out = [], perLoc = Object.create(null);
 eachRecord(d.chars, ctx.prev.chars, (rec) => {
 const where = placeOf(rec);
-if (out.length >= LIM.chars || (perLoc[where.L.id] || 0) >= LIM.charsPerLoc) return false;
+const bew = (rec.home === undefined ? homeId() : rec.home) === where.L.id;
+if (out.length >= LIM.chars || (!bew && (perLoc[where.L.id] || 0) >= LIM.charsPerLoc)) return false;
 const c = byId[rec.id] || blankChar(S, rec, fresh[0]);
 if (!c) return false;
 applyChar(S, c, rec, where, ctx.prev.needs);
-perLoc[where.L.id] = (perLoc[where.L.id] || 0) + 1;
+if (!bew) perLoc[where.L.id] = (perLoc[where.L.id] || 0) + 1;
 out.push(c);
 return true;
 }, (rec) => adopt(S, 'chars', rec));
@@ -11230,9 +11235,9 @@ const reistauglich = (c) => c && !['carried','travel','held','fall'].includes(c.
 const reiseFigur = (st) => st && st.chars.find(c => c.id === st.selectedId && locOf(c) === V.loc && reistauglich(c));
 const figurName = (c) => c && (c.name || ({mama:'Mama',papa:'Papa',kind:'Kind'})[c.id] || 'Figur');
 function reiseInfo(text, bild) { reiseHinweis = text; reiseBild = bild || null; reiseBis = uiT + 4; }
-const FEHLER_BILD = { voll:'family', gesperrt:'schloss', hier:'check', getragen:'down', unterwegs:'journey', fehlt:'guideHand', aufsicht:'family' };
+const FEHLER_BILD = { voll:'family', gesperrt:'schloss', hier:'check', getragen:'down', unterwegs:'journey', fehlt:'guideHand', aufsicht:'family', baby:'family' };
 function reiseFehler(r) {
-reiseInfo(({voll:'Hier ist kein Platz mehr',gesperrt:'Dieser Ort ist noch gesperrt',hier:'Schon am Ziel',weg:'Kein Weg zum Ziel',getragen:'Erst absetzen',unterwegs:'Schon unterwegs',fehlt:'Bitte eine Figur wählen',aufsicht:'Nicht allein lassen'})[r] || 'Reise gerade nicht möglich',
+reiseInfo(({voll:'Hier ist kein Platz mehr',gesperrt:'Dieser Ort ist noch gesperrt',hier:'Schon am Ziel',weg:'Kein Weg zum Ziel',getragen:'Erst absetzen',unterwegs:'Schon unterwegs',fehlt:'Bitte eine Figur wählen',aufsicht:'Nicht allein lassen',baby:'Babys werden getragen'})[r] || 'Reise gerade nicht möglich',
 [FEHLER_BILD[r] || (PS.Art && PS.Art.MAP_ICON) || 'journey']);
 return false;
 }
@@ -11385,6 +11390,203 @@ st = st || S();
 if (!st || !manyLocs()) return false;
 return panel.open(mapSpec(null, TAB_FAMILIE));
 }
+const LEISTE_ACT = 'kern:leiste', LS = 28, LH = 27, LA = 27;
+const leiste = { page: 0, sel: undefined, pages: 1, per: 1, arrow: null, items: [], wig: {} };
+const leistePlaced = [];
+const leisteOn = () => !(PS.Settings && PS.Settings.get('kern', 'personenleiste') === false);
+const leisteShown = () => leisteOn() && !TI() && !SA() && !vollbild() && !modes.length && !pan.spec && guideStep < 0 && !V.portrait;
+const freund = (st, c) => { const api = PS.Packs.api('freunde'); return !!(api && typeof api.istFreund === 'function' && safe('freunde', api.istFreund, api, st, c)); };
+function verwandt(c, fam) {
+const f = c.fam || {};
+for (const p of fam) {
+const g = p.fam || {};
+if (f.partner === p.id || g.partner === c.id || (Array.isArray(f.parents) && f.parents.indexOf(p.id) >= 0) ||
+(Array.isArray(g.parents) && g.parents.indexOf(c.id) >= 0)) return true;
+}
+return false;
+}
+function leisteLeute(st) {
+const out = [];
+if (!st || !Array.isArray(st.chars)) return out;
+const isFam = (c) => !!(PS.Regie && PS.Regie.isFamily && PS.Regie.isFamily(c, st));
+const fam = st.chars.filter(isFam);
+const homeG = PS.Life.groupOf(PS.Loc.home);
+const famLocs = {};
+for (const c of fam) if (c.mode !== 'travel') famLocs[locOf(c)] = true;
+for (const c of fam) out.push({ c, away: null });
+for (const c of st.chars) {
+if (isFam(c)) continue;
+const ziel = c.mode === 'travel' && c.travel && c.travel.to ? c.travel.to : locOf(c);
+const daheim = PS.Life.groupOf(ziel) === homeG;
+const mit = c.mode !== 'travel' && famLocs[locOf(c)] && (verwandt(c, fam) || freund(st, c));
+if (daheim || mit) out.push({ c, away: null });
+}
+const weg = PS.Life.away ? PS.Life.away(st) : [];
+for (let i = 0; i < weg.length; i++) {
+const a = weg[i];
+if (a && a.rec && a.rec.id != null && isFam(a.rec)) out.push({ c: a.rec, away: String(a.reason || 'weg') });
+}
+return out;
+}
+const TUN_NEED = { hunger: 'hunger', hygiene: 'hygiene', energy: 'energy', fun: 'fun' };
+const TUN_ARBEIT = /arbeit|beruf|produktion|schule|lernen|kita|buero/;
+function leisteTun(st, it) {
+const c = it.c;
+if (it.away) return /arbeit|schule|kita/.test(it.away) ? 'arbeit' : 'journey';
+if (c.mode === 'travel') return 'journey';
+if (PS.Sim.isSleeping(c)) return 'energy';
+let u = null;
+if (c.mode === 'use' && c.use) { const o = PS.Sim.findObj(st, c.use.objId), t = o && typeOf(o); u = t && t.use; }
+else if (c.mode === 'busy' && c.busy) {
+const ding = PS.Sim._internal.usingItem ? PS.Sim._internal.usingItem(c) : null;
+const a = String(c.busy.action || '');
+if (ding && ding.use) u = ding.use;
+else if (TUN_ARBEIT.test(a)) return 'arbeit';
+else if (/koch|ess|back|trink/.test(a)) return 'hunger';
+else if (/bad|dusch|wasch|zaehne/.test(a)) return 'hygiene';
+else if (/schlaf|nicker/.test(a)) return 'energy';
+else {
+const o = c.busy.data && c.busy.data.obj != null ? PS.Sim.findObj(st, c.busy.data.obj) : null, t = o && typeOf(o);
+if (t && t.use) u = t.use; else return 'fun';
+}
+} else if (c.goal && TUN_ARBEIT.test(String(c.goal.action || ''))) return 'arbeit';
+if (!u) return null;
+const p = PS.Sim.adsOf(u).primary;
+return (p && TUN_NEED[p]) || p || 'fun';
+}
+function ortBild(A, loc) {
+const L = PS.Loc.get(loc), daheim = !L || groupKeyOf(L.id) === homeKey();
+return daheim ? A.HOUSE_ICON || 'house'
+: PS.Sprites && PS.Sprites.has && PS.Sprites.has('ui.ort.' + L.id) ? 'ui.ort.' + L.id : L.icon || 'house';
+}
+function leisteOrt(it) {
+const c = it.c;
+if (it.away) return c.home != null && PS.Loc.get(c.home) ? c.home : PS.Loc.home;
+const loc = c.mode === 'travel' && c.travel && c.travel.to ? c.travel.to : locOf(c);
+return loc !== V.loc || c.mode === 'travel' ? loc : null;
+}
+function leisteLayout(st, view) {
+view = view || V;
+leistePlaced.length = 0;
+leiste.arrow = null;
+if (!st || !leisteShown()) { leiste.items = []; return leistePlaced; }
+const W = view.viewW, H = view.H || PS.H;
+let x0 = 4, x1 = W - 4;
+const list = layout(st, view);
+for (let i = 0; i < list.length; i++) {
+const b = list[i];
+if (b.y < H - 30) continue;
+const l = b.x - (b.b.big ? 3 : b.b.wide ? SCHLOSS_GAP + 1 : 2), r = b.x + (b.b.big ? MAP_W + 1 : b.b.wide ? 21 : 18);
+if (b.x < W / 2) x0 = Math.max(x0, r + 2); else x1 = Math.min(x1, l - 2);
+}
+const items = (leiste.items = leisteLeute(st)), n = items.length, room = x1 - x0;
+if (!n || room < LS) return leistePlaced;
+let per = Math.floor(room / LS), pages = 1;
+if (n > per) { per = Math.max(1, Math.floor((room - LA) / LS)); pages = Math.ceil(n / per); }
+leiste.per = per; leiste.pages = pages;
+if (st.selectedId !== leiste.sel) {
+leiste.sel = st.selectedId;
+for (let i = 0; i < n; i++) if (!items[i].away && items[i].c.id === st.selectedId) { leiste.page = Math.floor(i / per); break; }
+}
+leiste.page = ((leiste.page % pages) + pages) % pages;
+const from = leiste.page * per, shown = Math.min(per, n - from);
+let x = x0;   // links bündig: kommt jemand dazu, bleiben die anderen Köpfe stehen (das Kind zielt nicht daneben)
+const y = H - LH;   // unter dem Boden (y 190 bei H 216): Möbel und Füße bleiben antippbar
+for (let i = 0; i < shown; i++) { leistePlaced.push({ it: items[from + i], x, y, w: LS, h: LH }); x += LS; }
+if (pages > 1) leiste.arrow = { x, y, w: LA, h: LH };
+return leistePlaced;
+}
+function hitLeiste(sx, sy) {
+const P = leisteLayout(S());
+for (let i = 0; i < P.length; i++) {
+const p = P[i];
+if (sx >= p.x && sx < p.x + p.w && sy >= p.y && sy <= p.y + p.h) return p;
+}
+const a = leiste.arrow;
+if (a && sx >= a.x && sx < a.x + a.w && sy >= a.y && sy <= a.y + a.h) return { arrow: true };
+return null;
+}
+const leisteWackeln = (id) => { leiste.wig[id] = 0.5; };
+function leisteTap(st, it) {
+const c = it.c;
+if (it.away || !st.chars.includes(c)) { leisteWackeln(c.id); sfx('tap', { volume: 0.5 }); return; }
+sfx('tap');
+follow = null; reiseHinweis = '';
+if (st.selectedId === c.id) { findFamily(st, c); return; }
+PS.Sim.Cmd.select(st, c);
+}
+function befehl(st, c, o) {
+const t = typeOf(o), I = PS.Sim._internal;
+if (!t || !t.use || o.held || o.travel || !st.chars.includes(c) || lift(c)) return false;
+if (locOf(c) === locOf(o) && c.mode !== 'travel') {
+if (!PS.Sim.Cmd.use(st, c, o)) return false;
+manualPan = false; V.camV = 0;
+return true;
+}
+if (!I.usable(o) || !I.stageMayUse(c, t.use)) return false;
+if (c.mode === 'carried') return reiseFehler('getragen');
+if (!PS.Sim.metricsOf(c).walk) return reiseFehler('baby');
+const slot = I.freeSlotOf(o), L = PS.Loc.of(o);
+const x = L.clampX(o.level, t.use.slots && t.use.slots.length ? o.x + t.use.slots[slot < 0 ? 0 : slot] : o.x + t.w / 2);
+const then = { level: o.level, x, goal: { type: 'action', action: LEISTE_ACT, objId: o.id, fromUser: true } };
+const alt = follow; follow = c.id; reiseHinweis = '';
+if (c.mode === 'travel' && c.travel && c.travel.to === locOf(o)) { c.travel.then = then; c.travel.fromUser = true; return true; }
+if (PS.Sim.Cmd.travel(st, c, locOf(o), { fromUser: true, onDenied: reiseFehler, then })) return true;
+follow = alt;
+return false;
+}
+function leisteDrop(st, c, sx, sy, over) {
+if (!st.chars.includes(c)) return;
+if (over && over.kind === 'loc') {
+sfx('tap');
+if (over.key === MAP_KEY) { openMap({ send: c.id }); return; }
+const gr = groups().find((x) => x.key === over.key);
+if (gr && !reiseStart(st, gr, c.id)) wiggleLoc(gr.key);
+return;
+}
+if (hitUI(st, sx, sy) || worldBlocked()) { leisteWackeln(c.id); return; }
+const p = point(sx, sy);
+const tg = boxWins(hitWorld(p.x, p.y), p);
+if (tg.kind === 'obj') {
+const t = typeOf(tg.e), portal = t && (t.portal || (t.use && t.use.travel));
+if (!portal) {
+if (st.selectedId !== c.id) PS.Sim.Cmd.select(st, c);
+if (befehl(st, c, tg.e)) { sfx('tap'); return; }
+}
+}
+leisteWackeln(c.id);
+sfx('tap', { volume: 0.5 });
+}
+function drawLeiste(g, st, view) {
+const P = leisteLayout(st, view);
+if (!P.length) return;
+const A = PS.Art;
+const zieh = ptr && ptr.target && ptr.target.kind === 'leiste' && ptr.dragging ? ptr.target.it.c : null;
+for (let i = 0; i < P.length; i++) {
+const p = P[i], c = p.it.c, sel = !p.it.away && st.selectedId === c.id;
+const w = leiste.wig[c.id] ? (Math.floor(leiste.wig[c.id] * 8) % 2 ? 1 : -1) : 0;
+const ort = leisteOrt(p.it);
+A.kopfRund(p.x + w, p.y, c, sel, !!p.it.away || c === zieh, leisteTun(st, p.it), ort ? ortBild(A, ort) : null);
+}
+const a = leiste.arrow;
+if (a) A.uiButton(a.x + Math.floor((a.w - 16) / 2), a.y + 5, 'next', false);
+if (zieh) {   // der Kopf hängt am Finger
+const m = PS.Sim.metricsOf(zieh);
+g.save(); g.translate(Math.round(ptr.sx - m.hw), Math.round(ptr.sy - m.hh * 2 - 4)); g.scale(2, 2);
+A.drawHead(zieh, 0, 0, m.hw, m.hh, A.faceFor(zieh, zieh.mode), zieh.look); g.restore();
+}
+}
+PS.Packs.addTo('kern', { actions: { [LEISTE_ACT]: {
+band: 'wunsch',
+plan() { return null; },
+run() { return false; },
+arrive(st, c, g) {
+const o = g && g.objId != null ? PS.Sim.findObj(st, g.objId) : null;
+if (o && locOf(o) === locOf(c) && PS.Sim.Cmd.use(st, c, o)) return;
+leisteWackeln(c.id);
+PS.Sim.say(c, 'neutral', 2);
+},
+} } });
 const modes = [];
 const modeDef = (id) => (PS.R.ui.modes && PS.R.ui.modes[id]) || null;
 function pushMode(id) {
@@ -11804,6 +12006,8 @@ if (sx >= h.x && sx <= h.x + h.w && sy >= 2 && sy <= 26) return { kind: 'hud', i
 if (st.selectedId && !vollbild() && sx >= 3 && sx <= 3 + selW && sy >= 3 && sy <= 24) return { kind: 'sel' };
 const lb = hitBar(sx, sy);
 if (lb) return { kind: 'loc', key: lb.gr.key };
+const pl = hitLeiste(sx, sy);
+if (pl) return pl.arrow ? { kind: 'leistePfeil' } : { kind: 'leiste', it: pl.it };
 return null;
 }
 function dropTargetAt(st, sx, sy, carry) {
@@ -11886,7 +12090,16 @@ const tg = ptr.target;
 if (tg.kind === 'titel') { if (TI()) TI().input.move(sx, sy); return; }
 const moved = Math.hypot(sx - ptr.sx0, sy - ptr.sy0) * (V.scale || 1);
 if (tg.kind === 'mode') { const m = modeDef(tg.id); if (m) safe(ownerOf('modes', tg.id), m.move, m, point(sx, sy)); return; }
-if (tg.kind === 'button' || tg.kind === 'hud' || tg.kind === 'sel' || tg.kind === 'none' || tg.kind === 'guide') return;
+if (tg.kind === 'leiste') {   // Kopf aus der Personenleiste ziehen (nur Figuren in der Welt)
+if (!ptr.dragging && moved > DRAG_PX && !tg.it.away && st.chars.includes(tg.it.c)) ptr.dragging = true;
+if (ptr.dragging) {
+const o = dropTargetAt(st, sx, sy, { kind: 'char', e: tg.it.c });
+ptr.over = o && o.kind === 'loc' ? o : null;
+}
+return;
+}
+if (tg.kind === 'button' || tg.kind === 'hud' || tg.kind === 'sel' || tg.kind === 'none' || tg.kind === 'guide' ||
+tg.kind === 'leistePfeil') return;
 if (tg.kind === 'loc' || tg.kind === 'spiele') {   // die Leiste blättert nicht (Entscheidung 3); Wischen ist kein Tippen
 if (!ptr.dragging && moved > DRAG_PX) ptr.dragging = true;
 return;
@@ -12002,6 +12215,17 @@ case 'loc': {
 if (!dragged) { const b = hitBar(sx, sy); if (b && b.gr.key === tg.key) tapLoc(b.gr); }
 return;
 }
+case 'leiste': {
+if (dragged) { leisteDrop(st, tg.it.c, sx, sy, cur.over); return; }
+const h = hitLeiste(sx, sy);
+if (h && !h.arrow && h.it.c === tg.it.c) leisteTap(st, tg.it);
+return;
+}
+case 'leistePfeil': {
+const h = !dragged && hitLeiste(sx, sy);
+if (h && h.arrow) { leiste.page++; sfx('tap'); }
+return;
+}
 case 'mode': {
 const m = modeDef(tg.id);
 if (m) safe(ownerOf('modes', tg.id), m.up, m, p);
@@ -12112,6 +12336,7 @@ if (selHere && t && t.use && PS.Sim.Cmd.use(st, sel, tg.e)) {
 manualPan = false; V.camV = 0;
 return;
 }
+if (sel && !selBusy && (!selHere || sel.mode === 'travel') && t && t.use && !portal && leisteOn() && befehl(st, sel, tg.e)) return;
 PS.Sim.Cmd.tapObj(st, tg.e, p && p.x, p && p.y);
 return;
 }
@@ -12168,6 +12393,7 @@ if (pan.wigT > 0) pan.wigT = Math.max(0, pan.wigT - dt);
 pan.scroll = U.approach(pan.scroll, pan.page, dt * 6);
 if (!ptr || ptr.target.kind !== 'panel') pan.drag = U.approach(pan.drag, 0, dt * 400);
 for (const k in wig) { wig[k] -= dt; if (wig[k] <= 0) delete wig[k]; }
+for (const k in leiste.wig) { leiste.wig[k] -= dt; if (leiste.wig[k] <= 0) delete leiste.wig[k]; }
 if (schlossFx && (schlossFx.t += dt) >= SCHLOSS_FX) schlossFx = null;
 if (ptr && ptr.target && ptr.target.kind === 'button' && ptr.target.hold) {
 const b = hitButton(st, ptr.sx, ptr.sy);
@@ -12374,6 +12600,7 @@ const hover = !!(over && over.kind === 'loc' && over.key === gr.key);
 if (gr.map) { A.uiButton(b.x + w, b.y, A.MAP_ICON, hover); continue; }   // Landkarte
 A.locButton(b.x + w, b.y, gr.icon, gr.locs.indexOf(V.loc) >= 0, headsOf(st, gr, gr.dots), hover, b.h < BAR_STEP, gr.main);
 }
+drawLeiste(g, st, view);
 if (pan.spec) drawPanel(g, st, view);
 if (manyLocs()) {
 const e = follow && (PS.Sim.findChar(st, follow) || PS.Pets.find(st, follow));
@@ -12494,6 +12721,8 @@ V.zoom = 1; V.zoomTop = 0;
 while (modes.length) popMode();
 panel.close();
 recent.length = 0;
+leiste.page = 0; leiste.sel = undefined;
+for (const k in leiste.wig) delete leiste.wig[k];
 V.cams = {};
 V.fade = null;
 schlossFx = null;
@@ -12532,8 +12761,19 @@ bar: barLayout(view).map((b) => ({ key: b.gr.key, main: b.gr.main, locs: b.gr.lo
 panel: pan.spec ? Object.assign({}, panelGeo(view)) : null,
 karte: karteLayout(st, view),
 schloss: schlossLayout(st, view),
+leiste: leisteLayout(st, view).map((p) => ({ id: p.it.c.id, away: p.it.away, x: p.x, y: p.y, w: p.w, h: p.h })),
+leistePfeil: leiste.arrow ? Object.assign({}, leiste.arrow) : null,
 };
 },
+leiste(st) {
+st = st || S();
+const P = leisteLayout(st);
+return { shown: P.length > 0, on: leisteOn(), page: leiste.page, pages: leiste.pages,
+people: leiste.items.map((it) => ({ id: it.c.id, tun: leisteTun(st, it), ort: leisteOrt(it), away: it.away,
+sel: !it.away && st.selectedId === it.c.id, wackelt: !!leiste.wig[it.c.id] })),
+visible: P.map((p) => p.it.c.id) };
+},
+befehl: (c, o, st) => befehl(st || S(), c, o),
 schloss(zu, st) {
 st = st || S();
 return zu === undefined ? schlossZu(st) : setSchloss(!!zu, st);
@@ -13322,6 +13562,7 @@ guideHand: ['..kk...', '..kk...', '..kk...', 'k.kkkk.', 'kkkkkkk', '.kkkkk.', '.
 down: ['.......', 'kkkkkkk', '.kkkkk.', '..kkk..', '...k...', '.......', '.......'],
 schloss: ['..kkk..', '.k...k.', '.k...k.', 'kkkkkkk', 'kkk.kkk', 'kkk.kkk', 'kkkkkkk'],
 'schloss.auf': ['..kkk..', '.k...k.', '.k.....', 'kkkkkkk', 'kkk.kkk', 'kkk.kkk', 'kkkkkkk'],
+arbeit: ['..kkk..', '.k...k.', 'kkkkkkk', 'k.....k', 'kkkkkkk', 'k.....k', 'kkkkkkk'],
 };
 const HOUSE_ICON = {
 rows: ['...r...', '..rrr..', '.rrrrr.', 'rrrrrrr', '.wwwww.', '.wkwbw.', '.wkwww.'],
@@ -13569,9 +13810,39 @@ const cy = y - 4 - i;
 R(x - 8, cy, 7, 2, GOLD); R(x - 8, cy, 1, 1, SHINE); R(x - 8, cy + 2, 7, 1, i % 2 ? EDGE2 : EDGE);
 }
 }
+const RING = '#f2c230';
+const halb = (r, dy) => Math.floor(Math.sqrt(r * r - dy * dy) + 0.35);
+function ring(cx, cy, ro, ri, col) {
+for (let dy = -ro; dy <= ro; dy++) {
+const ho = halb(ro, dy), hi = Math.abs(dy) <= ri ? halb(ri, dy) : -1;
+if (hi < 0) R(cx - ho, cy + dy, ho * 2 + 1, 1, col);
+else { R(cx - ho, cy + dy, ho - hi, 1, col); R(cx + hi + 1, cy + dy, ho - hi, 1, col); }
+}
+}
+const kopfGrund = () => PS.Render.sprite('ui:kopfrund:grund', 27, 27, (x, y) => ring(x + 13, y + 13, 12, -1, CREAM));
+const kopfRing = (sel) => PS.Render.sprite('ui:kopfrund:ring' + (sel ? 1 : 0), 27, 27, (x, y) => {
+if (sel) { ring(x + 13, y + 13, 13, 12, C.ink); ring(x + 13, y + 13, 12, 9, RING); }
+else { ring(x + 13, y + 13, 12, 11, C.ink); ring(x + 13, y + 13, 11, 10, CREAM); }
+});
+function kopfAbzeichen(x, y, ic) {
+R(x, y, 9, 9, C.ink);
+R(x + 1, y + 1, 7, 7, CREAM);
+uiIcon(ic, x + 1, y + 1);
+}
+function kopfRund(x, y, c, chosen, dim, tun, ort) {
+const g = A.g(), m = PS.Sim.metricsOf(c);
+kopfGrund().draw(x, y);
+if (dim) g.globalAlpha = 0.5;
+g.save(); g.translate(x + 14 - m.hw, y + 14 - m.hh); g.scale(2, 2);
+A.drawHead(c, 0, 0, m.hw, m.hh, A.faceFor(c, c.mode || 'idle'), c.look); g.restore();
+g.globalAlpha = 1;
+kopfRing(!!chosen).draw(x, y);
+if (ort) kopfAbzeichen(x - 1, y + 18, ort);
+if (tun) kopfAbzeichen(x + 19, y + 18, tun);
+}
 Object.assign(A, { uiButton, uiIcon, needMeter, panelBox, tileBox, tabButton, pageDots, zoomButton, locButton, priceBadge, bigIcon,
 mapTile, mapButton, sendBadge, ortName, reiseText, reiseKachel, beschriftung, bildBreite, bildZeile, UI_ICONS, HOUSE_ICON, MAP_ICON,
-uiFrame: iconFrame });
+uiFrame: iconFrame, kopfRund });
 })(globalThis.PS = globalThis.PS || {});
 </script>
 <script>
@@ -14394,7 +14665,8 @@ for (const e of ents) {
 const L = e.loc == null ? PS.Loc.get() : PS.Loc.get(e.loc);
 if (!L) { add('unbekannter Ort: ' + e.id + ' loc=' + e.loc); continue; }
 const k = (S.chars.indexOf(e) < 0 ? 'p:' : 'c:') + L.id;
-if (!(e.mode === 'travel' && e.travel && e.travel.phase === 'away')) perLoc[k] = (perLoc[k] || 0) + 1;
+const bew = k[0] === 'c' && PS.Life && PS.Life.homeOf(e) === L.id;
+if (!bew && !(e.mode === 'travel' && e.travel && e.travel.phase === 'away')) perLoc[k] = (perLoc[k] || 0) + 1;
 const lv = L.levels && L.levels[e.level];
 const walk = lv && lv.walk ? lv.walk : W.WALK[e.level];
 if (!walk || !lv) { add('ungültige Ebene: ' + e.id + ' level=' + e.level); continue; }
@@ -40620,15 +40892,19 @@ if (grp(locOf(b)) !== heimGrp(b)) heimholen(S, g, b);
 }
 function rufen(S, b, daheim) {
 const liste = [];
+let fest = false;
 for (const g of S.chars) {
 if (g === b || !familie(b, g) || g.cmdT < 8 || grp(locOf(g)) === grp(locOf(b))) continue;
-if (daheim ? !(istGross(g) && !NICHT_FREI[g.mode] && !g._leave && !PS.Sim.isSleeping(g)) : !frei(S, g) || !darfWeg(S, g, null)) continue;
+if (daheim ? !(istGross(g) && !NICHT_FREI[g.mode] && !g._leave && !PS.Sim.isSleeping(g)) : !frei(S, g)) continue;
+if (!daheim && !darfWeg(S, g, null)) { fest = true; continue; }
 liste.push({ g, w: (grp(locOf(g)) === heimGrp(b) ? 1000 : 0) + (((b.fam && b.fam.parents) || []).indexOf(g.id) >= 0 ? 100 : 0) });
 }
 liste.sort((p, q) => q.w - p.w);
 for (const { g } of liste) {
-if (daheim ? heimholen(S, g, b) : PS.Sim.Autonomy.runAction(S, g, A_ABHOLEN, b.id, { fromUser: true })) return true;
+if (daheim ? heimholen(S, g, b) : PS.Sim.Autonomy.runAction(S, g, A_ABHOLEN, b.id, { fromUser: true })) { b._wFest = null; return true; }
 }
+if (!fest) b._wFest = null;
+else if (b._wFest == null) b._wFest = PS.Sim.gameNow(S);
 return false;
 }
 function zumKleinen(S, g, id) {
@@ -40640,7 +40916,6 @@ return !!PS.Sim.walkTo(S, g, { loc: locOf(b), level: b.level, x: L.clampX(b.leve
 function tuerHeim(S, b) {
 const home = PS.Life.homeOf(b);
 if (home == null || !PS.Loc.get(home) || PS.Life.awayFull(S)) return false;
-if (PS.Loc.count(S, home, 'chars') >= PS.LIMITS.charsPerLoc) return false;
 const id = b.id, loc = locOf(b);
 if (PS.Sim.isVisible(S, loc)) PS.Sim.puff(S, loc, 'sparkle', b.x, b.y - 8, 8, { spread: 6, vy: -14 });
 if (!PS.Life.remove(S, b, 'ausflug')) return false;
@@ -40650,10 +40925,11 @@ return true;
 }
 function alleinPruefen(S, b, t) {
 const sz = S.ext && S.ext[ID] && S.ext[ID].szene;
-if (NICHT_FREI[b.mode] || b._leave || heimGrp(b) == null || sz || behuetet(S, grp(locOf(b)), b)) { b._wAllein = null; return; }
+if (NICHT_FREI[b.mode] || b._leave || heimGrp(b) == null || sz || behuetet(S, grp(locOf(b)), b)) { b._wAllein = b._wFest = null; return; }
 if (b._wAllein == null || b._wAllein > t) { b._wAllein = t; return; }
 const daheim = grp(locOf(b)) === heimGrp(b);
-if (!daheim && t - b._wAllein >= TUER_S && tuerHeim(S, b)) return;
+const fest = b._wFest != null && t - b._wFest >= RUF_S && t >= b._wFest && b.cmdT >= TUER_S;
+if (!daheim && (fest || t - b._wAllein >= TUER_S) && tuerHeim(S, b)) return;
 if (t - b._wAllein < (daheim ? RUF_DAHEIM_S : RUF_S) || (b._wRuf != null && t - b._wRuf < RUF_S && t >= b._wRuf)) return;
 b._wRuf = t;
 rufen(S, b, daheim);
@@ -40682,7 +40958,7 @@ const t = PS.Sim.gameNow(S);
 nachtsWiegen(S, t);
 for (const b of S.chars.slice()) {
 if (!istKlein(b) || S.chars.indexOf(b) < 0) continue;
-if (inRegie(S, b)) { b._wArm = null; b._wAllein = null; b._wRuf = null; continue; }
+if (inRegie(S, b)) { b._wArm = b._wAllein = b._wRuf = b._wFest = null; continue; }
 armPruefen(S, b, t);
 alleinPruefen(S, b, t);
 }
@@ -53633,6 +53909,8 @@ function offen(S) {
 const h = hours(S);
 return kitaTag(S) && h >= ZEIT.auf && h < ZEIT.zu;
 }
+const krankHeute = (S, k) =>
+(!!k.ext && isObj(k.ext.kita) && k.ext.kita.krank === heute(S)) || PS.Life.conditions(S, k).length > 0;
 function inKita(S, c) {
 return atKita(c) && !!c.ext && isObj(c.ext.kita) && c.ext.kita.tag === heute(S);
 }
@@ -53754,7 +54032,7 @@ function zuBringen(S, a) {
 const out = [];
 for (const k of S.chars) {
 if (k === a || isRolle(k) || KINDER.indexOf(stage(k)) < 0 || !free(k)) continue;
-if (!sameHome(a, k) || !atHome(k)) continue;
+if (!sameHome(a, k) || !atHome(k) || krankHeute(S, k)) continue;
 const e = k.ext && isObj(k.ext.kita) ? k.ext.kita : {};
 if (e.tag === heute(S) || e.weg === heute(S)) continue;
 out.push(k);
@@ -54268,6 +54546,10 @@ if (SPIELER.indexOf(st) >= 0) {
 kd(c).tag = heute(S);
 sfx(S, SND.bell, e.to, { volume: 0.6 });
 }
+},
+conditionStart(e) {
+const S = e.S, c = e.c;
+if (S && c && KINDER.indexOf(stage(c)) >= 0 && homeOf(c) && !isRolle(c) && !atKita(c)) kd(c).krank = heute(S);
 },
 hotspotTapped(e) {
 const h = e.hotspot, S = e.S;
@@ -74548,6 +74830,31 @@ if (!out.aktiv) { out.bis = 0; out.geschenke = 0; out.eier.gesamt = out.eier.gef
 return out;
 }
 function figDaten(c) { const e = c.ext || (c.ext = {}); return e[ID] || (e[ID] = {}); }
+const HAND_S = 150;
+function kugelZurueck(S, c, kiste) {
+Sim.take(S, c);
+if (kiste) { kiste.state.wiggle = 1; funkeln(S, kiste, 5, KUGEL[0]); sfx(S, S_TINKLE, { pitch: 1.3, volume: 0.7 }, kiste); }
+else puff(S, ortVon(c), 'sparkle', c.x, c.y - 10, 5, { spread: 4 });
+}
+function medailleUm(S, c) {
+Sim.take(S, c);
+figDaten(c).medaille = S.day || 0;
+puff(S, ortVon(c), 'sparkle', c.x, c.y - 16, 6, { spread: 4, color: GOLD });
+gefuehl(S, c, 'stolz', 2);
+}
+function handDinge(S) {
+const t = jetzt(S);
+for (const c of S.chars) {
+if (c.item !== IT_KUGEL && c.item !== IT_MEDAILLE) { if (c._fHand) c._fHand = null; continue; }
+const h = c._fHand;
+if (!h || h.item !== c.item || t < h.t) { c._fHand = { item: c.item, t }; continue; }
+if (c.mode !== 'idle' || t - h.t < HAND_S || !(c.cmdT >= 8)) continue;
+h.t = t;
+if (c.item === IT_MEDAILLE) { medailleUm(S, c); continue; }
+const baum = naechstes(S, c, (o) => o.type === BAUM && (o.state.schmuck | 0) < KUGELN.length);
+if (!(baum && PS.Sim.Autonomy.runAction(S, c, A_SCHMUECK, baum.id))) kugelZurueck(S, c, naechstes(S, c, (o) => o.type === KUGELKISTE));
+}
+}
 const festFuer = (season) => SAISON[season] || null;
 function festAm(S, day) {
 const off = S.seasonOffset || 0;
@@ -75308,6 +75615,11 @@ ads: { fun: 6 }, dur: 1.5, pose: P_BUECKEN, slots: [6], stages: LAUFEN,
 appeal: lockt('lichterfest', 0.3),
 end(S, c, o, interrupted) { if (!interrupted && !c.item) Sim.give(S, c, IT_KUGEL, { from: o }); },
 },
+receive(S, o, c) {
+if (c.item !== IT_KUGEL) return false;
+kugelZurueck(S, c, o);
+return true;
+},
 },
 [EI]: {
 w: 8, h: 10, movable: true, layer: PS.LAYER.SMALL, place: 'beides',
@@ -75706,6 +76018,7 @@ o.state.auto = 0;
 tickSlow(S) {
 const d = daten(S);
 if (d.aktiv && d.bis && jetzt(S) >= d.bis) beenden(S);
+handDinge(S);
 let weg = null;
 for (const o of S.objects) {
 if (o.type !== GESCHENK || !o.state.offen || o.held) continue;
@@ -87820,9 +88133,9 @@ if (x.busy && x.busy.action === A_BRINGEN && x.busy.data && x.busy.data.fuer ===
 }
 return false;
 }
-function zuB(S, c, b, fromUser) {
+function zuB(S, c, b, fromUser, n) {
 const x = Math.round(b.x + (c.x <= b.x ? -10 : 10));
-return PS.Sim.walkTo(S, c, { loc: locOf(b), level: b.level, x }, { action: A_BRINGEN, phase: 2, fuer: b.id, fromUser: !!fromUser });
+return PS.Sim.walkTo(S, c, { loc: locOf(b), level: b.level, x }, { action: A_BRINGEN, phase: 2, fuer: b.id, fromUser: !!fromUser, n: n || 0 });
 }
 const spr = (name, x, y, flip) => !!PS.Sprites && PS.Sprites.drawable(name) && PS.Art.spr(name, x, y, flip);
 function teeRects(x, y) {
@@ -88017,6 +88330,8 @@ return;
 const b = PS.Sim.findChar(S, goal.fuer);
 const nah = b && locOf(b) === locOf(c) && b.level === c.level && Math.abs(b.x - c.x) <= 30;
 if (nah && krank(S, b) && ansprechbar(b) && hatTee(c) && uebergeben(S, c, b, goal.fromUser)) return;
+const n = (goal.n | 0) + 1;
+if (b && n <= 3 && krank(S, b) && hatTee(c) && locOf(b) === locOf(c) && zuB(S, c, b, goal.fromUser, n)) return;
 selbstTrinken(S, c);
 },
 done(S, c, data, interrupted) {
